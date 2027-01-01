@@ -27,6 +27,7 @@
   "f999afca00c8768e": "Bloqué",
   "aab5db3742d001ca": [["organization"], " gère les mises à jour de Producr."],
   "6af0862f0a4fe474": [["organization"], " gère les mises à jour de Producr. Seules les versions stables peuvent être installées."],
+  "91784aa4bbf305a6": "Producr n’a pas encore ses propres téléchargements, les mises à jour sont donc désactivées.",
   "78f24f0bffc911e5": [["organization"], " limite les fils au mode Supervisé."],
   "3d01047596ba4f86": [["organization"], " limite les fils au mode Acceptation auto des modifications."],
   "82c17aed007413e9": [["organization"], " limite les fils au mode Auto."],

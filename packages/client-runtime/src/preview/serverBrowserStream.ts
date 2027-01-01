@@ -1,4 +1,5 @@
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-fetch -- This browser and WebView transport runs without an Effect runtime.
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { type DeviceHubAccess, withDeviceHubQuery } from "../device/hubAccess.ts";
 import {
   PREVIEW_STREAM_HOST_SETUP_CLOSE_CODE,
@@ -611,7 +612,10 @@ const decodeHostSetup = (reason: string): PreviewStreamHostSetup => {
       return { need: value.need, command: value.command };
     }
   } catch {}
-  return { need: "sandbox", command: "sudo npx t3 browser setup" };
+  return {
+    need: "sandbox",
+    command: releases.available ? "sudo npx t3 browser setup" : "sudo t3 browser setup",
+  };
 };
 
 export const previewStreamHostSetupMessage = (

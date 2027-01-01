@@ -27,6 +27,7 @@
   "f999afca00c8768e": "Utknął",
   "aab5db3742d001ca": [["organization"], " zarządza aktualizacjami Producr."],
   "6af0862f0a4fe474": [["organization"], " zarządza aktualizacjami Producr. Instalować można tylko wersje stabilne."],
+  "91784aa4bbf305a6": "Producr nie ma jeszcze własnych plików do pobrania, więc aktualizacje są wyłączone.",
   "78f24f0bffc911e5": [["organization"], " ogranicza wątki do trybu Nadzorowany."],
   "3d01047596ba4f86": [["organization"], " ogranicza wątki do trybu Automatyczne akceptowanie zmian."],
   "82c17aed007413e9": [["organization"], " ogranicza wątki do trybu Auto."],

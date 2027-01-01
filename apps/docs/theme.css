@@ -42,9 +42,6 @@
 [data-blume-header] a[href="https://t3.codes"] > span:last-child {
   color: var(--blume-muted-foreground);
 }
-[data-blume-header] a[href="https://t3.codes/download"] {
-  font-weight: 400;
-}
 
 /* One centered frame for header, columns, and footer. */
 [data-blume-doc-grid] {

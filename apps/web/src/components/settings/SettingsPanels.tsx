@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -218,6 +219,7 @@ function AboutVersionSection() {
     (appOffTrack ? 1 : 0) +
     environments.filter(
       (environment, index) =>
+        releases.available &&
         environment.connection.phase === "connected" &&
         canUpdateServer(sessionStates[index]!) &&
         awaitsTrackSwitch(
@@ -2767,7 +2769,7 @@ export function AboutSettingsPanel() {
             />
           </>
         )}
-        <MobileAppSettingsRow />
+        {releases.available ? <MobileAppSettingsRow /> : null}
         {primaryEnvironmentId === null ? null : (
           <SettingsRow
             {...setting("welcome-page")}

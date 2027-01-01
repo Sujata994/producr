@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
@@ -17,6 +18,9 @@ import {
   type UpdateEverythingMachine,
   type UpdateRunMachine,
 } from "./updateEverything.logic";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 function machine(
   id: string,

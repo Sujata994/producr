@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { useAuth } from "@clerk/react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Link } from "@tanstack/react-router";
@@ -9,6 +10,7 @@ import { APP_DISPLAY_NAME, DESKTOP_DOWNLOAD_URL } from "~/branding";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "../env";
 import { isLocalEnvironmentDisabled } from "../localEnvironment";
+import { CommandBlock } from "./CommandBlock";
 import { InstallCommands } from "./InstallCommands";
 import { retryClerkLoad, useClerkLoadFailed } from "./clerk/clerkLoadFailure";
 import { useT3ConnectAuthPrompt } from "./clerk/useT3ConnectAuthPrompt";
@@ -158,15 +160,21 @@ function RunOnComputer({ command }: { readonly command: string }) {
       <p>
         <T>Run on your computer:</T>
       </p>
-      <InstallCommands command={command} className="mt-2" />
-      <a
-        className="mt-2 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-        href={DESKTOP_DOWNLOAD_URL}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        <T>Or download the desktop app</T>
-      </a>
+      {releases.available ? (
+        <>
+          <InstallCommands command={command} className="mt-2" />
+          <a
+            className="mt-2 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            href={DESKTOP_DOWNLOAD_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            <T>Or download the desktop app</T>
+          </a>
+        </>
+      ) : (
+        <CommandBlock command={command} className="mt-2" />
+      )}
     </>
   );
 }

@@ -2912,6 +2912,7 @@
   "f999afca00c8768e": "멈춤",
   "aab5db3742d001ca": [["organization"], "에서 Producr 업데이트를 관리합니다."],
   "6af0862f0a4fe474": [["organization"], "에서 Producr 업데이트를 관리합니다. 안정 버전만 설치할 수 있습니다."],
+  "91784aa4bbf305a6": "Producr에는 아직 자체 다운로드가 없어 업데이트가 꺼져 있습니다.",
   "78f24f0bffc911e5": [["organization"], "에서 스레드를 감독 모드로 제한합니다."],
   "3d01047596ba4f86": [["organization"], "에서 스레드를 편집 자동 수락 모드로 제한합니다."],
   "82c17aed007413e9": [["organization"], "에서 스레드를 자동 모드로 제한합니다."],

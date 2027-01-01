@@ -1,5 +1,7 @@
 # Updating Producr
 
+> Producr has no downloads of its own yet, so app and server updates are turned off. Update by pulling the source and [building it again](./install.md#command-line). Agent updates still work. The app and server steps below apply once Producr publishes releases.
+
 On web or desktop hover over **Update** in the sidebar to preview affected apps, servers and providers. Check active threads before confirming. Choose **Later** to postpone desktop restart.
 
 Use **Settings → Environments** for a single server or **Settings → Providers → Update** for one agent. Running chats keep their CLI until the session ends. On mobile use **Update all** in either section and the app store for the app itself.

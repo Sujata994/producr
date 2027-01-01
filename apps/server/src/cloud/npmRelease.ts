@@ -1,3 +1,4 @@
+import { releases, RELEASES_UNAVAILABLE_MESSAGE } from "@t3tools/shared/releasesAvailable";
 import {
   ServerNpmReleaseError,
   ServerNpmReleaseInput,
@@ -120,6 +121,9 @@ export const make = Effect.fn("NpmRelease.make")(function* () {
   );
   return NpmRelease.of({
     get: Effect.fn("NpmRelease.get")(function* (input) {
+      if (!releases.available) {
+        return yield* new ServerNpmReleaseError({ reason: RELEASES_UNAVAILABLE_MESSAGE });
+      }
       const { spec } = yield* decodeInput(input).pipe(
         Effect.mapError(
           // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; the reason already names the invalid input

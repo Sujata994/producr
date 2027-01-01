@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import { ServerNpmReleaseError } from "@t3tools/contracts/server";
@@ -14,6 +15,9 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ProcessRunner from "../processRunner.ts";
 import * as NpmRelease from "./npmRelease.ts";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const version = "0.1.5-nightly.20261030.1";
 const output = (stdout: string, code = 0): ProcessRunner.ProcessRunOutput => ({

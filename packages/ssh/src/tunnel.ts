@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import {
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
@@ -699,6 +700,10 @@ t3_runtime_ready() {
   [ -x "$T3_RUNTIME_DIR/t3" ] && [ "$(cat "$T3_RUNTIME_DIR/.install-complete" 2>/dev/null)" = "$T3_ARCHIVE_VERSION" ]
 }
 if t3_runtime_ready; then exec "$T3_RUNTIME_DIR/t3" "$@"; fi
+if [ -z "$T3_RELEASE_BASE_URL" ]; then
+  printf 'Producr %s is not installed on this host, and Producr has no downloads of its own yet. Install this version of t3 on the host, then connect again.\\n' "$T3_ARCHIVE_VERSION" >&2
+  exit 1
+fi
 mkdir -p "$HOME/.t3/runtime/versions"
 T3_LOCK="$HOME/.t3/runtime/versions/.$T3_ARCHIVE_VERSION.install.lock"
 T3_STAGING=
@@ -1419,10 +1424,11 @@ export function buildRemoteT3RunnerScript(input?: RemoteT3RunnerOptions): string
   if (archiveVersion !== "" && !EXACT_ARCHIVE_VERSION.test(archiveVersion)) {
     throw new SshInvalidArchiveVersionError({ archiveVersion });
   }
-  const releaseBaseUrl = cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(
-    /\/v$/u,
-    "",
-  );
+  // An empty URL makes the runner stop instead of downloading.
+  const releaseBaseUrl =
+    releases.available || input?.releaseBaseUrl?.trim()
+      ? cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(/\/v$/u, "")
+      : "";
   return stripTrailingNewlines(
     applyScriptPlaceholders(REMOTE_RUNNER_SCRIPT, {
       T3_NODE_SCRIPT_PATH: shellSingleQuote(nodeScriptPath),

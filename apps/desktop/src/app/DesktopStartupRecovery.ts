@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Effect from "effect/Effect";
@@ -99,6 +100,7 @@ function describeOffer(offer: StartupRecoveryOffer): { text: string; action: str
         action: "",
       };
     case "Releases":
+      if (!releases.available) return { text: "", action: "" };
       return {
         text: m(msg("Check the releases page for updates.")),
         action: actionLink("releases", m(msg("Open releases")), true),

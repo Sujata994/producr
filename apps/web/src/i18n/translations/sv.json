@@ -27,6 +27,7 @@
   "f999afca00c8768e": "Har stannat",
   "aab5db3742d001ca": [["organization"], " hanterar uppdateringar av Producr."],
   "6af0862f0a4fe474": [["organization"], " hanterar uppdateringar av Producr. Bara stabila versioner kan installeras."],
+  "91784aa4bbf305a6": "Producr har inga egna nedladdningar än, så uppdateringar är avstängda.",
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
   "82c17aed007413e9": [["organization"], " begränsar trådar till Auto."],

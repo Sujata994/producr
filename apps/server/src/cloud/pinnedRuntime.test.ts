@@ -29,6 +29,10 @@ import {
   prunePinnedRuntimes,
 } from "./pinnedRuntime.ts";
 import { SERVICE_LAUNCHER_CONTEXT_ENV, SERVICE_LAUNCHER_PROTOCOL } from "./serviceProtocol.ts";
+import { releases } from "@t3tools/shared/releasesAvailable";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const version = "1.2.3";
 const archiveName = `t3-${version}-linux-x64.tar.gz`;
@@ -73,6 +77,29 @@ const extractingRunner = (fs: FileSystem.FileSystem, path: Path.Path, commands: 
   });
 
 it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
+  it.effect("downloads nothing from the default address while Producr has no releases", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      releases.available = false;
+      yield* Effect.addFinalizer(() => Effect.sync(() => (releases.available = true)));
+      const requests: string[] = [];
+      const error = yield* ensurePinnedRuntimeInstalled({
+        baseDir: yield* fs.makeTempDirectoryScoped({ prefix: "t3-pinned-off-" }),
+        version,
+        fs,
+        path,
+        platform: "linux",
+        arch: "x64",
+        httpClient: releaseHttpClient(yield* validChecksums, requests),
+        runner: extractingRunner(fs, path, []),
+        validate: () => Effect.void,
+      }).pipe(Effect.flip);
+      assert.include(error.message, "Producr has no downloads of its own yet");
+      assert.deepEqual(requests, []);
+    }),
+  );
+
   it.effect("installs the verified release archive as the runtime executable", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

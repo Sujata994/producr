@@ -2,6 +2,7 @@
  * Translatable copies of the English labels in `@t3tools/contracts` helpers. Same ids, same
  * English; apps call these instead of the contracts helpers so the text follows the UI language.
  */
+import { releases } from "@t3tools/shared/releasesAvailable";
 import type { BrowserImportFailureReason } from "@t3tools/contracts/browserImport";
 import {
   managedCapabilityDenial as contractsManagedCapabilityDenial,
@@ -105,6 +106,9 @@ export function managedUpdatesDenial(
   summary: ManagedPolicySummary | undefined,
   resolve: M = mSource,
 ): string | undefined {
+  if (!releases.available) {
+    return resolve(msg("Producr has no downloads of its own yet, so updates are turned off."));
+  }
   return summary !== undefined && contractsManagedUpdatesDenial(summary) !== undefined
     ? managedUpdatesMessage(summary.organization, resolve)
     : undefined;

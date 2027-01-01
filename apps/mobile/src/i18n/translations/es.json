@@ -2916,6 +2916,7 @@
   "f999afca00c8768e": "Detenido",
   "aab5db3742d001ca": [["organization"], " gestiona las actualizaciones de Producr."],
   "6af0862f0a4fe474": [["organization"], " gestiona las actualizaciones de Producr. Solo se pueden instalar versiones estables."],
+  "91784aa4bbf305a6": "Producr aún no tiene descargas propias, así que las actualizaciones están desactivadas.",
   "78f24f0bffc911e5": [["organization"], " limita los hilos a Supervisado."],
   "3d01047596ba4f86": [["organization"], " limita los hilos a Aceptar ediciones automáticamente."],
   "82c17aed007413e9": [["organization"], " limita los hilos a Automático."],

@@ -1,8 +1,12 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const branding = vi.hoisted(() => ({ APP_VERSION: "0.0.34" }));
 vi.mock("./branding", () => branding);
 import { manualServerUpdateCommand, resolveVersionMismatch } from "./versionSkew";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const MISMATCH_HINT =
   "Version mismatch. Try syncing the client and server to the same Producr version.";
