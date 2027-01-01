@@ -5,7 +5,6 @@ import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { create } from "zustand";
 
 import { isElectron } from "./env";
-import { readAppliedThemeCss, subscribeThemeCss } from "./themeCss";
 import { trackPenPresses } from "./lib/pressPointer";
 
 export interface ThreadPopout {
@@ -214,13 +213,6 @@ function mirrorDocumentStyles(child: Document): () => void {
   };
   syncHead();
   syncRoot();
-  // A theme's own CSS is a constructed sheet, which only the document that made it can use.
-  const view = child.defaultView;
-  const themeCopy = view ? new view.CSSStyleSheet() : null;
-  const syncThemeCss = () => themeCopy?.replaceSync(readAppliedThemeCss());
-  if (themeCopy) child.adoptedStyleSheets = [themeCopy];
-  syncThemeCss();
-  const stopThemeCss = subscribeThemeCss(syncThemeCss);
   const headObserver = new MutationObserver(syncHead);
   headObserver.observe(document.head, { childList: true, subtree: true, characterData: true });
   const rootObserver = new MutationObserver(syncRoot);
@@ -230,7 +222,6 @@ function mirrorDocumentStyles(child: Document): () => void {
     headObserver.disconnect();
     rootObserver.disconnect();
     overlay?.removeEventListener("geometrychange", syncRoot);
-    stopThemeCss();
   };
 }
 

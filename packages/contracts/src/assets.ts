@@ -15,7 +15,6 @@ import {
 } from "./chatAttachment.ts";
 import { ProjectFaviconPath } from "./project.ts";
 import { ToolActivityNativeAppReference } from "./providerRuntime.ts";
-import { EnvironmentThemeId } from "./server.ts";
 
 const ASSET_PATH_MAX_LENGTH = 4096;
 // Real file names and directories can begin or end with spaces; trimming resolves a different entry.
@@ -79,9 +78,6 @@ export const AssetResource = Schema.Union([
   // to a request that carries a credential, which the client has none of, so the server fetches
   // them with the credential the host's driver holds for the repository at `cwd`. `repository`
   // names the change request's repository, which can differ from the checkout at `cwd`.
-  Schema.TaggedStruct("environment-theme-background", {
-    themeId: EnvironmentThemeId,
-  }),
   Schema.TaggedStruct(SOURCE_CONTROL_MEDIA_ASSET, {
     cwd: AssetWorkspacePath,
     url: TrimmedNonEmptyString.check(Schema.isMaxLength(2048)),

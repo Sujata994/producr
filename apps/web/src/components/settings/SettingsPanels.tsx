@@ -58,12 +58,7 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { isElectron } from "../../env";
 import { buildHostedChannelSelectionUrl, type HostedAppChannel } from "../../hostedPairing";
-import {
-  readAppearanceModePreference,
-  readThemeHalves,
-  readThemePreference,
-  useTheme,
-} from "../../hooks/useTheme";
+import { useTheme } from "../../hooks/useTheme";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -472,15 +467,7 @@ export function useSettingsRestore(onRestored?: () => void) {
   const gt = useGT();
   const [hiddenNavigationEntries, setHiddenNavigationEntries] = useHiddenNavigationEntries();
   const [resizeImageAttachments, setResizeImageAttachments] = useResizeImageAttachments();
-  const {
-    theme,
-    setTheme,
-    followSystem,
-    setFollowSystem,
-    setThemeHalf,
-    clearThemeHalves,
-    themeHalves,
-  } = useTheme();
+  const { theme, setTheme } = useTheme();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
 
@@ -493,8 +480,6 @@ export function useSettingsRestore(onRestored?: () => void) {
   const changedSettingLabels = [
     ...(hiddenNavigationEntries.length > 0 ? [gt`Navigation entries`] : []),
     ...(theme !== "system" ? [gt`Theme`] : []),
-    ...(!followSystem ? [gt`Follow system`] : []),
-    ...(themeHalves !== null ? [gt`Theme mix`] : []),
     ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
       ? [gt`Contrast`]
       : []),
@@ -691,17 +676,7 @@ export function useSettingsRestore(onRestored?: () => void) {
     );
     if (!confirmed) return;
 
-    // Reset only dirty theme keys so storage failures cannot block other settings; re-read after confirmation
-    // for safe rollback.
-    let previousTheme = theme;
-    try {
-      previousTheme = readThemePreference();
-    } catch {}
-    const liveHalves = readThemeHalves();
-    const needsThemeReset = previousTheme !== "system";
-    const needsMixReset = liveHalves !== null;
-    const needsFollowSystemReset = readAppearanceModePreference(previousTheme) !== "system";
-    const notifyThemeRestoreFailure = () => {
+    if (theme !== "system" && !setTheme("system")) {
       toastManager.add(
         stackedThreadToast({
           type: "error",
@@ -709,26 +684,6 @@ export function useSettingsRestore(onRestored?: () => void) {
           description: gt`Try again.`,
         }),
       );
-    };
-    // Restore the base preference before the mix because restoring the base clears the mix.
-    const previousHalves = liveHalves;
-    const rollbackThemeState = () => {
-      if (needsThemeReset) setTheme(previousTheme);
-      if (previousHalves?.light) setThemeHalf("light", previousHalves.light);
-      if (previousHalves?.dark) setThemeHalf("dark", previousHalves.dark);
-    };
-    if (needsThemeReset && !setTheme("system")) {
-      notifyThemeRestoreFailure();
-      return;
-    }
-    if (needsMixReset && !clearThemeHalves()) {
-      rollbackThemeState();
-      notifyThemeRestoreFailure();
-      return;
-    }
-    if (needsFollowSystemReset && !setFollowSystem(true)) {
-      rollbackThemeState();
-      notifyThemeRestoreFailure();
       return;
     }
     updateSettings({

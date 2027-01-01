@@ -33,13 +33,7 @@ import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
 import type { ReviewDefaultSection } from "../features/review/reviewModel";
 import { isMicrophoneKind, type MicrophoneEntry } from "../lib/microphonePriority";
-import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
-import {
-  isMobileThemeId,
-  readSavedMobileThemes,
-  type MobileThemeId,
-  type MobileThemeMode,
-} from "../lib/mobileTheme";
+import { normalizeMobileThemeMode, type MobileThemeMode } from "../lib/mobileTheme";
 import * as MobileDatabase from "./mobile-database";
 import * as MobileSecureStorage from "./mobile-secure-storage";
 import { MobileStorageDecodeError, MobileStorageEncodeError } from "./mobile-storage";
@@ -153,11 +147,6 @@ export interface Preferences {
   readonly liveActivitiesEnabled?: boolean;
   /** Push only approvals, questions and failures; finished turns stay quiet. */
   readonly notificationsOnlyWhenNeeded?: boolean;
-  readonly themeId?: MobileThemeId;
-  readonly lightThemeId?: MobileThemeId;
-  readonly darkThemeId?: MobileThemeId;
-  /** Themes added on this device; the theme ids name them as `custom:<id>`. */
-  readonly customThemes?: ReadonlyArray<ThemeDefinition>;
   readonly themeMode?: MobileThemeMode;
   readonly androidNavigationStyle?: AndroidNavigationStyle;
   readonly baseFontSize?: number;
@@ -289,10 +278,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     pullRequestMergeMethod?: PullRequestMergeMethod;
     liveActivitiesEnabled?: boolean;
     notificationsOnlyWhenNeeded?: boolean;
-    themeId?: MobileThemeId;
-    lightThemeId?: MobileThemeId;
-    darkThemeId?: MobileThemeId;
-    customThemes?: ReadonlyArray<ThemeDefinition>;
     themeMode?: MobileThemeMode;
     androidNavigationStyle?: AndroidNavigationStyle;
     baseFontSize?: number;
@@ -395,18 +380,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.notificationsOnlyWhenNeeded === "boolean") {
     preferences.notificationsOnlyWhenNeeded = parsed.notificationsOnlyWhenNeeded;
   }
-  if (parsed.customThemes !== undefined) {
-    preferences.customThemes = readSavedMobileThemes(parsed.customThemes);
-  }
-  if (isMobileThemeId(parsed.themeId)) preferences.themeId = parsed.themeId;
-  if (isMobileThemeId(parsed.lightThemeId)) preferences.lightThemeId = parsed.lightThemeId;
-  if (isMobileThemeId(parsed.darkThemeId)) preferences.darkThemeId = parsed.darkThemeId;
-  if (
-    parsed.themeMode === "system" ||
-    parsed.themeMode === "light" ||
-    parsed.themeMode === "dark"
-  ) {
-    preferences.themeMode = parsed.themeMode;
+  if (parsed.themeMode !== undefined) {
+    preferences.themeMode = normalizeMobileThemeMode(parsed.themeMode);
   }
   if (parsed.androidNavigationStyle === "one-ui" || parsed.androidNavigationStyle === "material") {
     preferences.androidNavigationStyle = parsed.androidNavigationStyle;

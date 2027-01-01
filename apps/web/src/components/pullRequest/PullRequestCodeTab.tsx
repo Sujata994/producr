@@ -97,7 +97,7 @@ import {
   fnv1a32,
   getDiffLineStat,
   getRenderablePatch,
-  useDiffThemeName,
+  resolveDiffThemeName,
   resolveFileDiffPath,
   resolveFileDiffPreviousPath,
   type RenderablePatch,
@@ -533,7 +533,7 @@ function PullRequestCodeTab({
   const messages = useMessages();
   const fixFindingLabel = requestedFixFindingLabel ?? gt`Fix in a thread`;
   const resolvedTheme = useRenderedAppearance();
-  const diffThemeName = useDiffThemeName(resolvedTheme);
+  const diffThemeName = resolveDiffThemeName(resolvedTheme);
   // Initialize the shared tokenizer and workers while the diff request is still pending.
   const workerPoolReady = useDiffWorkerPoolReady(useDiffWorkerPool());
   const settings = useClientSettings((settings) => ({

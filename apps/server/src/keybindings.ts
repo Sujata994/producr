@@ -261,6 +261,10 @@ function malformedConfigIssue(detail: string): ServerConfigIssue {
 
 const isKeybindingCommand = Schema.is(KeybindingCommand);
 
+// Commands that no longer exist. Startup saved their defaults into every config, so reading one
+// is not the person's mistake to fix.
+const RETIRED_COMMANDS: ReadonlySet<unknown> = new Set(["themeEditor.toggle"]);
+
 function rawEntryFields(entry: unknown): NonNullable<KeybindingsInvalidEntryIssue["entry"]> {
   if (!Predicate.isObject(entry)) return {};
   const { key, command, when } = entry as Record<string, unknown>;
@@ -445,8 +449,10 @@ const make = Effect.gen(function* () {
     }
 
     const keybindings: KeybindingRule[] = [];
+    const entries: unknown[] = [];
     const issues: ServerConfigIssue[] = [];
     for (const [index, entry] of decodedEntries.value.entries()) {
+      if (RETIRED_COMMANDS.has(rawEntryFields(entry).command)) continue;
       const decodedRule = decodeKeybindingRuleExit(entry);
       if (decodedRule._tag === "Failure") {
         const issue = invalidEntryIssue(index, entry);
@@ -473,9 +479,10 @@ const make = Effect.gen(function* () {
         continue;
       }
       keybindings.push(decodedRule.value);
+      entries.push(entry);
     }
 
-    return { keybindings, issues, entries: decodedEntries.value };
+    return { keybindings, issues, entries };
   });
 
   const appliedMigrationsPath = path.join(

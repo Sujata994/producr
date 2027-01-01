@@ -205,7 +205,6 @@ const CLIENT_SERVER_CONFIG_OPT_INS = {
   keybindingsDefaultsDigest: KEYBINDINGS_DEFAULTS_DIGEST,
   sparseSettings: true,
   settingsDefaultsDigest: SERVER_SETTINGS_DEFAULTS_DIGEST,
-  environmentThemes: true,
   usageLimitSources: true,
   hostPressure: true,
   usageLimitsCommand: true,

@@ -32,7 +32,6 @@ const COMPACT_CONFIG_OPTS = {
   sparseSettings: true,
   providerStatusDeltas: true,
   usageLimitSources: true,
-  environmentThemes: true,
 } as const;
 
 const DELTA_OPTS = {
@@ -781,61 +780,35 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
     },
   );
 
-  it.effect(
-    "applies per-target environmentThemes predicates and shares the multiplexed config stream",
-    () => {
-      const host = Rpc.box("rpc-themed-host");
-      const themedOpts = {
-        environmentThemes: (target: { readonly _tag: string }) =>
-          target._tag === "PrimaryConnectionTarget",
-      };
+  it.effect("shares the multiplexed config stream", () => {
+    const host = Rpc.box("rpc-shared-config-host");
 
-      return Story.make({ name: "rpc-themed-predicate", hosts: [host] })(
-        Rpc.openDirect(host, { target: "primary", sessionOptions: themedOpts }),
-        Rpc.expectRequests(
-          host,
-          WS_METHODS.subscribeServerConfig,
-          "primary requests environmentThemes",
-          (reqs) => {
-            expect(reqs[0]!.payload).toMatchObject({ environmentThemes: true });
-          },
-        ),
-        Rpc.closeDirect(host),
-
-        Rpc.openDirect(host, { target: "bearer", sessionOptions: themedOpts }),
-        Rpc.expectRequests(
-          host,
-          WS_METHODS.subscribeServerConfig,
-          "bearer omits environmentThemes",
-          (reqs) => {
-            expect(reqs[0]!.payload).not.toHaveProperty("environmentThemes");
-          },
-        ),
-        Rpc.expectConfigReplay(
-          host,
-          { count: 1 },
-          "bearer subscriber receives snapshot on shared stream",
-          (events) => expect(events).toHaveLength(1),
-        ),
-        Rpc.expectRequests(host, WS_METHODS.subscribeServerConfig, "shares 1 wire stream", (reqs) =>
-          expect(reqs).toHaveLength(1),
-        ),
-        Rpc.closeDirect(host),
-      );
-    },
-  );
+    return Story.make({ name: "rpc-shared-config", hosts: [host] })(
+      Rpc.openDirect(host, { target: "bearer" }),
+      Rpc.expectConfigReplay(
+        host,
+        { count: 1 },
+        "bearer subscriber receives snapshot on shared stream",
+        (events) => expect(events).toHaveLength(1),
+      ),
+      Rpc.expectRequests(host, WS_METHODS.subscribeServerConfig, "shares 1 wire stream", (reqs) =>
+        expect(reqs).toHaveLength(1),
+      ),
+      Rpc.closeDirect(host),
+    );
+  });
 
   it.effect(
     "preserves durable server config state across Defect and EnvironmentAuthorizationError reconnects",
     () => {
       const durableHost = Rpc.box("rpc-durable-host");
-      const firstThemes = [
+      const firstSources = [
         {
-          id: "first-theme",
-          name: "First theme",
-          appearance: "dark" as const,
-          canvas: "#111111",
-          accent: "#ffffff",
+          id: UsageLimitSourceId.make("first-source"),
+          kind: "http" as const,
+          label: "First source",
+          checkedAt: T0,
+          accounts: [],
         },
       ];
 
@@ -849,14 +822,14 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
         Rpc.openDurableConfig(durableHost, COMPACT_CONFIG_OPTS),
         Story.Host.pushConfig(durableHost, {
           version: 1,
-          type: "environmentThemesUpdated",
-          payload: { themes: firstThemes },
+          type: "usageLimitSourcesUpdated",
+          payload: { sources: firstSources },
         }),
         Rpc.expectDurableConfig(
           durableHost,
-          "receives initial environment themes",
-          (c) => c.environmentThemes?.[0]?.id === "first-theme",
-          (c) => expect(c.environmentThemes).toEqual(firstThemes),
+          "receives initial usage-limit sources",
+          (c) => c.usageLimitSources?.length === 1,
+          (c) => expect(c.usageLimitSources).toEqual(firstSources),
         ),
 
         Story.Host.configure(durableHost, "update label before defect", (h) => {
@@ -871,9 +844,9 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
         Story.Client.awaitConnected(durableHost, { minGeneration: 2 }),
         Rpc.expectDurableConfig(
           durableHost,
-          "preserves themes after defect reconnect",
+          "preserves sources after defect reconnect",
           (c) => c.environment.label === "Recovered After Defect",
-          (c) => expect(c.environmentThemes).toEqual(firstThemes),
+          (c) => expect(c.usageLimitSources).toEqual(firstSources),
         ),
 
         Story.Host.configure(durableHost, "update label before auth error", (h) => {
@@ -894,9 +867,9 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
         Story.advance("100 millis"),
         Rpc.expectDurableConfig(
           durableHost,
-          "preserves themes after auth error reconnect",
+          "preserves sources after auth error reconnect",
           (c) => c.environment.label === "Recovered After Auth Error",
-          (c) => expect(c.environmentThemes).toEqual(firstThemes),
+          (c) => expect(c.usageLimitSources).toEqual(firstSources),
         ),
       );
     },

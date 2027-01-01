@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 
 import { requestConfirmDialog } from "../../confirmDialog";
 import { useTheme } from "../../hooks/useTheme";
-import { useDiffThemeName } from "../../lib/diffRendering";
+import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { useEnvironmentQuery } from "../../state/query";
@@ -121,7 +121,7 @@ function Surface({
   readonly actions: HTMLElement | null;
 }) {
   const { resolvedTheme } = useTheme();
-  const diffThemeName = useDiffThemeName(resolvedTheme);
+  const diffThemeName = resolveDiffThemeName(resolvedTheme);
   const gt = useGT();
   const canSave = useAtomValue(
     serverEnvironment.saveWorkflowDefinition.permissionAtom(environmentId),

@@ -1,15 +1,14 @@
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import { EnvironmentThemeFile, EnvironmentThemeId } from "@t3tools/contracts/server";
-import { DefaultThemePreference } from "@t3tools/contracts/settings";
+import { THEME_CHOICES } from "@t3tools/shared/themePalettes";
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
-import * as EnvironmentTheme from "../../../environmentTheme.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as ThreadCommandExecutor from "../../../orchestration-v2/ThreadCommandExecutor.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettings from "../../../serverSettings.ts";
 
-const Appearance = Schema.Literals(["light", "dark", "system"]);
+const Theme = Schema.Literals(THEME_CHOICES);
 const SidebarRowLayout = Schema.Record(Schema.String, Schema.Array(Schema.String));
 
 const shared = {
@@ -18,7 +17,7 @@ const shared = {
   dependencies: [
     McpInvocationContext.McpInvocationContext,
     ThreadManagementService.ThreadManagementService,
-    EnvironmentTheme.EnvironmentThemeService,
+    ServerSettings.ServerSettingsService,
     ThreadCommandExecutor.ThreadCommandExecutor,
   ],
 };
@@ -26,26 +25,13 @@ const shared = {
 const ThemeReadTool = Tool.make("t3_theme_read", {
   ...shared,
   description:
-    "Read Producr's own themes, sidebar row layout, and the guide to change them: color roles, CSS selectors, row items. Call before `t3_theme_set`.",
-  parameters: Schema.Struct({
-    themeId: Schema.optionalKey(
-      EnvironmentThemeId.annotate({ description: "Also return this published theme's file." }),
-    ),
-  }),
+    "Read the theme and sidebar row layout last set here for Producr itself, and the guide to row items. Call before setting `sidebarRowLayout` with `t3_theme_set`.",
+  parameters: Tool.EmptyParams,
   success: Schema.Struct({
-    current: DefaultThemePreference,
+    theme: Schema.NullOr(Theme).annotate({
+      description: "null when none was set here; each device then uses its own choice.",
+    }),
     sidebarRowLayout: SidebarRowLayout,
-    builtIn: Schema.Array(Schema.String),
-    published: Schema.Array(
-      Schema.Struct({
-        id: EnvironmentThemeId,
-        name: Schema.String,
-        hasCss: Schema.Boolean,
-        hasBackground: Schema.Boolean,
-      }),
-    ),
-    theme: Schema.optionalKey(EnvironmentThemeFile),
-    themesDir: Schema.String,
     guide: Schema.String,
   }),
 })
@@ -55,17 +41,14 @@ const ThemeReadTool = Tool.make("t3_theme_read", {
 const ThemeSetTool = Tool.make("t3_theme_set", {
   ...shared,
   description:
-    "Restyle Producr itself, only when the user asks. With `theme`, publish it as `themeId` (same id updates it) and switch this server's web app and this machine's desktop app to it, not remote desktop apps. Without `theme`, switch to a built-in or published `themeId`. `appearance` sets light, dark, or system mode. `sidebarRowLayout` arranges thread rows in the sidebar and mobile list; see `t3_theme_read`'s guide. Live full-access or default caller thread only.",
+    "Change how Producr itself looks, only when the user asks. `theme` is system, light, dark, or cardboard (a warm cardboard box look, shown as Pax); there are no other themes or custom colors. It switches this server's web app and this machine's desktop app, not phones or remote desktop apps. `sidebarRowLayout` arranges thread rows in the sidebar and mobile list; see `t3_theme_read`'s guide. Live full-access or default caller thread only.",
   parameters: Schema.Struct({
-    themeId: Schema.optionalKey(EnvironmentThemeId),
-    theme: Schema.optionalKey(EnvironmentThemeFile),
-    appearance: Schema.optionalKey(Appearance),
+    theme: Schema.optionalKey(Theme),
     sidebarRowLayout: Schema.optionalKey(SidebarRowLayout),
   }),
   success: Schema.Struct({
-    themeId: Schema.optionalKey(EnvironmentThemeId),
-    appearance: Schema.optionalKey(Appearance),
-    published: Schema.Boolean,
+    theme: Schema.optionalKey(Theme),
+    sidebarRowLayout: Schema.optionalKey(SidebarRowLayout),
   }),
 }).annotate(Tool.Destructive, true);
 

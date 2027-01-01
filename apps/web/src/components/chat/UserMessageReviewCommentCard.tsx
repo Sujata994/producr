@@ -8,7 +8,11 @@ import {
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import diffThemeCss from "../../lib/diffTheme.css?inline";
-import { getRenderablePatch, useDiffThemeName, resolveFileDiffPath } from "../../lib/diffRendering";
+import {
+  getRenderablePatch,
+  resolveDiffThemeName,
+  resolveFileDiffPath,
+} from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import ChatMarkdown from "../ChatMarkdown";
 import type { MarkdownExtensions } from "../../markdown/wordsHast";
@@ -30,7 +34,7 @@ export default function UserMessageReviewCommentCard({
 }) {
   const m = useMessages();
   const renderedAppearance = useRenderedAppearance();
-  const diffThemeName = useDiffThemeName(renderedAppearance);
+  const diffThemeName = resolveDiffThemeName(renderedAppearance);
   const ctx = use(TimelineRowCtx);
   const patch = buildReviewCommentRenderablePatch(comment);
   const renderablePatch = getRenderablePatch(patch, `review-comment:${comment.id}`, undefined, m);

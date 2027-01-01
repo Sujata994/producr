@@ -3,7 +3,7 @@ import type { ProjectContentMatch } from "@t3tools/contracts/project";
 import { splitMatchedLine } from "@t3tools/client-runtime/project-content-search";
 import { memo, Suspense, use, type CSSProperties } from "react";
 
-import { useDiffThemeName, type DiffThemeName } from "~/lib/diffRendering";
+import { resolveDiffThemeName, type DiffThemeName } from "~/lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "~/lib/syntaxHighlighting";
 
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
@@ -77,7 +77,7 @@ function SyntaxHighlightedTokens(props: {
   readonly ranges: ReadonlyArray<Range>;
   readonly theme: "light" | "dark";
 }) {
-  const theme = useDiffThemeName(props.theme);
+  const theme = resolveDiffThemeName(props.theme);
   const highlighter = use(getSyntaxHighlighterPromise(props.language));
   const tokens = firstLineTokens(highlighter, props.line, props.language, theme);
 

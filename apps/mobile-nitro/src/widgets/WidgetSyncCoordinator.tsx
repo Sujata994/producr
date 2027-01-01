@@ -15,6 +15,8 @@ import {
   environmentShell,
 } from "../state/environments.ts";
 import { preferencesAtom, preferencesLoadedAtom } from "../state/preferences.ts";
+import { themeModeOf } from "../state/preferences.logic.ts";
+import { mobileThemeIdFor } from "@t3tools/shared/mobileTheme";
 import { appAtomRegistry } from "../state/registry.ts";
 import { serverEnvironment } from "../state/server.ts";
 import { themeFor } from "../ui/theme.ts";
@@ -121,8 +123,9 @@ function installSubscriptionUsageRefresh(): () => void {
 }
 
 function widgetTheme(preferences: typeof preferencesAtom extends Atom.Atom<infer A> ? A : never) {
-  const light = themeFor(preferences.lightThemeId, "light", preferences.customThemes).variables;
-  const dark = themeFor(preferences.darkThemeId, "dark", preferences.customThemes).variables;
+  const themeId = mobileThemeIdFor(themeModeOf(preferences.theme));
+  const light = themeFor(themeId, "light").variables;
+  const dark = themeFor(themeId, "dark").variables;
   return createWidgetTheme(preferences.theme, { light, dark });
 }
 

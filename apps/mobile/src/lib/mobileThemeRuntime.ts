@@ -4,12 +4,9 @@ import {
   type MobileFontId,
   type MobileMonoFontId,
 } from "./fontFamilies";
-import { BUILT_IN_THEME_IDS, type BuiltInThemeId } from "@t3tools/shared/themePalettes";
 import type { MobileThemeAppearance, MobileThemeId, MobileThemeMode } from "./mobileTheme";
 
-export type MobileUniwindThemeName =
-  | MobileThemeAppearance
-  | `${BuiltInThemeId}-${MobileThemeAppearance}`;
+export type MobileUniwindThemeName = MobileThemeAppearance | "cardboard";
 
 export interface MobileThemeRuntimeState {
   readonly baseFontSize: number;
@@ -22,7 +19,7 @@ export interface MobileThemeRuntimeState {
 export type MobileThemeRuntimeOperation =
   | {
       readonly kind: "update-text-variables";
-      readonly themeName: "light" | "dark" | MobileUniwindThemeName;
+      readonly themeName: MobileUniwindThemeName;
       readonly variables: Readonly<Record<string, string | number>>;
     }
   | {
@@ -31,22 +28,13 @@ export type MobileThemeRuntimeOperation =
       readonly themeMode: MobileThemeMode;
     };
 
-const UNIWIND_THEME_NAMES: ReadonlyArray<"light" | "dark" | MobileUniwindThemeName> = [
-  "light",
-  "dark",
-  ...BUILT_IN_THEME_IDS.flatMap((themeId) => [
-    `${themeId}-light` as const,
-    `${themeId}-dark` as const,
-  ]),
-];
+const UNIWIND_THEME_NAMES: ReadonlyArray<MobileUniwindThemeName> = ["light", "dark", "cardboard"];
 
 export function getMobileUniwindThemeName(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
 ): MobileUniwindThemeName {
-  // Other themes have no generated stylesheet; their variables are scoped over the default one.
-  const builtIn = BUILT_IN_THEME_IDS.find((id) => id === themeId);
-  return builtIn === undefined ? appearance : `${builtIn}-${appearance}`;
+  return themeId === "cardboard" ? themeId : appearance;
 }
 
 export function createMobileThemeRuntimeOperations(

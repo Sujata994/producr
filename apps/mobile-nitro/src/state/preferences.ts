@@ -9,6 +9,7 @@ import {
   DEFAULT_PREFERENCES,
   encodePreferences,
   type Preferences,
+  type ThemePreference,
 } from "./preferences.logic.ts";
 import { PREFERENCES_FILE, readPreferencesFile } from "./preferencesFile.ts";
 import { appAtomRegistry } from "./registry.ts";
@@ -48,10 +49,14 @@ export function loadPreferences(): Promise<void> {
   return (loading ??= readPreferencesFile().then(applyPreferences));
 }
 
+function applyColorScheme(theme: ThemePreference): void {
+  Appearance.setColorScheme(theme === "cardboard" ? "light" : theme);
+}
+
 function applyPreferences(raw: string | undefined): void {
   const preferences = raw === undefined ? DEFAULT_PREFERENCES : decodePreferences(raw);
   if (preferences !== DEFAULT_PREFERENCES) appAtomRegistry.set(preferencesAtom, preferences);
-  Appearance.setColorScheme(preferences.theme);
+  applyColorScheme(preferences.theme);
   void applyLanguage(preferences.language, systemLocales());
   appAtomRegistry.set(preferencesLoadedAtom, true);
 }
@@ -64,7 +69,7 @@ export function readPreferences(): Preferences {
 export function savePreferences(patch: Partial<Preferences>): Promise<void> {
   const next = { ...readPreferences(), ...patch };
   appAtomRegistry.set(preferencesAtom, next);
-  if (patch.theme !== undefined) Appearance.setColorScheme(patch.theme);
+  if (patch.theme !== undefined) applyColorScheme(patch.theme);
   if (patch.language !== undefined) void applyLanguage(patch.language, systemLocales());
   writes = writes
     .catch(() => undefined)

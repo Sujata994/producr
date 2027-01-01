@@ -377,6 +377,7 @@ import {
   buildComposerPromptHistoryEntries,
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
+import { CardboardBuddy } from "./CardboardBuddy";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -4499,6 +4500,7 @@ export default function ChatView(props: ChatViewProps) {
                 >
                   {isDraftHeroState ? (
                     <div className="absolute inset-x-0 bottom-full">
+                      <CardboardBuddy className="mx-auto mb-4 hidden w-24 [html[data-theme-id=cardboard]_&]:block [@media(max-height:34rem)]:hidden!" />
                       <div
                         // The dictation level pill floats in the same spot, so the headline steps up for it.
                         className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"

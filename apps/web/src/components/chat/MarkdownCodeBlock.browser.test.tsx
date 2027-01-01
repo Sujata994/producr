@@ -5,6 +5,7 @@ import { render } from "../../../test/render";
 import "../../index.css";
 
 import { ensureClientSettingsHydrated } from "../../hooks/useSettings";
+import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./MarkdownCodeBlock";
 
 it("copies a fenced command without the fence's closing newline", async () => {
@@ -35,7 +36,7 @@ it("keeps line breaks and completed lines' DOM while streaming", async () => {
         // oxlint-disable-next-line shadcn/no-unknown-classes -- the Markdown fence class that names the language
         className="language-ts"
         code={code}
-        themeName="pierre-light"
+        themeName={resolveDiffThemeName("light")}
         isStreaming
       />
     </Suspense>

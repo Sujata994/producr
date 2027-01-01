@@ -166,6 +166,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
           { key: "mod+shift k", command: "commandPalette.toggle" },
           { key: "mod+y", command: "terminal.new", when: "isMac &&" },
           { key: 5, command: "terminal.new" },
+          { key: "mod+alt+shift+t", command: "themeEditor.toggle" },
         ]),
       );
 

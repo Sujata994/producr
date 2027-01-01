@@ -54,7 +54,6 @@ import * as ServerConfigModule from "../src/config.ts";
 import * as DirectEndpoints from "../src/environment/DirectEndpoints.ts";
 import * as RemoteOpenTargets from "../src/environment/RemoteOpenTargets.ts";
 import * as ServerEnvironment from "../src/environment/ServerEnvironment.ts";
-import * as EnvironmentTheme from "../src/environmentTheme.ts";
 import * as HomeWidgets from "../src/homeWidgets.ts";
 import * as GitWorkflowService from "../src/git/GitWorkflowService.ts";
 import * as Keybindings from "../src/keybindings.ts";
@@ -314,7 +313,6 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
             shellThreadFamilies: true,
             shellOlderSettled: true,
             providerWorkspaceSnapshotsOnDemand: true,
-            environmentThemes: true,
           },
         }),
       }),
@@ -460,15 +458,6 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
     PullRequestProviderRegistry.layer,
     RepositoryIdentityResolver.layer,
     ProjectFaviconResolver.layer,
-    Layer.effect(
-      EnvironmentTheme.EnvironmentThemeService,
-      Effect.map(EnvironmentTheme.EnvironmentThemeService, (base) =>
-        EnvironmentTheme.EnvironmentThemeService.of({
-          ...base,
-          streamChanges: Stream.never,
-        }),
-      ),
-    ).pipe(Layer.provide(EnvironmentTheme.layer)),
     HomeWidgets.layer,
     Layer.effect(
       EnvironmentAuth.EnvironmentAuth,

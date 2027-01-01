@@ -50,6 +50,8 @@ import { type MenuItem, NavigationBar } from "../../ui/NavigationBar.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { alert, confirm } from "../../ui/uikit.ts";
 import { useAppearanceTypography } from "../../ui/fonts.ts";
+import { themeModeOf } from "../../state/preferences.logic.ts";
+import { mobileThemeIdFor } from "@t3tools/shared/mobileTheme";
 import { useTheme } from "../../ui/theme.ts";
 import {
   type PendingTerminalLaunch,
@@ -243,12 +245,9 @@ function ThreadTerminal(props: {
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const appearance = theme.appearance;
   const typography = useAppearanceTypography();
-  const activeThemeId = useAtomValue(preferencesAtom, (p) =>
-    appearance === "dark" ? p.darkThemeId : p.lightThemeId,
-  );
-  const customThemes = useAtomValue(preferencesAtom, (p) => p.customThemes);
+  const themeId = useAtomValue(preferencesAtom, (p) => mobileThemeIdFor(themeModeOf(p.theme)));
   const fontSize = typography.appearance.terminalFontSize;
-  const terminalTheme = getMobileTerminalTheme(activeThemeId, appearance, customThemes);
+  const terminalTheme = getMobileTerminalTheme(themeId, appearance);
   const presentation = useAtomValue(environmentPresentations.presentationAtom(environmentId));
   const isEnvironmentReady = presentation?.connection.phase === "connected";
   const environmentLabel = presentation?.entry.target.label ?? m(msg("Environment"));

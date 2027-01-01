@@ -14,7 +14,7 @@ import { useState } from "react";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import {
   getRenderablePatch,
-  useDiffThemeName,
+  resolveDiffThemeName,
   resolveFileDiffPreviousPath,
 } from "~/lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
@@ -189,7 +189,7 @@ function ExcerptDiff({
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
-  const diffThemeName = useDiffThemeName(resolvedTheme);
+  const diffThemeName = resolveDiffThemeName(resolvedTheme);
   const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {

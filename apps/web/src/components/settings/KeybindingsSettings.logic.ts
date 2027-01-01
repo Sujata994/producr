@@ -289,7 +289,7 @@ const KEYBINDING_GROUPS = [
   {
     id: "appearance",
     title: msg("Appearance"),
-    prefixes: ["theme", "appearance", "themeEditor"],
+    prefixes: ["theme", "appearance"],
   },
   { id: "scripts", title: msg("Project scripts"), prefixes: ["script"] },
 ] as const;
@@ -607,8 +607,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "projectSearch.toggle": msg("Project Search: Toggle"),
   "usage.open": msg("Usage: Toggle"),
   "theme.select": msg("Theme: Select"),
-  "appearance.cycle": msg("Appearance: Cycle"),
-  "themeEditor.toggle": msg("Theme Editor: Toggle"),
+  "appearance.cycle": msg("Theme: Cycle"),
   "composer.stash": msg("Composer: Stash"),
   "composer.host": msg("Composer: Host"),
   "composer.cycleHost": msg("Composer: Cycle Host"),

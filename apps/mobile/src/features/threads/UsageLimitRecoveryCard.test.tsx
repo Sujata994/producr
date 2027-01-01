@@ -1,6 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { MOBILE_THEME_IDS } from "@t3tools/shared/themePalettes";
 import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
@@ -42,6 +41,7 @@ vi.mock("../../state/use-atom-command", () => ({ useAtomCommand: () => vi.fn() }
 
 import {
   getMobileThemeVariables,
+  MOBILE_THEME_IDS,
   themeColorContrastRatio,
   type MobileThemeVariables,
 } from "../../lib/mobileTheme";

@@ -15,7 +15,7 @@ export interface WidgetPalette {
 }
 
 export interface WidgetTheme {
-  readonly mode: ThemePreference;
+  readonly mode: Exclude<ThemePreference, "cardboard">;
   readonly light: WidgetPalette;
   readonly dark: WidgetPalette;
 }
@@ -34,5 +34,10 @@ export function createWidgetTheme(
     ),
     danger: variables["--color-danger-foreground"],
   });
-  return { mode, light: palette(palettes.light), dark: palette(palettes.dark) };
+  // Cardboard has one palette, passed for both appearances.
+  return {
+    mode: mode === "cardboard" ? "light" : mode,
+    light: palette(palettes.light),
+    dark: palette(palettes.dark),
+  };
 }

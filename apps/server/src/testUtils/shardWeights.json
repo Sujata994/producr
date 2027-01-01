@@ -37,7 +37,6 @@
   "src/cli/environment.test.ts": 2.9,
   "src/cli/pair.test.ts": 3.8,
   "src/cli/project.test.ts": 6.4,
-  "src/cli/theme.test.ts": 4.2,
   "src/cli/thread.test.ts": 3.4,
   "src/cli/triage.test.ts": 2.3,
   "src/cli/up.connect.test.ts": 1.8,

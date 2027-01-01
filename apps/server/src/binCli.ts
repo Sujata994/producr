@@ -33,7 +33,6 @@ import type { serviceCommand } from "./cli/service.ts";
 import type { servicePreflightCommand } from "./cli/servicePreflight.ts";
 import type { speechWorkerCommand } from "./cli/speechWorker.ts";
 import type { sshHelperCommand } from "./cli/sshHelper.ts";
-import type { themeCommand } from "./cli/theme.ts";
 import type { threadCommand } from "./cli/thread.ts";
 import type { traceCommand } from "./cli/trace.ts";
 import type { triageCommand } from "./cli/triage.ts";
@@ -144,7 +143,6 @@ type LoadedCliSubcommand =
   | typeof speechWorkerCommand
   | typeof sshHelperCommand
   | typeof servicePreflightCommand
-  | typeof themeCommand
   | typeof traceCommand
   | typeof doctorCommand
   | typeof policyCommand
@@ -297,11 +295,6 @@ function makeSubcommandEntries(
       name: "__service-preflight",
       unlisted: true,
       load: () => import("./cli/servicePreflight.ts").then((m) => m.servicePreflightCommand),
-    },
-    {
-      name: "theme",
-      description: "Inspect and set environment-wide theme defaults.",
-      load: () => import("./cli/theme.ts").then((m) => m.themeCommand),
     },
     {
       name: "trace",

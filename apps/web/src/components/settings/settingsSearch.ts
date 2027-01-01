@@ -375,17 +375,10 @@ const SETTINGS_ROWS = [
     ],
   },
   {
-    id: "color-scheme",
-    title: msg("Color scheme"),
-    to: "/settings/appearance",
-    searchTerms: [msg("appearance light dark system mode")],
-    targetId: "appearance",
-  },
-  {
     id: "theme",
-    title: msg("Themes"),
+    title: msg("Theme"),
     to: "/settings/appearance",
-    searchTerms: [msg("appearance colors palette custom import")],
+    searchTerms: [msg("appearance light dark system mode color scheme")],
     targetId: "appearance",
   },
   {
@@ -1951,7 +1944,7 @@ const SETTINGS_SUBSECTIONS = {
     title: msg("Device sources"),
     rows: ["device-sources", "device-platform-support"],
   },
-  appearance: { title: msg("Colors & themes"), rows: ["color-scheme", "theme"] },
+  appearance: { title: msg("Theme"), rows: ["theme"] },
   "appearance-interface": {
     title: msg("Interface"),
     rows: [
