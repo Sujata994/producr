@@ -7,7 +7,7 @@ import {
 } from "@t3tools/shared/wrappedReport";
 
 import { BUNDLED_MODEL_MANIFEST } from "../provider/ModelManifest.ts";
-import { listsVendorModels, modelIdCandidates } from "../telemetry/ProviderDimensions.ts";
+import { listsVendorModels, modelIdCandidates } from "./vendorModels.ts";
 
 interface NamedModel {
   readonly slug: string;

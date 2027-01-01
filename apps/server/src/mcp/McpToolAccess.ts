@@ -517,8 +517,6 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
         const scope = yield* McpInvocationContext.McpInvocationContext;
         const target = PeerForwarding.remoteTarget(scope, environmentId);
         if (target === undefined) return yield* here(params);
-        const failure = yield* ToolFailures.ToolCallFailure;
-        if (failure !== undefined) failure.linked = true;
         if (scope.linkedEnvironments === false) return yield* PeerForwarding.linkedEnvironmentsOff;
         yield* (remote as RemoteCheck<typeof params>)(params);
         if (Option.isNone(forwarding)) return yield* linksUnavailable;
@@ -529,26 +527,22 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
         return forwarded === undefined ? result : yield* forwarded(params, target, result);
       });
   }
-  // The MCP result of a declared failure is its message, so its code is noted here for analytics.
+  // The MCP result of a declared failure is its message, so its code goes on the local span.
   for (const [name, handle] of Object.entries(handlers)) {
     handlers[name] = (params: unknown) =>
       (handle as (params: unknown) => Effect.Effect<unknown, Tool.Failure<Tools[keyof Tools]>>)(
         params,
       ).pipe(
-        Effect.tapError(
-          Effect.fnUntraced(function* (error) {
-            const failure = yield* ToolFailures.ToolCallFailure;
-            const code = ToolFailures.declaredFailureCode(error);
-            if (failure === undefined || code === undefined) return;
-            failure.code = code;
-            if (
-              code === "orchestration_error" &&
-              (name === "t3_thread_read" || name === "t3_thread_send" || name === "html_preview")
-            ) {
-              failure.stage = ToolFailures.orchestrationStage(error);
-            }
-          }),
-        ),
+        Effect.tapError((error) => {
+          const code = ToolFailures.declaredFailureCode(error);
+          if (code === undefined) return Effect.void;
+          return Effect.annotateCurrentSpan({
+            "mcp.tool.failure_code": code,
+            ...(code === "orchestration_error"
+              ? { "mcp.tool.failure_stage": ToolFailures.orchestrationStage(error) }
+              : {}),
+          });
+        }),
       );
   }
   return handlers as Toolkit.HandlersFrom<Tools>;
