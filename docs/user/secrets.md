@@ -2,9 +2,9 @@
 
 ## Connect 1Password
 
-Install the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`) on the host. Sign in there or configure headless access below. In **Settings → Secrets → Add provider** enter a name and account ID or sign-in address without `https://`. This preview setting may be unavailable in some builds.
+Install the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`) on the host. Sign in there by turning on **Settings → Developer → Integrate with 1Password CLI** in the 1Password app, or configure headless access below. In **Settings → Secrets → Add provider** enter a name and account ID or sign-in address without `https://`.
 
-Choose that provider in a credential field and enter `op://vault/item/field`. Use item IDs for titles with special characters. Click the check button to verify. If locked, unlock on the server and refresh the provider. Removing a provider clears references in Producr.
+Choose that provider in a credential field and enter `op://vault/item/field`. To get one, open the item in the 1Password app, click the icon beside the field and choose **Copy Secret Reference**. Use item IDs for titles with special characters. Click the check button to verify. If locked, unlock on the server and refresh the provider. Removing a provider clears references in Producr.
 
 ## Headless 1Password
 
@@ -21,7 +21,7 @@ op read "op://Automation/provider-token/credential" >/dev/null && echo "Secret r
 
 ## When an agent asks for a secret
 
-Use the private request card and choose **Save securely** or **Decline**. T3 tools can use a value directly. For shell commands the agent can read the temporary file for about 24 hours.
+Use the private request card and choose **Save securely** or **Decline**. To answer from 1Password, pick your provider on the card and paste the key's reference instead of the key. T3 tools can use a value directly. For shell commands the agent can read the temporary file for about 24 hours.
 
 ## Pasting API keys
 
