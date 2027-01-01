@@ -27,7 +27,7 @@ Precedence, highest first:
 
 ## Separate diagnostics
 
-- On mobile disable **Send crash reports** and **Send connection traces** in **Settings → About T3 Code → Diagnostics**. Host settings don't control these. Crash reports can include messages, stack traces and IDs. Review local reports before sharing.
+- On mobile disable **Send crash reports** and **Send connection traces** in **Settings → About Producr → Diagnostics**. Host settings don't control these. Crash reports can include messages, stack traces and IDs. Review local reports before sharing.
 - At Minimal and Full, Connect traces include timings, request paths, thread and environment IDs, session ID, version and error types. The relay sends traces and mobile reports to Axiom, with about 30 days' retention.
 - **Settings → Sharing & access → Publish agent activity** shares project and thread titles, models and status with the relay for [phone alerts](./remote-access.md#mobile-notifications). Turn it off separately on each host.
 
@@ -37,7 +37,7 @@ Hashed IDs link installations, devices and Connect accounts over time. Turning t
 
 Email [privacy@t3.tools](mailto:privacy@t3.tools) to ask for a copy of your data or to delete it. Include:
 
-- the contents of the `anonymous-id` file from each computer that runs T3 Code,
+- the contents of the `anonymous-id` file from each computer that runs Producr,
 - your T3 Connect account email, if you signed in.
 
 We use these IDs to find your usage events. Mobile crash reports, connection traces and agent feedback reports do not carry these IDs, so we may not be able to find those reports.
@@ -48,7 +48,7 @@ In **Settings → Maintenance → Agent feedback**, choose **Off**, **When I ask
 
 ## Export diagnostics to your own OpenTelemetry receiver
 
-This sends traces, metrics, and logs to a receiver that you run. It is separate from T3 Code telemetry, and Off does not stop it.
+This sends traces, metrics, and logs to a receiver that you run. It is separate from Producr telemetry, and Off does not stop it.
 
 Open **Settings → Maintenance → Diagnostics** (per environment), enter OTLP HTTP endpoints (for example `http://localhost:4318/v1/traces`), save, and restart the server. Use **Test** to check the connection.
 

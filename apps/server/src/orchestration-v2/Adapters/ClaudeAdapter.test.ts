@@ -1076,7 +1076,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.equal(systemPrompt.preset, "claude_code");
     assert.include(systemPrompt.append ?? "", "Use `delegate_task`");
     assert.include(systemPrompt.append ?? "", "call `t3_background_wait`");
-    assert.notInclude(systemPrompt.append ?? "", "## T3 Code devices");
+    assert.notInclude(systemPrompt.append ?? "", "## Producr devices");
 
     const logged = ClaudeAdapter.loggedClaudeQueryOptions(options);
     assert.equal(logged.hasMcpServers, true);
@@ -7152,7 +7152,7 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
         }).pipe(Effect.provide(layerAdapterTest)),
     );
 
-    it.effect("shows T3 Code's own recorded approval without server name and asks every time", () =>
+    it.effect("shows Producr's own recorded approval without server name and asks every time", () =>
       Effect.gen(function* () {
         const h = yield* makeClaudeHarness();
         yield* h.startTurn("Push branch.");
@@ -7188,7 +7188,7 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
         });
         assert.notProperty(card1.turnItem, "appName");
 
-        // Even if a client answers acceptForSession, T3 Code asks again next time.
+        // Even if a client answers acceptForSession, Producr asks again next time.
         yield* h.runtime.respondToRuntimeRequest({
           requestId: req1.id,
           decision: "acceptForSession",
@@ -7213,14 +7213,14 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
 
         // Unregistered server or unrecorded t3-code prompt shows server name without pushHooks.
         const foreign = yield* h.claude
-          .requestElicitation({ ...own, serverName: "deploys", displayName: "T3 Code" })
+          .requestElicitation({ ...own, serverName: "deploys", displayName: "Producr" })
           .pipe(Effect.forkScoped);
         const req3 = yield* h.harness.awaitRequest((r) => r.id !== req1.id && r.id !== req2.id);
         const card3 = yield* h.harness.awaitEventOf(
           "turn_item.updated",
-          (e) => e.turnItem.type === "approval_request" && e.turnItem.appName === "T3 Code",
+          (e) => e.turnItem.type === "approval_request" && e.turnItem.appName === "Producr",
         );
-        assert.deepInclude(card3.turnItem, { prompt: message, appName: "T3 Code" });
+        assert.deepInclude(card3.turnItem, { prompt: message, appName: "Producr" });
         assert.notProperty(card3.turnItem, "pushHooks");
         yield* h.runtime.respondToRuntimeRequest({ requestId: req3.id, decision: "decline" });
         yield* Fiber.join(foreign);

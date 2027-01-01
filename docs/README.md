@@ -1,8 +1,8 @@
-# T3 Code docs
+# Producr docs
 
 [Install and sign in](user/install.md) · [Connect a phone or another computer](user/remote-access.md) · [All user guides](user/README.md#documentation-index) · [FAQ](user/faq.md)
 
-## Working on T3 Code
+## Working on Producr
 
 [Development](operations/00_development.md) · [Dev container](operations/01_devcontainer.md) · [Contributing](../CONTRIBUTING.md) · [Documentation policy](../AGENTS.md#documentation)
 

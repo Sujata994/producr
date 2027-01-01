@@ -29,7 +29,7 @@ const isNewer = (candidate: string, current: string) =>
 
 /**
  * Picks the release a managed installation's `start` downloads. A fresh install
- * gets T3 Code's pinned release; an existing one moves to the newest known
+ * gets Producr's pinned release; an existing one moves to the newest known
  * release above it. Null means nothing newer is known, so `start` re-checks the
  * installed runtime instead of downgrading it.
  */
@@ -97,7 +97,7 @@ export const customBinaryPaths = Effect.fn("customBinaryPaths")(function* (
     const configured = hasBinaryPath(config) ? config.binaryPath.trim() : "";
     const binaryPath = expandHomePath(configured || (driver === CODEX ? "codex" : ""), home);
     if (!binaryPath) continue;
-    // Managed Codex starts T3 Code's own executable and only carries the default name. A custom path
+    // Managed Codex starts Producr's own executable and only carries the default name. A custom path
     // still counts: turning managed setup off keeps it, and Codex then starts from it.
     if (driver === CODEX && binaryPath === "codex" && usesManagedSetup(config)) continue;
     const hasSecretPath = environment?.some(

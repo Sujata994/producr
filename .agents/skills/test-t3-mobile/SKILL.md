@@ -1,6 +1,6 @@
 ---
 name: test-t3-mobile
-description: Test T3 Code's native iOS and Android app through its Device panel and returned AgentDevice command. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
+description: Test Producr's native iOS and Android app through its Device panel and returned AgentDevice command. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
 ---
 
 # Test T3 Mobile
@@ -66,7 +66,7 @@ with `open com.t3tools.t3code.dev <url>` and all returned target arguments.
 Append `&disableAutoLaunch=1&disableFab=1` if developer chrome obscures the UI.
 
 From the repo root, pass the returned executable and target arguments to the
-Expo pairing helper. It creates a fresh credential and opens T3 Code Dev.
+Expo pairing helper. It creates a fresh credential and opens Producr Dev.
 
 ```bash
 .agents/skills/test-t3-mobile/scripts/pair-client.sh \
