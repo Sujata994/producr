@@ -65,16 +65,16 @@ const MARKS: Record<Mark, Html> = {
 export const mark = (name: Mark) =>
   html`<svg class="mark ${name}" viewBox="0 0 20 20" aria-hidden="true">${MARKS[name]}</svg>`;
 
-const T3_PATH =
-  "M33.4509 93V47.56H15.5309V37H64.3309V47.56H46.4109V93H33.4509ZM86.7253 93.96C82.832 93.96 78.9653 93.4533 75.1253 92.44C71.2853 91.3733 68.032 89.88 65.3653 87.96L70.4053 78.04C72.5386 79.5867 75.0186 80.8133 77.8453 81.72C80.672 82.6267 83.5253 83.08 86.4053 83.08C89.6586 83.08 92.2186 82.44 94.0853 81.16C95.952 79.88 96.8853 78.12 96.8853 75.88C96.8853 73.7467 96.0586 72.0667 94.4053 70.84C92.752 69.6133 90.0853 69 86.4053 69H80.4853V60.44L96.0853 42.76L97.5253 47.4H68.1653V37H107.365V45.4L91.8453 63.08L85.2853 59.32H89.0453C95.9253 59.32 101.125 60.8667 104.645 63.96C108.165 67.0533 109.925 71.0267 109.925 75.88C109.925 79.0267 109.099 81.9867 107.445 84.76C105.792 87.48 103.259 89.6933 99.8453 91.4C96.432 93.1067 92.0586 93.96 86.7253 93.96Z";
+const MARK_PATH =
+  "M23.838 37L66.602 37L71.48 49.746L16.964 49.746ZM15.531 52.383L72.491 52.383L72.491 93.96L15.531 93.96ZM36.32 66.051C33.771 66.051 31.705 69.239 31.705 73.171C31.705 77.104 33.771 80.291 36.32 80.291C38.868 80.291 40.934 77.104 40.934 73.171C40.934 69.239 38.868 66.051 36.32 66.051ZM53.504 66.051C50.956 66.051 48.889 69.239 48.889 73.171C48.889 77.104 50.956 80.291 53.504 80.291C56.053 80.291 58.119 77.104 58.119 73.171C58.119 69.239 56.053 66.051 53.504 66.051Z";
 
-const WORDMARK = html`<svg viewBox="15.5309 37 94.3941 56.96" aria-hidden="true">
-  <path fill="currentColor" d="${T3_PATH}" />
+const WORDMARK = html`<svg viewBox="15.5309 37 56.96 56.96" aria-hidden="true">
+  <path fill="currentColor" d="${MARK_PATH}" />
 </svg>`;
 
-/** `assets/prod/logo.svg`, inline because the page may load nothing else. */
+/** The mark as a tile, inline because the page may load nothing else. */
 const FAVICON = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="10"/><path fill="#fff" d="${T3_PATH}"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19.99 1.48 128 128"><rect x="-19.99" y="1.48" width="128" height="128" rx="28" fill="#17120F"/><path fill="#fff" d="${MARK_PATH}"/></svg>`,
 )}`;
 
 const STYLE = css`
@@ -232,7 +232,7 @@ export const page = (input: {
       <body>
         <main>
           <div class="brand" role="img" aria-label="Producr Status">
-            ${WORDMARK}<span>Code Status</span>
+            ${WORDMARK}<span>Producr Status</span>
           </div>
           ${input.body}
         </main>

@@ -33,7 +33,7 @@ export default defineConfig({
   title: "Producr Docs",
   description:
     "How to install, use, and run Producr, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "Code", href: "https://t3.codes" },
+  logo: { image: "/logo.svg", text: "Producr", href: "https://t3.codes" },
   github: { owner: "pingdotgg", repo: "t3code", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
