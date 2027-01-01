@@ -33,7 +33,7 @@ export function NoProjectsHero() {
             <EmptyHeader className="max-w-none">
               <PaxGreeting state="ready" />
               <EmptyTitle>
-                <T>What should we work on?</T>
+                <T>What are we making?</T>
               </EmptyTitle>
               <EmptyDescription>
                 {scratchTargetEnvironmentId === null

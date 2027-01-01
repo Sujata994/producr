@@ -37,13 +37,19 @@ function Pax({ state, className }: { readonly state: PaxState; readonly classNam
   );
 }
 
-/** Pax above a blank page, introducing the question under it. */
-export function PaxGreeting({ state }: { readonly state: "ready" | "listening" }) {
+/** Pax above a blank page. `spoken` adds the greeting where no heading asks the question. */
+export function PaxGreeting({
+  state,
+  spoken = false,
+}: {
+  readonly state: "ready" | "listening";
+  readonly spoken?: boolean;
+}) {
   const m = useMessages();
   return (
-    <div className="mb-2 flex flex-col items-center text-center [@media(max-height:40rem)]:hidden">
-      <Pax state={state} className="size-28" />
-      <p className="text-sm text-muted-foreground">{m(PAX_LINES[state])}</p>
+    <div className="mb-1 flex flex-col items-center text-center [@media(max-height:40rem)]:hidden">
+      <Pax state={state} className="size-16" />
+      {spoken ? <p className="text-sm text-muted-foreground">{m(PAX_LINES[state])}</p> : null}
     </div>
   );
 }
@@ -65,7 +71,7 @@ export function PaxThreadLine({
   if (state === null) return null;
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-(--chat-content-max-width) items-center gap-2 pb-2 text-sm text-muted-foreground">
-      <Pax state={state} className="size-14" />
+      <Pax state={state} className="size-9" />
       <span className="min-w-0">{m(PAX_LINES[state])}</span>
     </div>
   );

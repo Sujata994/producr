@@ -217,7 +217,7 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListStatus, StatusLabel>> = {
     iconTintClassName: "accent-warning-foreground",
   },
   input: {
-    label: msg({ context: "thread status, waiting for user input" })`Input`,
+    label: msg({ context: "thread status, waiting for user input" })`Question`,
     icon: "questionmark.circle.fill",
     className: "text-adaptive-indigo-600-300",
     iconTintClassName: "accent-adaptive-indigo-600-300",

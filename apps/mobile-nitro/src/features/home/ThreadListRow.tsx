@@ -494,7 +494,7 @@ const STATUS_BY_STATUS: Partial<Record<ThreadListStatus, StatusEntry>> = {
     color: (theme) => theme.warningForeground,
   },
   input: {
-    label: msg({ context: "thread status, waiting for user input" })`Input`,
+    label: msg({ context: "thread status, waiting for user input" })`Question`,
     icon: "questionmark.circle.fill",
     color: (theme) => theme.input,
   },

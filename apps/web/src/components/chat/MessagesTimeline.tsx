@@ -1934,7 +1934,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           )}
           {hideEmptyPlaceholder ? null : (
             <Empty size="compact">
-              <PaxGreeting state="ready" />
+              <PaxGreeting state="ready" spoken />
             </Empty>
           )}
         </div>

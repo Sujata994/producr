@@ -66,6 +66,7 @@ import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
 import { Composer } from "../thread/Composer.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
+import { MakeStarters } from "./MakeStarters.tsx";
 import { ProjectCloneBanner } from "./ProjectCloneBanner.tsx";
 import { useDraftGitMenu } from "./useDraftGitMenu.ts";
 import { useBottomInset } from "../../ui/bottomInsets.ts";
@@ -398,7 +399,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   };
 
   const [headingBefore = "", headingAfter = ""] = m(
-    msg`What should we build in ${{ project: HEADING_PROJECT_SLOT }}?`,
+    msg`What are we making in ${{ project: HEADING_PROJECT_SLOT }}?`,
   ).split(HEADING_PROJECT_SLOT);
   // The sentence breaks before its last word, so that word leads the project's line.
   const headingBreak = headingBefore.trimEnd().lastIndexOf(" ");
@@ -550,6 +551,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
         </View>
       </>
     );
+  const starters = threadRef === null ? null : <MakeStarters threadRef={threadRef} />;
   const headingText = { fontSize: 24, fontWeight: "medium", color: theme.foreground } as const;
   return (
     <KeyboardInset
@@ -640,7 +642,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
           )
         ) : editing ? null : isScratchDraft ? (
           <View layout={{ alignItems: "center", gap: 8 }}>
-            <Text {...headingText}>{m(msg("What should we work on?"))}</Text>
+            <Text {...headingText}>{m(msg("What are we making?"))}</Text>
             <View layout={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <InlineControl
                 icon="folder"
@@ -651,6 +653,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
               {environmentControl}
             </View>
             {groupNote}
+            {starters}
           </View>
         ) : (
           <View layout={{ alignItems: "center", gap: 24 }}>
@@ -669,6 +672,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
               {groupNote}
             </View>
             {environmentControl}
+            {starters}
           </View>
         )}
         <View layout={{ flexGrow: 2 }} />

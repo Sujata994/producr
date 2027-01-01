@@ -73,11 +73,9 @@ function Pax(props: { readonly state: PaxState; readonly size: number }) {
 
 /** Pax above a blank page, introducing the question under it. */
 export function PaxGreeting(props: { readonly state: "ready" | "listening" }) {
-  const m = useMessages();
   return (
     <View className="items-center">
-      <Pax state={props.state} size={96} />
-      <Text className="text-center text-sm text-foreground-muted">{m(PAX_LINES[props.state])}</Text>
+      <Pax state={props.state} size={64} />
     </View>
   );
 }
@@ -100,7 +98,7 @@ export function PaxThreadLine(props: {
   if (state === null) return null;
   return (
     <View className="flex-row items-center gap-2 pb-2">
-      <Pax state={state} size={52} />
+      <Pax state={state} size={36} />
       <Text className="min-w-0 flex-1 text-sm text-foreground-muted">{m(PAX_LINES[state])}</Text>
     </View>
   );

@@ -1,6 +1,7 @@
 import { createWorktreeWhileTyping } from "@t3tools/client-runtime/state/vcs";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { MakeStarters } from "./MakeStarters";
 import { DraftEnvironmentControl } from "./DraftEnvironmentControl";
 import { NativeScrollEdgeEffectsContext } from "../../native/NativeScrollViewMarker";
 import { DraftThreadHeader } from "./DraftThreadHeader";
@@ -861,7 +862,7 @@ export function NewTaskDraftScreen(props: {
       <T>The shared content is no longer in the inbox. You can continue editing this task draft.</T>
     </Text>
   ) : null;
-  const headingParts = gt`What should we build in ${{ project: HEADING_PROJECT_SLOT }}?`.split(
+  const headingParts = gt`What are we making in ${{ project: HEADING_PROJECT_SLOT }}?`.split(
     HEADING_PROJECT_SLOT,
   );
   const headingBefore = headingParts[0] ?? "";
@@ -876,11 +877,18 @@ export function NewTaskDraftScreen(props: {
     />
   );
   const paxGreeting = <PaxGreeting state={flow.prompt.trim() === "" ? "ready" : "listening"} />;
+  const makeStarters = (
+    <MakeStarters
+      prompt={flow.prompt}
+      disabled={isComposerInteractionLocked}
+      onPick={flow.setPrompt}
+    />
+  );
   const hero = flow.isScratchDraft ? (
     <View className="items-center gap-2 px-6" testID="new-task-hero">
       {paxGreeting}
       <Text className="text-center text-2xl font-t3-medium tracking-tight text-foreground">
-        <T>What should we work on?</T>
+        <T>What are we making?</T>
       </Text>
       <View className="flex-row flex-wrap items-center justify-center gap-x-1">
         <ComposerInlineControl
@@ -895,6 +903,7 @@ export function NewTaskDraftScreen(props: {
         {environmentControl}
       </View>
       {groupNote}
+      {makeStarters}
       {shareUnavailableNotice}
     </View>
   ) : (
@@ -931,6 +940,7 @@ export function NewTaskDraftScreen(props: {
 
       {environmentControl}
       {groupNote}
+      {makeStarters}
       {shareUnavailableNotice}
     </View>
   );

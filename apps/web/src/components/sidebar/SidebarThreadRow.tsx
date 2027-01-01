@@ -801,7 +801,7 @@ export function resolveThreadStatusPresentation(
           }
         : input.status === "input"
           ? {
-              label: gt({ context: "thread status: needs user input" })`Input`,
+              label: gt({ context: "thread status: needs user input" })`Question`,
               icon: "input" as const,
               className: "text-indigo-600 dark:text-indigo-300",
             }
