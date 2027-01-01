@@ -56,8 +56,10 @@ import {
 import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
+import { PaxGreeting } from "../Pax";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
+import { MakeStarters } from "./MakeStarters";
 import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
@@ -73,12 +75,14 @@ interface DraftHeroHeadlineProps {
   readonly draftId: DraftId | null;
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectTitle: string | null;
+  readonly onStarterPicked: () => void;
 }
 
 export function DraftHeroHeadline({
   draftId,
   activeProjectRef,
   activeProjectTitle,
+  onStarterPicked,
 }: DraftHeroHeadlineProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -88,6 +92,9 @@ export function DraftHeroHeadline({
   // A boolean, so typing in a draft does not re-render the hero.
   const isTriageDraftPrompt = useComposerDraftStore((store) =>
     draftId ? isTriagePrompt(store.getComposerDraft(draftId)?.prompt ?? "") : false,
+  );
+  const hasPrompt = useComposerDraftStore((store) =>
+    draftId ? (store.getComposerDraft(draftId)?.prompt ?? "").trim() !== "" : false,
   );
   const groupName = useComposerDraftStore((store) =>
     draftId ? (store.getDraftSession(draftId)?.group?.name ?? null) : null,
@@ -250,14 +257,15 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      <PaxGreeting state={hasPrompt ? "listening" : "ready"} />
       {hasResolvedProject && !isScratchDraft ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}
         </DraftHeroProjectHeading>
       ) : (
-        <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+        <h1 className="w-full text-center font-semibold text-2xl text-foreground tracking-tight">
           {isScratchDraft ? (
-            <T>What should we work on?</T>
+            <T>What are we making?</T>
           ) : canChooseProject ? (
             <T>
               <Var>{projectSelector}</Var> to start
@@ -278,6 +286,7 @@ export function DraftHeroHeadline({
           <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
+      {draftId === null ? null : <MakeStarters draftId={draftId} onPicked={onStarterPicked} />}
     </div>
   );
 }

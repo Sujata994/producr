@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="White speech bubble with two short lines rising out of the open box above a calm smile">
+<title>Pax: Answer ready</title>
+<style>
+.pax-answer-ready-light-flip,.pax-answer-ready-light-shut{transform-origin:80px 32px}
+.pax-answer-ready-light-shut{transform:scaleY(0)}
+.pax-answer-ready-light-shut{animation:pax-answer-ready-light-shut 3.8s ease-in .78}
+.pax-answer-ready-light-flip{animation:pax-answer-ready-light-flip 3.8s ease-out .78}
+.pax-answer-ready-light-rise{animation:pax-answer-ready-light-rise 3.8s ease-out .78}
+@keyframes pax-answer-ready-light-shut{0%,10%{transform:scaleY(1)}17%,95%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes pax-answer-ready-light-flip{0%,17%{transform:scaleY(0)}25%{transform:scaleY(1.08)}32%,90%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+@keyframes pax-answer-ready-light-rise{0%,18%{transform:translateY(80px)}36%{transform:translateY(-5px)}44%,82%{transform:translateY(0)}92%,100%{transform:translateY(80px)}}
+@media (prefers-reduced-motion:reduce){.pax-answer-ready-light-flip,.pax-answer-ready-light-rise,.pax-answer-ready-light-shut{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-answer-ready-light-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 20)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#4A2911"/><g class="pax-answer-ready-light-flip"><path d="M46 32 H118 L114 2 H50 Z" fill="#BF8148"/></g><g class="pax-answer-ready-light-shut"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#E6B783"/></g><g clip-path="url(#pax-answer-ready-light-open)"><g class="pax-answer-ready-light-rise"><rect x="37" y="-16" width="86" height="50" rx="16" fill="#A9B4C0" stroke="#A9B4C0" stroke-width="5" stroke-linejoin="round"/><path d="M68 31 H92 L80 47 Z" fill="#A9B4C0" stroke="#A9B4C0" stroke-width="10" stroke-linejoin="round"/><rect x="37" y="-16" width="86" height="50" rx="16" fill="#FFFFFF"/><path d="M68 31 H92 L80 47 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/><path d="M54 2 H106" stroke="#15171E" stroke-width="7" stroke-linecap="round"/><path d="M54 16 H88" stroke="#8A96A3" stroke-width="7" stroke-linecap="round"/></g></g><g><path d="M32 58 H128 V128 H32 Z" fill="#CF8F52"/><ellipse cx="67" cy="93" rx="7.8" ry="12" fill="#2A1608"/><ellipse cx="96" cy="93" rx="7.8" ry="12" fill="#2A1608"/></g><path d="M73 112 Q81 120 89 112" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g></g>
+</svg>

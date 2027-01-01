@@ -6,7 +6,7 @@ import { InlineButton } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /**
- * The empty-draft hero for a triage session, in place of "What should we work on?".
+ * The empty-draft hero for a triage session, in place of "What are we making?".
  * Keeps the regular hero's heading-plus-one-line rhythm above the composer.
  */
 export function TriageDraftHero(props: {
@@ -25,7 +25,7 @@ export function TriageDraftHero(props: {
   });
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-      <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+      <h1 className="w-full text-center font-semibold text-2xl text-foreground tracking-tight">
         <T>What went wrong?</T>
       </h1>
       <p className="mt-2 flex h-6 w-full items-center justify-center gap-1.5 text-sm">

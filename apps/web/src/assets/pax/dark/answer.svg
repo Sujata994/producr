@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="White speech bubble with two short lines rising out of the open box above a calm smile">
+<title>Pax: Answer ready</title>
+<style>
+.pax-answer-ready-flip,.pax-answer-ready-shut{transform-origin:80px 32px}
+.pax-answer-ready-shut{transform:scaleY(0)}
+.pax-answer-ready-shut{animation:pax-answer-ready-shut 3.8s ease-in .78}
+.pax-answer-ready-flip{animation:pax-answer-ready-flip 3.8s ease-out .78}
+.pax-answer-ready-rise{animation:pax-answer-ready-rise 3.8s ease-out .78}
+@keyframes pax-answer-ready-shut{0%,10%{transform:scaleY(1)}17%,95%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes pax-answer-ready-flip{0%,17%{transform:scaleY(0)}25%{transform:scaleY(1.08)}32%,90%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+@keyframes pax-answer-ready-rise{0%,18%{transform:translateY(80px)}36%{transform:translateY(-5px)}44%,82%{transform:translateY(0)}92%,100%{transform:translateY(80px)}}
+@media (prefers-reduced-motion:reduce){.pax-answer-ready-flip,.pax-answer-ready-rise,.pax-answer-ready-shut{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-answer-ready-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 20)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g class="pax-answer-ready-flip"><path d="M46 32 H118 L114 2 H50 Z" fill="#C98A4F"/></g><g class="pax-answer-ready-shut"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/></g><g clip-path="url(#pax-answer-ready-open)"><g class="pax-answer-ready-rise"><rect x="37" y="-16" width="86" height="50" rx="16" fill="#FFFFFF"/><path d="M68 31 H92 L80 47 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/><path d="M54 2 H106" stroke="#15171E" stroke-width="7" stroke-linecap="round"/><path d="M54 16 H88" stroke="#8A96A3" stroke-width="7" stroke-linecap="round"/></g></g><g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><ellipse cx="67" cy="93" rx="7.8" ry="12" fill="#2A1608"/><ellipse cx="96" cy="93" rx="7.8" ry="12" fill="#2A1608"/></g><path d="M73 112 Q81 120 89 112" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g></g>
+</svg>

@@ -199,6 +199,7 @@ import {
 } from "../threadRoutes";
 import type { SidebarThreadSummary } from "../types";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
+import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -1227,6 +1228,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const openAddProjectCommandPalette = useStableCallback(() => {
     if (isMobile) setOpenMobile(false);
     openCommandPalette({ open: "add-project" });
+  });
+  const workflowsReachable = useWorkflowEnvironmentIds().length > 0;
+  const openWorkflows = useStableCallback(() => {
+    if (isMobile) setOpenMobile(false);
+    void router.navigate({ to: "/workflows" });
   });
   const routeThreadRef = resolveActiveThreadRouteRef(
     routeTarget,
@@ -3920,6 +3926,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               }
               onNewThread={handleNewThreadClick}
               newThreadDisabled={projects.length === 0}
+              onOpenWorkflows={workflowsReachable ? openWorkflows : null}
               newThreadShortcutLabel={newThreadShortcutLabel}
               newThreadInProjectShortcutLabel={newThreadInProjectShortcutLabel}
               showNewThreadInProjectHint={!canReuseCurrentProject}

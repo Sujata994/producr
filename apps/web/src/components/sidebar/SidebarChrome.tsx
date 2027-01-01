@@ -31,6 +31,7 @@ import {
   SidebarStageBackdrop,
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
+import { CardboardBuddy } from "../CardboardBuddy";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
@@ -205,11 +206,12 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <span
       className={cn(
-        "truncate text-sm font-medium tracking-tight",
+        "flex min-w-0 items-center gap-1.5 text-sm font-semibold tracking-tight",
         onBackdrop ? "text-white" : "text-foreground",
       )}
     >
-      Producr
+      <CardboardBuddy className="size-5 shrink-0" />
+      <span className="truncate">Producr</span>
     </span>
   );
 }

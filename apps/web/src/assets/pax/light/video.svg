@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Video player with a play button and progress bar rising out of the open box">
+<title>Pax: Video ready</title>
+<style>
+.pax-video-ready-light-flip,.pax-video-ready-light-shut{transform-origin:80px 32px}
+.pax-video-ready-light-shut{transform:scaleY(0)}
+.pax-video-ready-light-shut{animation:pax-video-ready-light-shut 3.8s ease-in .78}
+.pax-video-ready-light-flip{animation:pax-video-ready-light-flip 3.8s ease-out .78}
+.pax-video-ready-light-rise{animation:pax-video-ready-light-rise 3.8s ease-out .78}
+.pax-video-ready-light-rays{animation:pax-video-ready-light-rays 3.8s ease-out .78}
+@keyframes pax-video-ready-light-shut{0%,10%{transform:scaleY(1)}17%,95%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes pax-video-ready-light-flip{0%,17%{transform:scaleY(0)}25%{transform:scaleY(1.08)}32%,90%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+@keyframes pax-video-ready-light-rise{0%,18%{transform:translateY(80px)}36%{transform:translateY(-5px)}44%,82%{transform:translateY(0)}92%,100%{transform:translateY(80px)}}
+@keyframes pax-video-ready-light-rays{0%,34%{opacity:0}44%,78%{opacity:1}86%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pax-video-ready-light-flip,.pax-video-ready-light-rays,.pax-video-ready-light-rise,.pax-video-ready-light-shut{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-video-ready-light-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 20)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#4A2911"/><g class="pax-video-ready-light-flip"><path d="M46 32 H118 L114 2 H50 Z" fill="#BF8148"/></g><g class="pax-video-ready-light-shut"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#E6B783"/></g><g clip-path="url(#pax-video-ready-light-open)"><g class="pax-video-ready-light-rise"><rect x="33" y="-15" width="94" height="79" rx="7" fill="#E8663F"/><rect x="33" y="39" width="94" height="25" fill="#3E4454"/><circle cx="80" cy="12" r="17" fill="#FFFFFF"/><path d="M76 5 L87 12 L76 19 Z" fill="#15171E" stroke="#15171E" stroke-width="4" stroke-linejoin="round"/><path d="M44 48 H116" stroke="#8A96A3" stroke-width="5" stroke-linecap="round"/><path d="M44 48 H74" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="48" r="5.5" fill="#FFFFFF"/></g></g><g><path d="M32 58 H128 V128 H32 Z" fill="#CF8F52"/><path d="M58 93 Q67 80 76 93 M87 93 Q96 80 105 93 M73 107 Q81 115 89 107" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g><g class="pax-video-ready-light-rays"><path d="M20 22 L8 17 M26 -1 L17 -9 M140 22 L152 17 M134 -1 L143 -9" stroke="#A8662F" stroke-width="6" stroke-linecap="round"/></g></g></g>
+</svg>
