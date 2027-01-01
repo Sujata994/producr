@@ -36,9 +36,5 @@ Use [`vp run mobile:metrics`](../../scripts/metrics/mobile) on one device model 
 fingerprints and `--ab-rounds 2` or more. Dev supports render counts but tooling distorts heap growth.
 Use iOS `--build release --soak <n>` for leaks. Android requires an attached emulator and dev build.
 
-Nitro shares UIKit's thread. Mount first-screen atoms before app load, read synchronously and
-submit rows in a layout effect. Measure the first Core Animation commit after `CellForItem`.
-The next-frame mark can lag.
-
 In `apps/mobile`, looping Reanimated commits can starve React under keyboard avoidance.
 Use [Animated with the native driver](../../apps/mobile/src/features/threads/thread-work-log.tsx).

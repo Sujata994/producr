@@ -118,11 +118,6 @@ jobs:
             /apps/web/deps/
             !/apps/server/*
             /apps/server/package.json
-            !/apps/mobile-nitro/*
-            /apps/mobile-nitro/package.json
-            /apps/mobile-nitro/Modules/
-            !/apps/mobile-nitro/Modules/*/*
-            /apps/mobile-nitro/Modules/*/package.json
             !/apps/desktop/*
             /apps/desktop/package.json
             !/apps/marketing/*

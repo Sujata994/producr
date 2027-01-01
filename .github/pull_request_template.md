@@ -26,7 +26,6 @@ Delete this section only when the PR touches no client, contract or user-trigger
 
 - Web / desktop:
 - Mobile (`apps/mobile`):
-- Nitro (`apps/mobile-nitro`, the future mobile client):
 - Shared logic in `client-runtime`:
 - Agents (MCP tool):
 

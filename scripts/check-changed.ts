@@ -664,7 +664,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const i18nApps = [
     { dir: "apps/web", sources: ["@t3tools/web"] },
     // Nitro's strings live in mobile's catalogs: apps/mobile/gt.config.json scans its source.
-    { dir: "apps/mobile", sources: ["@t3tools/mobile", "@t3tools/mobile-nitro"] },
+    { dir: "apps/mobile", sources: ["@t3tools/mobile"] },
     { dir: "apps/desktop", sources: ["@t3tools/desktop"] },
   ].flatMap(({ dir, sources }) => (sources.some((name) => affected.includes(name)) ? [dir] : []));
   // The affected packages include dependents, so a change is checked against its callers too.

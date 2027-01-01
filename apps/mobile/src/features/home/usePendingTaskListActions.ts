@@ -27,7 +27,7 @@ const deletingMessageIds = new Set<string>();
 
 /**
  * A thread the app knows, live or cached, means the task was sent, also when the reply was lost.
- * Its row is then only a leftover. Same rule as `queuedChatDelivery` in apps/mobile-nitro.
+ * Its row is then only a leftover.
  */
 function pendingTaskDelivery(message: QueuedThreadMessage): "unsent" | "sending" | "sent" {
   const { environmentId, threadId, messageId } = message;

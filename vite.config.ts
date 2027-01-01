@@ -11,7 +11,6 @@ import legacyMockSoupAllowlist from "./oxlint-plugin-producr/legacy-mock-soup-al
 const TEST_CONFIG_PACKAGES = [
   "apps/desktop",
   "apps/mobile",
-  "apps/mobile-nitro",
   "apps/server",
   "apps/web",
   "packages/client-runtime",
@@ -285,19 +284,12 @@ export const lintIgnorePatterns = [
   "apps/mobile/android/**",
   "apps/mobile/ios/**",
   "apps/mobile/uniwind-types.d.ts",
-  // These re-export nitrogen output, which exists only after a native prepare.
-  "apps/mobile-nitro/Modules/**/*.nitro.ts",
 ];
 
 // Registered always so a disable comment for intentional English counts as used.
 // `vp run i18n:untranslated` runs it alone through vite.i18n-audit.config.ts.
 export const untranslatedCopy = {
-  files: [
-    "apps/web/src/**",
-    "apps/mobile/src/**",
-    "apps/mobile-nitro/src/**",
-    "packages/client-runtime/src/**",
-  ],
+  files: ["apps/web/src/**", "apps/mobile/src/**", "packages/client-runtime/src/**"],
   excludeFiles: [
     "**/*.{test,spec,story,bench}.{ts,tsx}",
     "**/{test,testkit,testing,fixtures}/**",
@@ -369,8 +361,6 @@ export default defineConfig({
       "apps/mobile/modules/producr-highlights/Vendor/**",
       "apps/mobile/modules/producr-highlights/cpp/generated/**",
       "apps/mobile/modules/producr-highlights/nitrogen/generated/**",
-      "apps/mobile-nitro/Modules/ProducrHighlights/lexer/Vendor/**",
-      "apps/mobile-nitro/Modules/ProducrHighlights/lexer/generated/**",
       "*.icon/**",
     ],
     sortPackageJson: {},
@@ -537,12 +527,7 @@ export default defineConfig({
       },
       {
         // The clients have no Effect platform layer to supply these.
-        files: [
-          "apps/web/**",
-          "apps/mobile/**",
-          "apps/mobile-nitro/**",
-          "packages/terminal-ghostty/**",
-        ],
+        files: ["apps/web/**", "apps/mobile/**", "packages/terminal-ghostty/**"],
         rules: {
           "effecttsgo/global-console": "off",
           "effecttsgo/global-date": "off",

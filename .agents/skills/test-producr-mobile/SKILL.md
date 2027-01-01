@@ -11,7 +11,7 @@ Call `device_list`. On a cache miss, `mobile:install` can start a Blacksmith CI
 build or spend several minutes building locally. Before leasing a device, run
 `vp run mobile:install <ios|android> --prepare` so the lease won't expire mid-build.
 Use the same app and ABI for preparation and installation. Add
-`--app nitro` for `apps/mobile-nitro` and `--abi arm64-v8a` for ARM Android
+`--abi arm64-v8a` for ARM Android
 (pool emulators default to x86_64).
 
 Call `device_open` with the selected host and device IDs.
@@ -73,33 +73,6 @@ Expo pairing helper. It creates a fresh credential and opens Producr Dev.
   <server-port> <base-dir> <device-reachable-backend-origin> \
   "$agent_device_command" "${agent_device_target_args[@]}"
 ```
-
-### Nitro (`apps/mobile-nitro`)
-
-Install with `--app nitro`. Run `vp run start` in `apps/mobile-nitro`. Set
-`url` to the device-reachable bundler URL. Skip the launch command below only
-if a session install with `--metro <url>` already opened Nitro. For local installs
-and sessions installed without `--metro`, run the command for your platform.
-
-```bash
-# iOS
-"$agent_device_command" open com.t3tools.nitrotrial.dev --relaunch \
-  --launch-args -NitroUIDevServerURL --launch-args "$url" "${agent_device_target_args[@]}"
-# Android
-"$agent_device_command" open com.t3tools.nitrotrial --relaunch \
-  --launch-args --es --launch-args NitroUIDevServerURL --launch-args "$url" "${agent_device_target_args[@]}"
-```
-
-From the repo root, create a fresh link for the isolated backend:
-
-```bash
-T3CODE_PORT=<server-port> node apps/server/src/bin.ts auth pairing create \
-  --base-dir <base-dir> --base-url <device-reachable-backend-origin> --ttl 15m
-```
-
-In [Add environment](../../../apps/mobile-nitro/src/features/settings/AddEnvironmentScreen.tsx),
-paste the Pair URL into **Address**, then tap the checkmark to connect.
-The Expo helper opens the wrong app here.
 
 ## Verify
 
