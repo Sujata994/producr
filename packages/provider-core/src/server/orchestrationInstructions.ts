@@ -3,9 +3,9 @@ import * as NodeCrypto from "node:crypto";
 import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import type { McpToolExposureMode } from "./mcpSession.ts";
 
-// In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to restyle Producr, so
+// In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to change how Producr looks, so
 // only Codex carries this line.
-const THEME_ROUTING = `- A user who asks by name to restyle Producr itself means the app they run: \`t3_theme_read\`, then \`t3_theme_set\`. One who says they are working on Producr's source, or on a project's own styles, wants a file edit.
+const THEME_ROUTING = `- A user who asks by name to change how Producr itself looks means the app they run: \`t3_theme_set\`. One who says they are working on Producr's source, or on a project's own styles, wants a file edit.
 `;
 
 // Without it Haiku wrote WidgetKit code into an empty project. Only servers with the

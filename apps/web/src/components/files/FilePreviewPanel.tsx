@@ -85,7 +85,7 @@ import { useClientSettings } from "~/hooks/useSettings";
 import { useTheme } from "~/hooks/useTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { getLocalStorageItem, setLocalStorageItem, useLocalStorage } from "~/hooks/useLocalStorage";
-import { useDiffThemeName } from "~/lib/diffRendering";
+import { resolveDiffThemeName } from "~/lib/diffRendering";
 import { observeResize } from "~/lib/observeResize";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { FILE_PREVIEW_DIALOG_ID } from "~/lib/previewFocus";
@@ -1234,7 +1234,7 @@ function EditableFileSurface({
   onPendingChange,
   onEditorChange,
 }: EditableFileSurfaceProps) {
-  const diffThemeName = useDiffThemeName(resolvedTheme);
+  const diffThemeName = resolveDiffThemeName(resolvedTheme);
   const view = useOwnerWindow();
   const gt = useGT();
   const messages = useMessages();

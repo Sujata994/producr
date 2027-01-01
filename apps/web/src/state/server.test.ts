@@ -1,9 +1,4 @@
-import {
-  BearerConnectionTarget,
-  PrimaryConnectionTarget,
-  RelayConnectionTarget,
-  type EnvironmentConnectionPhase,
-} from "@t3tools/client-runtime/connection";
+import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { KeybindingRule } from "@t3tools/contracts/keybindings";
 import type { ServerConfig } from "@t3tools/contracts/server";
@@ -15,12 +10,9 @@ import {
 } from "@t3tools/shared/keybindings";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import {
-  shouldSubscribeEnvironmentThemes,
-  WEB_SERVER_CONFIG_SUBSCRIPTION_OPTIONS,
-} from "../connection/runtime";
+import { WEB_SERVER_CONFIG_SUBSCRIPTION_OPTIONS } from "../connection/runtime";
 import { resolveShortcutCommand } from "../keybindings";
 import {
   createProviderLastCheckedAtAtom,
@@ -307,39 +299,6 @@ describe("web server config subscription options", () => {
       providerCatalogDigests: true,
       providerStatusDeltas: true,
     });
-  });
-
-  it("subscribes to environmentThemes only for the primary target unless desktop local env is disabled", () => {
-    const primaryTarget = new PrimaryConnectionTarget({
-      environmentId: PRIMARY,
-      label: "Local",
-      httpBaseUrl: "http://127.0.0.1:3773",
-      wsBaseUrl: "ws://127.0.0.1:3773",
-    });
-    const bearerTarget = new BearerConnectionTarget({
-      environmentId: A,
-      label: "Remote LAN",
-      connectionId: "bearer:remote",
-    });
-    const relayTarget = new RelayConnectionTarget({
-      environmentId: B,
-      label: "Remote Relay",
-    });
-
-    expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
-    expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(false);
-    expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(false);
-
-    vi.stubGlobal("window", {
-      desktopBridge: { getLocalEnvironmentEnabled: () => false },
-    });
-    try {
-      expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
-      expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(true);
-      expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(true);
-    } finally {
-      vi.unstubAllGlobals();
-    }
   });
 });
 

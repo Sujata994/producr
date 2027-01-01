@@ -520,19 +520,6 @@ export const PickFolderOptionsSchema = Schema.Struct({
   targetEnvironmentId: Schema.optionalKey(Schema.String),
 });
 
-/** Oversized files have empty text so the main process never loads their contents. */
-export interface PickedThemeFile {
-  name: string;
-  size: number;
-  text: string;
-}
-
-export const PickedThemeFileSchema = Schema.Struct({
-  name: Schema.String,
-  size: Schema.Number,
-  text: Schema.String,
-});
-
 export interface DesktopWslDistro {
   name: string;
   isDefault: boolean;
@@ -1258,7 +1245,6 @@ export interface DesktopBridge {
   /** Maps a Windows path to the one a local backend (`primary` or `wsl:…`) sees; null when it cannot. */
   toLocalBackendPath: (backendId: string, windowsPath: string) => Promise<string | null>;
   pickProjectFavicon: (initialPath?: string) => Promise<string | null>;
-  pickThemeFiles: () => Promise<readonly PickedThemeFile[] | null>;
   setTheme: (theme: DesktopTheme) => Promise<void>;
   receiveProviderAuthCallback: (authorizationUrl: string) => Promise<string>;
   cancelProviderAuthCallback: (authorizationUrl: string) => Promise<void>;

@@ -29,7 +29,7 @@ import { isElectron } from "../../env";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
-import { useDiffThemeName } from "../../lib/diffRendering";
+import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { useTurnItemDetail } from "../../state/queries";
 import { Button } from "../ui/button";
@@ -85,7 +85,7 @@ function SyntaxTokens({
   readonly text: string;
   readonly language: "json" | "typescript" | "html";
 }) {
-  const diffThemeName = useDiffThemeName(useRenderedAppearance());
+  const diffThemeName = resolveDiffThemeName(useRenderedAppearance());
   const highlighter = use(getSyntaxHighlighterPromise(language));
   const { tokens } = highlighter.codeToTokens(text, {
     lang: language,

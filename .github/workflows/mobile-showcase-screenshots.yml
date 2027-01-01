@@ -22,17 +22,13 @@ on:
           - dark
           - light
       theme:
-        description: Palette to capture (all multiplies the run by six)
+        description: Palette to capture (all doubles the run)
         required: true
         default: t3-code
         type: choice
         options:
           - t3-code
-          - t3-chat
-          - grove
-          - ocean
-          - ember
-          - iris
+          - cardboard
           - all
 
 permissions:
@@ -46,8 +42,8 @@ jobs:
     name: iPhone, iPhone Duo, and iPad 13
     if: inputs.platform == 'all' || inputs.platform == 'ios'
     runs-on: blacksmith-12vcpu-macos-27
-    # Capturing every palette multiplies the device matrix by six, and only the
-    # one native build is shared between them.
+    # Capturing both palettes doubles the device matrix, and only the one native
+    # build is shared between them.
     timeout-minutes: ${{ inputs.theme == 'all' && 300 || 60 }}
     steps:
       - name: Checkout
@@ -108,8 +104,8 @@ jobs:
     name: Android phone, 7-inch tablet, and 10-inch tablet
     if: inputs.platform == 'all' || inputs.platform == 'android'
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    # Capturing every palette multiplies the device matrix by six, and only the
-    # one native build is shared between them.
+    # Capturing both palettes doubles the device matrix, and only the one native
+    # build is shared between them.
     timeout-minutes: ${{ inputs.theme == 'all' && 300 || 60 }}
     env:
       T3_SHOWCASE_ANDROID_ABI: x86_64

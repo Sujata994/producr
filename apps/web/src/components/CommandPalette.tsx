@@ -281,7 +281,7 @@ import {
   useCommandPaletteThreadItems,
 } from "./CommandPaletteThreadItems";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
-import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
+import { useChangeThemeItem } from "./CommandPaletteThemeItems";
 import {
   PORT_FORWARD_GROUP_PREFIX,
   useCommandPalettePortForwardItem,
@@ -613,7 +613,7 @@ function OpenCommandPaletteDialog(props: {
   const activeThreadHasSubagents = useThreadHasSubagents(
     activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
   );
-  const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
+  const changeThemeItem = useChangeThemeItem();
   const portForwardItem = useCommandPalettePortForwardItem({
     activeThread: activeThread ?? null,
     query: deferredQuery,
@@ -1960,9 +1960,6 @@ function OpenCommandPaletteDialog(props: {
   }
 
   actionItems.push(changeThemeItem);
-  actionItems.push(changeAppearanceItem);
-
-  actionItems.push(themeEditorItem);
 
   actionItems.push({
     kind: "action",
@@ -2198,9 +2195,7 @@ function OpenCommandPaletteDialog(props: {
               ? portForwardItem.groups
               : currentView?.groups[0]?.value === "themes"
                 ? changeThemeItem.groups
-                : currentView?.groups[0]?.value === "appearance"
-                  ? changeAppearanceItem.groups
-                  : (currentView?.groups ?? rootGroups);
+                : (currentView?.groups ?? rootGroups);
 
   const isLinkedThreadSearch =
     linkedThreadSearch?.linkedThreads !== undefined && deferredQuery === linkedThreadSearch.query;

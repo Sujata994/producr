@@ -1,6 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentTheme,
   ServerConfig,
   ServerConfigStreamEvent,
   ServerLifecycleLegacyThreadMigrationPayload,
@@ -175,28 +174,10 @@ export const primaryServerKeybindingsAtom = createShortcutKeybindingsAtom({
   environmentsAtom: environmentConnectionsAtom,
 }).pipe(Atom.withLabel("web-primary-server-keybindings"));
 
-const EMPTY_ENVIRONMENT_THEMES: ReadonlyArray<EnvironmentTheme> = [];
-
 const themeServerConfigAtom = Atom.make((get): ServerConfig | null => {
   const environmentId = get(localEnvironmentIdAtom);
   return environmentId === null ? null : get(serverEnvironment.configValueAtom(environmentId));
 }).pipe(Atom.withLabel("web-theme-server-config"));
-
-/**
- * Null until the theme environment says what it publishes. Cached configs and
- * snapshots never carry themes, so a capable server has none until its theme
- * event lands.
- */
-export const themeServerEnvironmentThemesAtom = Atom.make(
-  (get): ReadonlyArray<EnvironmentTheme> | null => {
-    const config = get(themeServerConfigAtom);
-    if (config === null) return null;
-    if (config.environmentThemes !== undefined) return config.environmentThemes;
-    return config.environment.capabilities.environmentThemes === true
-      ? null
-      : EMPTY_ENVIRONMENT_THEMES;
-  },
-).pipe(Atom.withLabel("web-theme-server-environment-themes"));
 
 export const themeServerSettingsAtom = Atom.make(
   (get): ServerSettings => get(themeServerConfigAtom)?.settings ?? DEFAULT_SERVER_SETTINGS,

@@ -454,7 +454,6 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
           },
           holdConfig: true,
           atomOptions: {
-            environmentThemes: true,
             usageLimitSources: true,
             providerCatalogDigests: true,
           },
@@ -487,7 +486,6 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
         seedCache: { keybindingsConfigPath: "/cached/keybindings.json" },
         holdConfig: true,
         atomOptions: {
-          environmentThemes: true,
           usageLimitSources: true,
           providerCatalogDigests: true,
         },
@@ -527,7 +525,6 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
       return Story.make({ name: "provider-catalog-digest-caching", hosts: [host] })(
         Server.connect(host, {
           atomOptions: {
-            environmentThemes: true,
             usageLimitSources: true,
             providerCatalogDigests: true,
           },

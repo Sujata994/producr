@@ -35,7 +35,6 @@ const SETTINGS_ROUTE_ROW_ID: Readonly<
   General: "general",
   Language: "general",
   Appearance: "appearance",
-  ThemeEditor: "appearance",
   ThreadRows: "thread-rows",
   NavigationTabs: "navigation-tabs",
   Chat: "chat",

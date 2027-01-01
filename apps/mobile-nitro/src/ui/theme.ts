@@ -2,27 +2,23 @@ import { useAtomValue } from "@effect/atom-react";
 import { ProjectIconColor } from "@t3tools/contracts/project";
 import {
   DEFAULT_MOBILE_THEME_ID,
-  findCustomMobileTheme,
   PROJECT_ICON_COLORS,
   flattenThemeColor,
   getMobileThemeVariables,
   iconTileColor,
+  mobileThemeIdFor,
   type MobileThemeAppearance,
+  type MobileThemeId,
   type MobileThemeVariables,
   themeColorWithAlpha,
   themeColorWithContrast,
 } from "@t3tools/shared/mobileTheme";
-import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
 import { Appearance } from "nitro-ui-renderer";
 
 import { preferencesAtom } from "../state/preferences.ts";
-import type { ThemeId } from "../state/preferences.logic.ts";
-import {
-  materialYouPaletteToMobileThemeVariables,
-  readSystemColorPalettes,
-} from "./materialYou.ts";
+import { themeModeOf } from "../state/preferences.logic.ts";
 
 // Not theme variables in apps/mobile either: its adaptive Tailwind pairs (600 light, 400 dark),
 // the composer shadow, and GitHub's syntax palette from EnrichedMarkdownText.
@@ -91,10 +87,10 @@ const ANDROID_CARD_TEXT_ROLES = [
 /** Mirrors apps/mobile's mobileThemeVariables.ts Android chrome & card derivation. */
 function applyAndroidThemeVariables(
   variables: MobileThemeVariables,
-  themeId: ThemeId,
+  themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
 ): MobileThemeVariables {
-  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
+  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID;
   const frame = themeColorWithAlpha(
     variables[usesDefaultPalette ? "--color-row-hover" : "--color-drawer"],
     1,
@@ -128,10 +124,10 @@ function applyAndroidThemeVariables(
 /** Mirrors apps/mobile's mobileThemeVariables.ts: the default light sidebar is the grey frame. */
 function applyIosThemeVariables(
   variables: MobileThemeVariables,
-  themeId: ThemeId,
+  themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
 ): MobileThemeVariables {
-  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
+  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID;
   if (!usesDefaultPalette || appearance !== "light") return variables;
   return {
     ...variables,
@@ -162,32 +158,13 @@ function withVisibleSelection(variables: MobileThemeVariables): MobileThemeVaria
 }
 
 /** apps/mobile's theme tokens for a color theme, under the names Nitro's components use. */
-function buildTheme(
-  themeId: ThemeId,
-  appearance: MobileThemeAppearance,
-  customThemes: ReadonlyArray<ThemeDefinition>,
-) {
-  const baseVariables = getMobileThemeVariables(
-    themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : themeId,
-    appearance,
-    customThemes,
+function buildTheme(themeId: MobileThemeId, appearance: MobileThemeAppearance) {
+  const baseVariables = getMobileThemeVariables(themeId, appearance);
+  const v = withVisibleSelection(
+    Platform.OS === "android"
+      ? applyAndroidThemeVariables(baseVariables, themeId, appearance)
+      : applyIosThemeVariables(baseVariables, themeId, appearance),
   );
-  const systemPalettes = themeId === "material-you" ? readSystemColorPalettes() : null;
-  const resolved =
-    themeId === "material-you" && systemPalettes !== null
-      ? materialYouPaletteToMobileThemeVariables(
-          systemPalettes[appearance],
-          appearance,
-          baseVariables,
-        )
-      : baseVariables;
-  // Material You keeps its palette's own selection roles, as it does in apps/mobile.
-  const v =
-    Platform.OS !== "android"
-      ? withVisibleSelection(applyIosThemeVariables(resolved, themeId, appearance))
-      : themeId === "material-you"
-        ? resolved
-        : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -272,32 +249,11 @@ export type Theme = ReturnType<typeof buildTheme>;
 
 const cache = new Map<string, Theme>();
 
-const customCache = new WeakMap<ThemeDefinition, Map<MobileThemeAppearance, Theme>>();
-
-/** Themes are kept by id, and added ones by their definition, which an edit replaces. */
-export function themeFor(
-  themeId: ThemeId,
-  appearance: MobileThemeAppearance,
-  customThemes: ReadonlyArray<ThemeDefinition>,
-): Theme {
-  const custom = findCustomMobileTheme(themeId, customThemes);
-  if (custom !== undefined) {
-    let themes = customCache.get(custom);
-    if (themes === undefined) {
-      themes = new Map();
-      customCache.set(custom, themes);
-    }
-    let theme = themes.get(appearance);
-    if (theme === undefined) {
-      theme = buildTheme(themeId, appearance, customThemes);
-      themes.set(appearance, theme);
-    }
-    return theme;
-  }
+export function themeFor(themeId: MobileThemeId, appearance: MobileThemeAppearance): Theme {
   const key = `${themeId}:${appearance}`;
   let theme = cache.get(key);
   if (theme === undefined) {
-    theme = buildTheme(themeId, appearance, customThemes);
+    theme = buildTheme(themeId, appearance);
     cache.set(key, theme);
   }
   return theme;
@@ -333,15 +289,16 @@ function getAppearance() {
   return observedAppearance ?? Appearance.getColorScheme();
 }
 
-/** The chosen color theme for the current appearance, like apps/mobile's per-appearance themes. */
+/** The theme on screen. */
 export function useTheme(): Theme {
-  const appearance =
-    useSyncExternalStore(subscribeAppearance, getAppearance) === "dark" ? "dark" : "light";
   const themeId = useAtomValue(preferencesAtom, (preferences) =>
-    appearance === "dark" ? preferences.darkThemeId : preferences.lightThemeId,
+    mobileThemeIdFor(themeModeOf(preferences.theme)),
   );
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
-  return themeFor(themeId, appearance, customThemes);
+  const appearance =
+    useSyncExternalStore(subscribeAppearance, getAppearance) === "dark" && themeId !== "cardboard"
+      ? "dark"
+      : "light";
+  return themeFor(themeId, appearance);
 }
 
 /** apps/mobile's projectMonogramColor: a stable hue from the project's name. */

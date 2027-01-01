@@ -28,7 +28,7 @@ import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { SliderRow } from "../../components/ui/SliderRow";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import { MOBILE_THEME_IDS } from "../../lib/mobileTheme";
+import { THEME_CHOICES } from "@t3tools/shared/themePalettes";
 
 const CHOICES = [
   { value: "overview", label: "Overview" },
@@ -69,26 +69,15 @@ export function ComponentCatalogScreen() {
         <View className="gap-3">
           <AppText className="text-sm text-foreground-muted">Theme preview</AppText>
           <View className="flex-row flex-wrap gap-2">
-            {MOBILE_THEME_IDS.filter(
-              (id) => id !== "material-you" || appearance.systemColorsAvailable,
-            ).map((id) => (
+            {THEME_CHOICES.map((choice) => (
               <Chip
-                key={id}
-                label={id}
-                selected={appearance.themeId === id}
-                onPress={() => appearance.setThemeIdForBothAppearances(id)}
+                key={choice}
+                label={choice}
+                selected={appearance.themeMode === choice}
+                onPress={() => appearance.setThemeMode(choice)}
               />
             ))}
           </View>
-          <SegmentedControl
-            options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-            selected={appearance.themeAppearance}
-            onSelect={appearance.setThemeMode}
-            size="compact"
-          />
         </View>
         <SegmentedControl
           options={[

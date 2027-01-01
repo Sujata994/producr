@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  BUILT_IN_THEMES,
-  FALLBACK_THEME_COLORS,
-  T3_CODE_LIGHT_THEME_COLORS,
+  CARDBOARD_THEME,
   T3_CODE_DARK_THEME_COLORS,
-  MOBILE_THEME_IDS,
-  getThemeColorsForAppearance,
+  T3_CODE_LIGHT_THEME_COLORS,
 } from "@t3tools/shared/themePalettes";
 import {
   readDefaultMobileThemeVariables,
@@ -18,7 +15,9 @@ import {
   DEFAULT_MOBILE_THEME_ID,
   flattenThemeColor,
   getMobileThemeVariables,
-  resolveMobileThemeIds,
+  MOBILE_THEME_IDS,
+  type MobileThemeAppearance,
+  type MobileThemeId,
   themeColorWithAlpha,
   themeColorToNativeColor,
 } from "./mobileTheme";
@@ -41,9 +40,12 @@ function contrastRatio(first: string, second: string): number {
   );
 }
 
+const appearancesOf = (themeId: MobileThemeId): ReadonlyArray<MobileThemeAppearance> =>
+  themeId === "cardboard" ? ["light"] : ["light", "dark"];
+
 describe("mobile themes", () => {
   it("declares every runtime theme variable in the static stylesheet", () => {
-    const generatedVariables = createMobileThemeVariables(FALLBACK_THEME_COLORS.light, "light");
+    const generatedVariables = createMobileThemeVariables(T3_CODE_LIGHT_THEME_COLORS, "light");
     expect(Object.keys(readDefaultMobileThemeVariables("light")).sort()).toEqual(
       Object.keys(generatedVariables).sort(),
     );
@@ -52,14 +54,14 @@ describe("mobile themes", () => {
     );
   });
 
-  it.each(MOBILE_THEME_IDS)("uses the web color roles for %s in both appearances", (themeId) => {
-    for (const appearance of ["light", "dark"] as const) {
-      const theme = BUILT_IN_THEMES.find((candidate) => candidate.id === themeId);
-      const colors = theme
-        ? getThemeColorsForAppearance(theme, appearance)!
-        : appearance === "dark"
-          ? T3_CODE_DARK_THEME_COLORS
-          : T3_CODE_LIGHT_THEME_COLORS;
+  it.each(MOBILE_THEME_IDS)("uses the web color roles for %s", (themeId) => {
+    for (const appearance of appearancesOf(themeId)) {
+      const colors =
+        themeId === "cardboard"
+          ? CARDBOARD_THEME.colors
+          : appearance === "dark"
+            ? T3_CODE_DARK_THEME_COLORS
+            : T3_CODE_LIGHT_THEME_COLORS;
       const variables =
         themeId === DEFAULT_MOBILE_THEME_ID
           ? readDefaultMobileThemeVariables(appearance)
@@ -130,9 +132,9 @@ describe("mobile themes", () => {
   });
 
   it.each(MOBILE_THEME_IDS)("separates %s filled groups from their sheets", (themeId) => {
-    for (const appearance of ["light", "dark"] as const) {
+    for (const appearance of appearancesOf(themeId)) {
       const generated = readGeneratedMobileThemeVariables(
-        themeId === DEFAULT_MOBILE_THEME_ID ? appearance : `${themeId}-${appearance}`,
+        themeId === DEFAULT_MOBILE_THEME_ID ? appearance : themeId,
       );
       expect(generated).toEqual(getMobileThemeVariables(themeId, appearance));
       for (const platform of ["ios", "android"]) {
@@ -192,19 +194,5 @@ describe("mobile themes", () => {
         ).toBeGreaterThanOrEqual(4.5);
       }
     }
-  });
-
-  it("migrates one theme choice to both appearances and preserves independent choices", () => {
-    expect(resolveMobileThemeIds({ themeId: "grove" })).toEqual({
-      light: "grove",
-      dark: "grove",
-    });
-    expect(
-      resolveMobileThemeIds({ themeId: "grove", lightThemeId: "iris", darkThemeId: "ocean" }),
-    ).toEqual({ light: "iris", dark: "ocean" });
-    expect(resolveMobileThemeIds({ themeId: "grove", lightThemeId: "missing" })).toEqual({
-      light: DEFAULT_MOBILE_THEME_ID,
-      dark: "grove",
-    });
   });
 });

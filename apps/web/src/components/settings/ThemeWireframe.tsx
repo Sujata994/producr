@@ -1,11 +1,17 @@
 import { cn } from "../../lib/utils";
-import type { ThemeCardPreviewColors } from "./ThemePreviewCircles";
+
+export type ThemeWireframeColors = Readonly<
+  Record<
+    "sidebar" | "canvas" | "surface" | "accentSurface" | "messageSurface" | "messageAction",
+    string
+  >
+>;
 
 function ThemeWireframePane({
   colors,
   clip,
 }: {
-  colors: ThemeCardPreviewColors;
+  colors: ThemeWireframeColors;
   clip?: "left" | "right" | undefined;
 }) {
   const line = "rgb(127 127 127 / 0.25)";
@@ -110,7 +116,7 @@ export function ThemeWireframe({
   panes,
 }: {
   className?: string;
-  panes: ReadonlyArray<{ colors: ThemeCardPreviewColors; clip?: "left" | "right" }>;
+  panes: ReadonlyArray<{ colors: ThemeWireframeColors; clip?: "left" | "right" }>;
 }) {
   return (
     <span

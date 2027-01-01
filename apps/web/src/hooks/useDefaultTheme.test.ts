@@ -12,17 +12,9 @@ vi.mock(import("../state/server"), async () => {
   const { DEFAULT_SERVER_SETTINGS } = await import("@t3tools/contracts/settings");
   server.settings = Atom.make<ServerSettings>(DEFAULT_SERVER_SETTINGS);
   server.configs = Atom.make<ReadonlyMap<string, { readonly settings: ServerSettings }>>(new Map());
-  const nightfall = {
-    id: "nightfall",
-    name: "Nightfall",
-    appearance: "dark",
-    canvas: "#1a1b26",
-    accent: "#7aa2f7",
-  } as const;
   return {
     themeServerSettingsAtom: server.settings,
     environmentServerConfigsAtom: server.configs,
-    themeServerEnvironmentThemesAtom: Atom.make([nightfall]),
   } as never;
 });
 // Client settings as a queue of updates, like the real store: each runs on the settings saved so far.
@@ -53,75 +45,40 @@ vi.mock(import("../state/primaryEnvironment"), async () => {
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
-import { THEME_APPEARANCE_MODE_STORAGE_KEY } from "../themePalette";
-import {
-  defaultThemeGeneration,
-  defaultThemeToApply,
-  startDefaultThemeAdoption,
-} from "./useDefaultTheme";
-import { getThemeSnapshot, refreshTheme } from "./useTheme";
+import { startDefaultThemeAdoption } from "./useDefaultTheme";
+import { getThemeSnapshot, refreshTheme, setTheme } from "./useTheme";
 
-const BASE = {
-  environmentId: "env-1",
-  defaultTheme: "nightfall",
-  defaultThemeSetAt: "2026-08-28T00:00:00.000Z",
-  appliedGeneration: null,
-  resolves: true,
-} as const;
-
-describe("default theme adoption", () => {
-  it("does not replay a generation it already applied", () => {
-    const generation = defaultThemeGeneration(BASE.defaultTheme, BASE.defaultThemeSetAt);
-    expect(defaultThemeToApply({ ...BASE, appliedGeneration: generation })).toBe(null);
-  });
-});
-
-describe("adopting both defaults together", () => {
-  const stubWindowStorage = (
-    setItem?: (store: Map<string, string>, key: string, value: string) => void,
-  ) => {
-    const store = new Map<string, string>([[THEME_APPEARANCE_MODE_STORAGE_KEY, "light"]]);
+describe("adopting the environment's defaults", () => {
+  it("applies the newest default once, then keeps the local choice", () => {
+    const store = new Map<string, string>([["t3code:theme", "light"]]);
     vi.stubGlobal("window", {
       addEventListener: () => {},
       removeEventListener: () => {},
       localStorage: {
         getItem: (key: string) => store.get(key) ?? null,
-        setItem: (key: string, value: string) =>
-          setItem ? setItem(store, key, value) : store.set(key, value),
-        removeItem: (key: string) => store.delete(key),
+        setItem: (key: string, value: string) => store.set(key, value),
       },
     });
     refreshTheme();
-  };
-
-  const adopt = (
-    defaults: Pick<
-      ServerSettings,
-      "defaultTheme" | "defaultThemeSetAt" | "defaultAppearance" | "defaultAppearanceSetAt"
-    >,
-  ) => {
-    stubWindowStorage();
-    appAtomRegistry.set(server.settings, { ...DEFAULT_SERVER_SETTINGS, ...defaults });
+    const set = (defaults: Partial<ServerSettings>) =>
+      appAtomRegistry.set(server.settings, { ...DEFAULT_SERVER_SETTINGS, ...defaults });
+    const dark = {
+      defaultAppearance: "dark",
+      defaultAppearanceSetAt: "2026-11-13T09:00:00.000Z",
+    } as const;
+    set({ ...dark, defaultTheme: "a-removed-theme" });
     const stop = startDefaultThemeAdoption();
     try {
-      const { theme, appearanceMode } = getThemeSnapshot();
-      return { theme, appearanceMode };
+      expect(getThemeSnapshot().theme).toBe("dark");
+      set({ ...dark, defaultTheme: "cardboard", defaultThemeSetAt: "2026-11-13T10:00:00.000Z" });
+      expect(getThemeSnapshot()).toEqual({ theme: "cardboard", resolvedTheme: "light" });
+      setTheme("system");
+      set({ ...dark, defaultTheme: "cardboard", defaultThemeSetAt: "2026-11-13T10:00:00.000Z" });
+      expect(getThemeSnapshot().theme).toBe("system");
     } finally {
       stop();
       vi.unstubAllGlobals();
     }
-  };
-
-  it.each([
-    {
-      name: "a newer single-appearance theme keeps its mode",
-      defaultTheme: "nightfall",
-      defaultAppearance: "light" as const,
-      defaultAppearanceSetAt: "2026-11-13T09:00:00.000Z",
-      expected: { theme: "nightfall", appearanceMode: "dark" },
-    },
-  ])("$name", ({ expected, name: _name, ...defaults }) => {
-    expect(adopt({ ...defaults, defaultThemeSetAt: "2026-11-13T10:00:00.000Z" })).toEqual(expected);
   });
 
   it("applies each newer agent layout once, and never over a later local edit", async () => {

@@ -72,7 +72,6 @@ import {
   sidebarRowLayoutProblem,
   type StoredSidebarRowLayout,
 } from "@t3tools/shared/sidebarRowLayout";
-import { THEME_GUIDE } from "@t3tools/shared/themeCss";
 import { bareThreadLinkHref, formatThreadLink } from "@t3tools/shared/threadLinks";
 import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
@@ -2215,7 +2214,7 @@ const withProductFields = (
   if (!isRecord(value)) return value;
   // The guide is the checkout's text, so a case's mock cannot go stale.
   if (name === "t3_theme_read") {
-    return { ...value, guide: `${THEME_GUIDE}\n\n${SIDEBAR_ROW_LAYOUT_GUIDE}` };
+    return { ...value, guide: SIDEBAR_ROW_LAYOUT_GUIDE };
   }
   if (name === "t3_environment_links") {
     return { ...value, notListed: notListedHint(hereLabel ?? valueText(value.environmentId)) };
@@ -2781,13 +2780,13 @@ export const answerToolCall = Effect.fn("evaluateMcpToolUse.answerToolCall")(fun
       '`fields` values are saved as files. Leave out `value` and `delivery: "secretRef"`.',
     );
   }
-  // T3 refuses a theme without an id, and a call that sets nothing, before any mocked result.
+  // T3 refuses a call that sets nothing before any mocked result.
   if (
     name === "t3_theme_set" &&
-    input.themeId === undefined &&
-    (input.theme !== undefined || input.appearance === undefined)
+    input.theme === undefined &&
+    input.sidebarRowLayout === undefined
   ) {
-    return failed("Give `themeId`, `appearance`, or both. `theme` needs a `themeId`.");
+    return failed("Give `theme`, `sidebarRowLayout`, or both.");
   }
   const mock = nextMock(sample, name, testCase.setup.mocks?.[name], input);
   if (isT3Name(call.name) && PREVIEW_TOOLS.has(name)) {

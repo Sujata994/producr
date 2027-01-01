@@ -236,7 +236,6 @@ function settingsSections(input: {
             msg({ context: "settings search keyword" })`code size`,
             msg({ context: "settings search keyword" })`word break`,
             msg({ context: "settings search keyword" })`terminal size`,
-            "material you",
           ],
           open: openPage("Appearance"),
         },

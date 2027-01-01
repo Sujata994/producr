@@ -1,4 +1,3 @@
-import { FALLBACK_THEME_COLORS } from "@t3tools/shared/themePalettes";
 import { describe, expect, it } from "@effect/vitest";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -25,6 +24,10 @@ describe("decodePreferences", () => {
       decodePreferences(
         JSON.stringify({
           theme: "dark",
+          // From before the color themes were removed.
+          lightThemeId: "grove",
+          darkThemeId: "custom:mine",
+          customThemes: [{ id: "mine" }],
           followUpBehavior: "later",
           projectGroupingMode: "separate",
           toolCallVisibility: "zen",
@@ -48,18 +51,7 @@ describe("decodePreferences", () => {
   it("round-trips what it writes", () => {
     const preferences = {
       language: "de",
-      theme: "light",
-      lightThemeId: "grove",
-      darkThemeId: "custom:mine",
-      customThemes: [
-        {
-          id: "mine",
-          label: "Mine",
-          appearance: "dark",
-          colors: FALLBACK_THEME_COLORS.dark,
-          managed: true,
-        },
-      ],
+      theme: "cardboard",
       toolCallVisibility: "hideSuccessful",
       fontId: "dm-sans",
       monoFontId: "meslo",

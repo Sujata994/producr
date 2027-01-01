@@ -7,10 +7,10 @@ import {
   type MobileThemeVariables,
 } from "./mobileTheme";
 
-import { FALLBACK_THEME_COLORS } from "@t3tools/shared/themePalettes";
+import { T3_CODE_LIGHT_THEME_COLORS } from "@t3tools/shared/themePalettes";
 
 const MOBILE_THEME_VARIABLE_NAMES = Object.keys(
-  createMobileThemeVariables(FALLBACK_THEME_COLORS.light, "light"),
+  createMobileThemeVariables(T3_CODE_LIGHT_THEME_COLORS, "light"),
 ) as ReadonlyArray<MobileThemeVariable>;
 
 export function readDefaultMobileThemeVariables(

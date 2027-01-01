@@ -1,22 +1,13 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import indexHtml from "../index.html?raw";
-import {
-  CUSTOM_THEMES_STORAGE_KEY,
-  getThemeColorsForMode,
-  invalidateCustomThemes,
-  isKnownThemePreference,
-  resolveThemeAppearance,
-  EMBER_THEME,
-  GROVE_THEME,
-  IRIS_THEME,
-  OCEAN_THEME,
-  THEME_APPEARANCE_MODE_STORAGE_KEY,
-  THEME_FOLLOW_SYSTEM_STORAGE_KEY,
-  toCanonicalThemeColor,
-} from "./themePalette";
+import { CARDBOARD_THEME } from "@t3tools/shared/themePalettes";
+import { parseStoredTheme } from "./hooks/useTheme";
+import { resolveThemeAppearance } from "./themePalette";
 
-const THEME_STORAGE_KEY = "t3code:theme";
+const THEME = "t3code:theme";
+const MODE = "t3code:theme-appearance-mode";
+const FOLLOW = "t3code:theme-follow-system";
 
 const bootScript = (() => {
   const match = indexHtml.match(/<script>([\s\S]*?)<\/script>/);
@@ -27,7 +18,6 @@ const bootScript = (() => {
 type BootResult = {
   isDark: boolean;
   themeId: string | undefined;
-  themeSelected: string | undefined;
   backgroundColor: string;
   bootVariables: Record<string, string>;
   metaContent: string | null;
@@ -79,156 +69,60 @@ function runBootScript(options: {
     matchMedia: () => ({ matches: options.prefersDark }),
   };
 
-  const fakeCss = {
-    supports: (property: string, value: string) =>
-      property === "color" && toCanonicalThemeColor(value) !== null,
-  };
-
-  new Function("window", "document", "CSS", bootScript)(fakeWindow, fakeDocument, fakeCss);
+  new Function("window", "document", bootScript)(fakeWindow, fakeDocument);
 
   return {
     isDark: classes.has("dark"),
     themeId: documentElement.dataset.themeId,
-    themeSelected: documentElement.dataset.themeSelected,
     backgroundColor: documentElement.style.backgroundColor,
     bootVariables,
     metaContent: meta.content,
   };
 }
 
-function runtimeResolvedAppearance(
-  storage: Record<string, string>,
-  prefersDark: boolean,
-): "light" | "dark" {
-  vi.stubGlobal("window", {
-    localStorage: { getItem: (key: string) => storage[key] ?? null },
-    matchMedia: () => ({ matches: prefersDark }),
-  });
-  invalidateCustomThemes();
-  try {
-    const raw = storage[THEME_STORAGE_KEY] ?? null;
-    const theme = raw !== null && isKnownThemePreference(raw) ? raw : "system";
-    const followRaw = storage[THEME_FOLLOW_SYSTEM_STORAGE_KEY] ?? null;
-    const appearanceRaw = storage[THEME_APPEARANCE_MODE_STORAGE_KEY] ?? null;
-    const appearanceMode =
-      appearanceRaw === "light" || appearanceRaw === "dark" || appearanceRaw === "system"
-        ? appearanceRaw
-        : followRaw === "true"
-          ? "system"
-          : followRaw === "false"
-            ? null
-            : theme === "system"
-              ? "system"
-              : null;
-    const followSystem = appearanceMode === "system";
-    return resolveThemeAppearance(theme, prefersDark, followSystem, appearanceMode ?? undefined);
-  } finally {
-    vi.unstubAllGlobals();
-    invalidateCustomThemes();
-  }
-}
-
-const ROSEWOOD_DUAL = {
-  id: "rosewood",
-  label: "Rosewood",
-  appearance: "light",
-  colors: { canvas: "#f8fbff", text: "#10243d", accent: "#5b6cff" },
-  variants: { dark: { canvas: "#101827", text: "#eef5ff", accent: "#7c93ff" } },
-};
-const CHARCOAL_DARK_ONLY = {
-  id: "charcoal",
-  label: "Charcoal",
-  appearance: "dark",
-  colors: { canvas: "#1c1210", text: "#ffe8d9", accent: "#ff7a45" },
-};
-
 describe("index.html boot script", () => {
-  const parityCases: ReadonlyArray<{
-    name: string;
-    storage: Record<string, string>;
-    prefersDark: boolean;
-  }> = [
-    { name: "no stored preference on a dark OS", storage: {}, prefersDark: true },
+  it.each([
+    { name: "nothing saved", storage: {}, theme: "system" },
+    { name: "a saved mode", storage: { [THEME]: "dark" }, theme: "dark" },
     {
-      name: "a removed theme falls back to the OS",
-      storage: { [THEME_STORAGE_KEY]: "t3-chat" },
-      prefersDark: true,
+      name: "Cardboard on top of a mode",
+      storage: { [THEME]: "cardboard", [MODE]: "dark" },
+      theme: "cardboard",
     },
     {
-      name: "a removed theme keeps an explicit dark mode",
-      storage: { [THEME_STORAGE_KEY]: "t3-chat", [THEME_APPEARANCE_MODE_STORAGE_KEY]: "dark" },
-      prefersDark: false,
+      name: "a removed theme and its mode",
+      storage: { [THEME]: "grove", [MODE]: "dark" },
+      theme: "dark",
     },
     {
-      name: "Grove follows a dark OS",
-      storage: { [THEME_STORAGE_KEY]: "grove", [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true" },
-      prefersDark: true,
+      name: "a removed theme without a mode",
+      storage: { [THEME]: "grove", [FOLLOW]: "false" },
+      theme: "system",
     },
     {
-      name: "an explicit global dark mode applies to Grove",
-      storage: {
-        [THEME_STORAGE_KEY]: "grove",
-        [THEME_APPEARANCE_MODE_STORAGE_KEY]: "dark",
-        [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "false",
-      },
-      prefersDark: false,
+      name: "an older follow-system setting",
+      storage: { [THEME]: "light", [FOLLOW]: "true" },
+      theme: "system",
     },
-    {
-      name: "a dual-mode custom theme follows the OS",
-      storage: {
-        [THEME_STORAGE_KEY]: "rosewood",
-        [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true",
-        [CUSTOM_THEMES_STORAGE_KEY]: JSON.stringify([ROSEWOOD_DUAL]),
-      },
-      prefersDark: true,
-    },
-    {
-      name: "a dark-only custom theme stays dark on a light OS",
-      storage: {
-        [THEME_STORAGE_KEY]: "charcoal",
-        [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true",
-        [CUSTOM_THEMES_STORAGE_KEY]: JSON.stringify([CHARCOAL_DARK_ONLY]),
-      },
-      prefersDark: false,
-    },
-    {
-      name: "follow-system off keeps an explicit light preference on a dark OS",
-      storage: { [THEME_STORAGE_KEY]: "light", [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "false" },
-      prefersDark: true,
-    },
-    {
-      name: "a bare dark preference stays dark on a light OS",
-      storage: { [THEME_STORAGE_KEY]: "dark" },
-      prefersDark: false,
-    },
-  ];
-
-  it.each(parityCases)("matches the runtime appearance: $name", ({ storage, prefersDark }) => {
-    const boot = runBootScript({ storage, prefersDark });
-    expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
+  ])("paints $name as the app does", ({ storage, theme }) => {
+    const stored: Record<string, string> = storage;
+    const choice = parseStoredTheme((key) => stored[key] ?? null);
+    expect(choice).toBe(theme);
+    for (const prefersDark of [true, false]) {
+      const boot = runBootScript({ storage, prefersDark });
+      expect(boot.isDark).toBe(resolveThemeAppearance(choice, prefersDark) === "dark");
+      expect(boot.themeId).toBe(choice === "cardboard" ? "cardboard" : undefined);
+    }
   });
 
-  it("keeps every built-in boot splash in sync with the real palettes", () => {
-    for (const theme of [GROVE_THEME, OCEAN_THEME, EMBER_THEME, IRIS_THEME]) {
-      expect(theme.appearance).toBe("light");
-      for (const mode of ["light", "dark"] as const) {
-        const colors = getThemeColorsForMode(theme, mode);
-        expect(colors).not.toBeNull();
-        const boot = runBootScript({
-          storage: {
-            [THEME_STORAGE_KEY]: theme.id,
-            [THEME_APPEARANCE_MODE_STORAGE_KEY]: mode,
-          },
-          prefersDark: mode === "dark",
-        });
-        expect(boot.themeId).toBe(theme.id);
-        expect(boot.isDark).toBe(mode === "dark");
-        expect(boot.bootVariables["--boot-background"]).toBe(colors!.canvas);
-        expect(boot.bootVariables["--boot-foreground"]).toBe(colors!.text);
-        expect(boot.bootVariables["--boot-accent"]).toBe(colors!.accent);
-        expect(boot.backgroundColor).toBe(colors!.chrome);
-        expect(boot.metaContent).toBe(colors!.chrome);
-      }
-    }
+  it("keeps the Cardboard splash in sync with its palette", () => {
+    const { colors } = CARDBOARD_THEME;
+    const boot = runBootScript({ storage: { [THEME]: "cardboard" }, prefersDark: true });
+    expect(boot.bootVariables).toEqual({
+      "--boot-background": colors.canvas,
+      "--boot-foreground": colors.text,
+    });
+    expect(boot.backgroundColor).toBe(colors.chrome);
+    expect(boot.metaContent).toBe(colors.chrome);
   });
 });

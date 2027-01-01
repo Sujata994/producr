@@ -128,7 +128,6 @@ import {
   applyThreadStreamItem,
   initialThreadStreamState,
 } from "../../../packages/client-runtime/src/state/threadStream.ts";
-import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
@@ -438,7 +437,6 @@ const makeLayerConfigSources = () => {
     McpProviderSessions.layer,
     EventLoopMonitor.layer,
     Keybindings.layer,
-    EnvironmentTheme.layer,
     ProviderInstanceRegistry.layerEmpty,
     ExternalLauncher.layer,
     SessionStore.layer,

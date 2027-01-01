@@ -1,22 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
-import {
-  customMobileThemeId,
-  findCustomMobileTheme,
-  getMobileThemePreviewColors,
-  MOBILE_THEME_OPTIONS,
-  type MobileThemeAppearance,
-  mobileThemeAppearances,
-  resolveMobileThemeIds,
-} from "@t3tools/shared/mobileTheme";
-import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
-import { mixThemePreviewBase } from "@t3tools/shared/themePreview";
+import { DEFAULT_MOBILE_THEME_ID, type MobileThemeAppearance } from "@t3tools/shared/mobileTheme";
 import { msg, type Msg } from "gt-i18n";
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";
 
-import { type MessageResolver, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
+import { useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import {
   preferencesAtom,
   preferencesLoadedAtom,
@@ -34,37 +24,32 @@ import {
   TERMINAL_FONT_SIZE_STEP,
   type MobileFontId,
   type MobileMonoFontId,
-  type ThemeId,
   type ThemePreference,
 } from "../../state/preferences.logic.ts";
 import { useAppearanceTypography } from "../../ui/fonts.ts";
 import { GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import {
-  isSystemColorsAvailable,
-  readSystemColorPalettes,
-  type MaterialYouPalettes,
-} from "../../ui/materialYou.ts";
 import { MenuChevron, MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { themeFor, useTheme } from "../../ui/theme.ts";
+import { CardboardBuddy } from "./CardboardBuddy.tsx";
 import { ChoiceMenuRow, Note, ToggleRow } from "./controls.tsx";
-import { AddThemeCard, CustomThemeMenu } from "./CustomThemes.tsx";
 import { ThemePreviewPane } from "./ThemePreviewPane.tsx";
 
-const MODES: ReadonlyArray<{ readonly id: ThemePreference; readonly label: string | Msg }> = [
-  { id: "auto", label: msg({ context: "appearance follows the system" })`System` },
-  { id: "light", label: msg({ context: "light appearance" })`Light` },
-  { id: "dark", label: msg({ context: "dark appearance" })`Dark` },
-];
-
-const THEME_NAMES: Readonly<Record<string, string | Msg>> = {
-  grove: msg({ context: "color theme name" })`Grove`,
-  ocean: msg({ context: "color theme name" })`Ocean`,
-  ember: msg({ context: "color theme name" })`Ember`,
-  iris: msg({ context: "color theme name" })`Iris`,
-};
+const PLAIN_MODES = [
+  {
+    id: "auto",
+    label: msg({ context: "appearance follows the system" })`System`,
+    panes: ["light", "dark"],
+  },
+  { id: "light", label: msg({ context: "light appearance" })`Light`, panes: ["light"] },
+  { id: "dark", label: msg({ context: "dark appearance" })`Dark`, panes: ["dark"] },
+] as const satisfies ReadonlyArray<{
+  readonly id: ThemePreference;
+  readonly label: string | Msg;
+  readonly panes: ReadonlyArray<MobileThemeAppearance>;
+}>;
 
 const TOOL_CALL_VISIBILITY_OPTIONS: ReadonlyArray<{
   readonly value: ToolCallVisibility;
@@ -119,14 +104,6 @@ function fontSizeFormat(locale: string) {
   return format;
 }
 
-function themeName(
-  option: { readonly id: string; readonly label: string },
-  resolve: MessageResolver,
-) {
-  const name = THEME_NAMES[option.id];
-  return name === undefined ? option.label : resolve(name);
-}
-
 function SectionLabel(props: { readonly children: string }) {
   const theme = useTheme();
   return (
@@ -136,42 +113,31 @@ function SectionLabel(props: { readonly children: string }) {
   );
 }
 
-function ModeCard(props: {
+function ThemeCard(props: {
   readonly mode: ThemePreference;
   readonly label: string;
   readonly selected: boolean;
-  readonly themeIds: { readonly light: ThemeId; readonly dark: ThemeId };
+  /** Shares its row equally; otherwise it fills the width. */
+  readonly inRow?: boolean;
+  readonly children: ReactNode;
 }) {
   const theme = useTheme();
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
-  const panes: ReadonlyArray<MobileThemeAppearance> =
-    props.mode === "auto" ? ["light", "dark"] : [props.mode];
   return (
     <Pressable
       onPress={() => void savePreferences({ theme: props.mode })}
-      layout={{ flex: 1, gap: 8, padding: 8, borderWidth: props.selected ? 2 : 1 }}
+      layout={{
+        ...(props.inRow ? { flex: 1 } : {}),
+        gap: 8,
+        padding: 8,
+        borderWidth: props.selected ? 2 : 1,
+      }}
       style={{
         background: props.selected ? theme.subtle : theme.groupedCard,
         borderColor: props.selected ? theme.primary : theme.border,
         cornerRadius: 24,
       }}
     >
-      <View
-        layout={{ width: 56, height: 96, alignSelf: "center", padding: 3, borderWidth: 1.5 }}
-        style={{ borderColor: theme.border, cornerRadius: 16, background: theme.drawer }}
-      >
-        <View
-          layout={{ flex: 1, flexDirection: "row", overflow: "hidden" }}
-          style={{ cornerRadius: 11 }}
-        >
-          {panes.map((appearance) => (
-            <ThemePreviewPane
-              key={appearance}
-              tokens={themeFor(props.themeIds[appearance], appearance, customThemes)}
-            />
-          ))}
-        </View>
-      </View>
+      {props.children}
       <Text
         fontSize={16}
         fontWeight={props.selected ? "bold" : "regular"}
@@ -184,172 +150,25 @@ function ModeCard(props: {
   );
 }
 
-const orbGradients = new Map<string, readonly [string, string, string]>();
-
-/** The orb's gradient stops: its accent and action colors over its mixed base. */
-function orbGradient(
-  themeId: ThemeId,
-  appearance: MobileThemeAppearance,
-  systemPalettes: MaterialYouPalettes | null,
-  customThemes: ReadonlyArray<ThemeDefinition>,
-) {
-  const custom = findCustomMobileTheme(themeId, customThemes);
-  if (custom !== undefined) {
-    const colors = getMobileThemePreviewColors(themeId, appearance, customThemes);
-    return [colors.accent, mixThemePreviewBase(colors, appearance), colors.messageAction] as const;
-  }
-  const system =
-    themeId === "material-you" && systemPalettes !== null ? systemPalettes[appearance] : null;
-  const key =
-    system === null
-      ? `${themeId}:${appearance}`
-      : `${themeId}:${appearance}:${system.surface}:${system.tertiary}:${system.primary}`;
-  let stops = orbGradients.get(key);
-  if (stops === undefined) {
-    const colors =
-      system === null
-        ? getMobileThemePreviewColors(themeId, appearance)
-        : { canvas: system.surface, accent: system.primary, messageAction: system.tertiary };
-    stops = [colors.accent, mixThemePreviewBase(colors, appearance), colors.messageAction];
-    orbGradients.set(key, stops);
-  }
-  return stops;
-}
-
-/** The theme's preview orb: its accent and action colors over its mixed base. */
-function Orb(props: {
-  readonly themeId: ThemeId;
-  readonly appearance: MobileThemeAppearance;
-  readonly systemPalettes: MaterialYouPalettes | null;
-  readonly selected: boolean;
-  readonly onPress: () => void;
-}) {
+function ModePreview(props: { readonly panes: ReadonlyArray<MobileThemeAppearance> }) {
   const theme = useTheme();
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
-  const stops = orbGradient(props.themeId, props.appearance, props.systemPalettes, customThemes);
   return (
-    <Pressable
-      onPress={props.onPress}
-      layout={{ width: 66, height: 66, alignItems: "center", justifyContent: "center" }}
+    <View
+      layout={{ width: 56, height: 96, alignSelf: "center", padding: 3, borderWidth: 1.5 }}
+      style={{ borderColor: theme.border, cornerRadius: 16, background: theme.drawer }}
     >
-      {/* The ring is its own view: rounding the Pressable would clip the badge at its corner. */}
-      {props.selected ? (
-        <View
-          isUserInteractionEnabled={false}
-          layout={{ position: "absolute", top: 0, left: 0, width: 66, height: 66, borderWidth: 3 }}
-          style={{ borderColor: theme.primary, cornerRadius: 33 }}
-        />
-      ) : null}
       <View
-        layout={{ width: 56, height: 56, borderWidth: 1 }}
-        style={{
-          cornerRadius: 28,
-          borderColor:
-            props.appearance === "dark" ? "rgba(255, 255, 255, 0.14)" : "rgba(0, 0, 0, 0.1)",
-          background: {
-            type: "linear-gradient",
-            colors: [...stops],
-            locations: [0, 0.55, 1],
-            start: { x: 0.15, y: 0.1 },
-            end: { x: 0.9, y: 1 },
-          },
-        }}
-      />
-      {props.selected ? (
-        <View
-          layout={{
-            position: "absolute",
-            right: 0,
-            bottom: 0,
-            width: 20,
-            height: 20,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-          }}
-          style={{ background: theme.card, borderColor: theme.border, cornerRadius: 10 }}
-        >
-          <Icon
-            name={props.appearance === "light" ? "sun.max" : "moon"}
-            size={12}
-            color={theme.icon}
+        layout={{ flex: 1, flexDirection: "row", overflow: "hidden" }}
+        style={{ cornerRadius: 11 }}
+      >
+        {props.panes.map((appearance) => (
+          <ThemePreviewPane
+            key={appearance}
+            tokens={themeFor(DEFAULT_MOBILE_THEME_ID, appearance)}
           />
-        </View>
-      ) : null}
-    </Pressable>
-  );
-}
-
-function ThemeCard(props: {
-  readonly id: ThemeId;
-  readonly label: string;
-  readonly systemPalettes: MaterialYouPalettes | null;
-  readonly lightSelected: boolean;
-  readonly darkSelected: boolean;
-  /** The palettes the theme has. */
-  readonly appearances?: ReadonlyArray<MobileThemeAppearance>;
-  /** Edits and removes a theme the user added. */
-  readonly menu?: ReactNode;
-}) {
-  const theme = useTheme();
-  const light = props.appearances?.includes("light") !== false;
-  const dark = props.appearances?.includes("dark") !== false;
-  return (
-    <Pressable
-      onPress={() =>
-        void savePreferences({
-          ...(light ? { lightThemeId: props.id } : {}),
-          ...(dark ? { darkThemeId: props.id } : {}),
-        })
-      }
-      layout={{
-        flex: 1,
-        gap: 12,
-        paddingTop: 16,
-        paddingBottom: 16,
-        paddingLeft: 8,
-        paddingRight: 8,
-        borderWidth: 1,
-      }}
-      style={{ background: theme.groupedCard, borderColor: theme.border, cornerRadius: 24 }}
-    >
-      <View layout={{ flexDirection: "row", justifyContent: "center", gap: 8 }}>
-        {light ? (
-          <Orb
-            themeId={props.id}
-            appearance="light"
-            systemPalettes={props.systemPalettes}
-            selected={props.lightSelected}
-            onPress={() => void savePreferences({ lightThemeId: props.id })}
-          />
-        ) : null}
-        {dark ? (
-          <Orb
-            themeId={props.id}
-            appearance="dark"
-            systemPalettes={props.systemPalettes}
-            selected={props.darkSelected}
-            onPress={() => void savePreferences({ darkThemeId: props.id })}
-          />
-        ) : null}
+        ))}
       </View>
-      <View layout={{ height: 24, justifyContent: "center" }}>
-        <Text
-          fontSize={18}
-          fontWeight="medium"
-          color={theme.foreground}
-          textAlign="center"
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          layout={props.menu === undefined ? {} : { marginLeft: 32, marginRight: 32 }}
-        >
-          {props.label}
-        </Text>
-        {props.menu === undefined ? null : (
-          <View layout={{ position: "absolute", right: -4, top: -10 }}>{props.menu}</View>
-        )}
-      </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -572,47 +391,6 @@ export function AppearanceScreen() {
   const m = useMessages();
   const locale = useFormattingLocale();
   const terminalFontSizeFormat = fontSizeFormat(locale);
-  const systemColorsAvailable = isSystemColorsAvailable();
-  const systemPalettes = systemColorsAvailable ? readSystemColorPalettes() : null;
-  const availableThemes = MOBILE_THEME_OPTIONS.filter(
-    (option) => option.id !== "material-you" || systemColorsAvailable,
-  );
-  const themeIds = resolveMobileThemeIds(preferences);
-  const themeTiles = [
-    ...availableThemes.map((option) => ({
-      key: option.id as string,
-      tile: (
-        <ThemeCard
-          id={option.id}
-          label={themeName(option, m)}
-          systemPalettes={systemPalettes}
-          lightSelected={themeIds.light === option.id}
-          darkSelected={themeIds.dark === option.id}
-        />
-      ),
-    })),
-    ...preferences.customThemes.map((custom) => {
-      const id = customMobileThemeId(custom);
-      return {
-        key: id as string,
-        tile: (
-          <ThemeCard
-            id={id}
-            label={custom.label}
-            systemPalettes={null}
-            lightSelected={themeIds.light === id}
-            darkSelected={themeIds.dark === id}
-            appearances={mobileThemeAppearances(custom)}
-            menu={<CustomThemeMenu theme={custom} />}
-          />
-        ),
-      };
-    }),
-    { key: "add", tile: <AddThemeCard /> },
-  ];
-  const themeRows = Array.from({ length: Math.ceil(themeTiles.length / 2) }, (_, row) =>
-    themeTiles.slice(row * 2, row * 2 + 2),
-  );
   const [belowFoldReady, setBelowFoldReady] = useState(false);
   useEffect(() => {
     const id = requestAnimationFrame(() => setBelowFoldReady(true));
@@ -628,30 +406,33 @@ export function AppearanceScreen() {
       paddingHorizontal={20}
       background={theme.screen}
     >
-      <View key="mode" layout={{ gap: 8 }}>
-        <SectionLabel>{m(msg("Color scheme"))}</SectionLabel>
+      <View key="theme" layout={{ gap: 8 }}>
+        <SectionLabel>{m(msg("Theme"))}</SectionLabel>
         <View layout={{ flexDirection: "row", gap: 8 }}>
-          {MODES.map((mode) => (
-            <ModeCard
+          {PLAIN_MODES.map((mode) => (
+            <ThemeCard
               key={mode.id}
+              inRow
               mode={mode.id}
               label={m(mode.label)}
               selected={preferences.theme === mode.id}
-              themeIds={themeIds}
-            />
+            >
+              <ModePreview panes={mode.panes} />
+            </ThemeCard>
           ))}
         </View>
-      </View>
-
-      <View key="themes" layout={{ gap: 12 }}>
-        <SectionLabel>{m(msg("Themes"))}</SectionLabel>
-        {themeRows.map((row) => (
-          <View key={row[0]?.key} layout={{ flexDirection: "row", gap: 12 }}>
-            {row.map(({ key, tile }) => (
-              <Fragment key={key}>{tile}</Fragment>
-            ))}
+        <ThemeCard
+          mode="cardboard"
+          label={m(msg({ context: "color theme name: brown box cardboard" })`Cardboard`)}
+          selected={preferences.theme === "cardboard"}
+        >
+          <View
+            layout={{ height: 96, alignItems: "center", justifyContent: "center" }}
+            style={{ background: themeFor("cardboard", "light").header, cornerRadius: 16 }}
+          >
+            <CardboardBuddy />
           </View>
-        ))}
+        </ThemeCard>
       </View>
 
       {belowFoldReady ? (

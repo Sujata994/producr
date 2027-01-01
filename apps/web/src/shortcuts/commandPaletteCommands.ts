@@ -7,10 +7,9 @@ import {
   useCommandPaletteStore,
 } from "../commandPaletteStore";
 import { overlayModeForCommand } from "../components/CommandPalette.logic";
-import { APPEARANCE_OPTIONS, notifyThemeSaveFailure } from "../components/CommandPaletteThemeItems";
-import { toggleThemeEditorForTheme } from "../components/settings/themeEditorStore";
+import { notifyThemeSaveFailure, THEME_OPTIONS } from "../components/CommandPaletteThemeItems";
 import { toastManager } from "../components/ui/toast";
-import { getThemeSnapshot, setAppearanceMode } from "../hooks/useTheme";
+import { getThemeSnapshot, setTheme } from "../hooks/useTheme";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { readPagePanelRef } from "../state/pagePanel";
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
@@ -74,10 +73,10 @@ export function installCommandPaletteCommands(
       "appearance.cycle": (event) => {
         consume(event);
         if (event.repeat) return;
-        const { appearanceMode } = getThemeSnapshot();
-        const index = APPEARANCE_OPTIONS.findIndex((option) => option.mode === appearanceMode);
-        const nextMode = APPEARANCE_OPTIONS[(index + 1) % APPEARANCE_OPTIONS.length]!.mode;
-        if (!setAppearanceMode(nextMode)) {
+        const { theme } = getThemeSnapshot();
+        const index = THEME_OPTIONS.findIndex((option) => option.theme === theme);
+        const next = THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length]!.theme;
+        if (!setTheme(next)) {
           notifyThemeSaveFailure(m);
           return;
         }
@@ -85,11 +84,12 @@ export function installCommandPaletteCommands(
           id: "appearance-cycle",
           title: m(
             msg`${select(
-              { mode: nextMode },
+              { theme: next },
               {
-                system: "Appearance: System",
-                light: "Appearance: Light",
-                other: "Appearance: Dark",
+                system: "Theme: System",
+                light: "Theme: Light",
+                dark: "Theme: Dark",
+                other: "Theme: Cardboard",
               },
             )}`,
           ),
@@ -100,12 +100,6 @@ export function installCommandPaletteCommands(
         consume(event);
         if (event.repeat) return;
         dispatchCommandPalette({ _tag: "OpenChangeTheme" });
-      },
-      "themeEditor.toggle": (event) => {
-        consume(event);
-        if (event.repeat) return;
-        const { theme, themeHalves, resolvedTheme } = getThemeSnapshot();
-        toggleThemeEditorForTheme({ theme, themeHalves, initialAppearance: resolvedTheme });
       },
       "usage.open": (event) => {
         consume(event);
