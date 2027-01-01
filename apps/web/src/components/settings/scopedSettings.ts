@@ -11,7 +11,7 @@ import {
   type ProjectSettingsOverrides,
   type ServerSettingsPatch,
 } from "@t3tools/contracts/settings";
-import type { T3ProjectFile } from "@t3tools/contracts/t3ProjectFile";
+import type { ProducrProjectFile } from "@t3tools/contracts/producrProjectFile";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { patchProjectOverrides } from "@t3tools/client-runtime/scoped-settings";
 import {
@@ -164,7 +164,7 @@ export function resolveScopedSettingsTargets(
   scope: ResolvedSettingsScope,
   connectedEnvironments: readonly ScopedSettingsEnvironment[],
   // A member absent here has no file tier yet; null is a missing or invalid file.
-  projectFiles?: ReadonlyMap<string, T3ProjectFile | null>,
+  projectFiles?: ReadonlyMap<string, ProducrProjectFile | null>,
 ): readonly ScopedSettingsTarget[] {
   const byId = new Map(
     connectedEnvironments.map((environment) => [environment.environmentId, environment]),

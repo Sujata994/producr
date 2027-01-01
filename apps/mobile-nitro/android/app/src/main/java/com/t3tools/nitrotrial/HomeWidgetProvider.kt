@@ -14,7 +14,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import com.margelo.nitro.app.t3platform.T3AndroidHomeWidgetEdits
+import com.margelo.nitro.app.producrplatform.ProducrAndroidHomeWidgetEdits
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -421,7 +421,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
           key = key,
           environmentId = widget.optString("environmentId").takeIf { it.isNotBlank() },
           threadId = widget.optString("threadId").takeIf { it.isNotBlank() },
-          edits = T3AndroidHomeWidgetEdits.read(context).optJSONObject(key),
+          edits = ProducrAndroidHomeWidgetEdits.read(context).optJSONObject(key),
         )
       }
     }

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop } from "react-native-svg";
 
 /** The T3 on its own reflection. */
-export function T3Reflection({ width }: { readonly width: number }) {
+export function ProducrReflection({ width }: { readonly width: number }) {
   const mark = Math.min(300, Math.round(width * 0.74));
   const height = Math.round((mark * 56.96) / 94.3941);
   const depth = Math.round(height * 0.86);

@@ -70,7 +70,7 @@ function SlideButton(props: {
 }
 
 /** The T3 on its own reflection. */
-function T3Reflection() {
+function ProducrReflection() {
   const [image] = useState(
     () => new ImageLoader(() => rasterizeSvg(MARK_SVG, MARK * 3), { allowCaching: true }),
   );
@@ -231,7 +231,7 @@ export function WrappedScreen() {
                 {isTooFew ? m(msg("Not enough prompts.")) : m(msg("Your year in Producr."))}
               </Text>
               <View layout={{ height: 18 }} />
-              <T3Reflection />
+              <ProducrReflection />
               <View layout={{ gap: 6, paddingTop: 18 }}>
                 {machines.map((machine) => (
                   <View

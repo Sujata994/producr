@@ -230,7 +230,7 @@ function PreviewStreamDocumentView(
   });
   // The calls run synchronously in the page, so picture in picture keeps the tap's activation.
   const command = (input: PreviewStreamInput) =>
-    run.current?.(`window.T3PreviewStream?.command(${JSON.stringify(input)});`);
+    run.current?.(`window.ProducrPreviewStream?.command(${JSON.stringify(input)});`);
   // Reads here rather than in the screen: a tab switch during the iOS paste prompt unmounts
   // this view, so the text can never type into another tab.
   const paste = () =>
@@ -251,7 +251,7 @@ function PreviewStreamDocumentView(
     if (!active.current || failed.current) return;
     failed.current = true;
     clearBootstrapTimer();
-    run.current?.("window.T3PreviewStream?.stop();");
+    run.current?.("window.ProducrPreviewStream?.stop();");
     handlers.current.onStreamingChange?.(false);
     setControl(null);
     handlers.current.onControl?.(null);
@@ -274,7 +274,7 @@ function PreviewStreamDocumentView(
       if (bootstrapTimer.current !== null) clearTimeout(bootstrapTimer.current);
       bootstrapTimer.current = null;
       active.current = false;
-      run.current?.("window.T3PreviewStream?.stop();");
+      run.current?.("window.ProducrPreviewStream?.stop();");
       handlers.current.onStreamingChange?.(false);
       handlers.current.onControl?.(null);
     };
@@ -289,7 +289,7 @@ function PreviewStreamDocumentView(
   useImperativeHandle(ref, () => ({
     command,
     paste,
-    togglePictureInPicture: () => run.current?.("window.T3PreviewStream?.pictureInPicture();"),
+    togglePictureInPicture: () => run.current?.("window.ProducrPreviewStream?.pictureInPicture();"),
   }));
   const processTerminated = () => {
     if (!active.current || failed.current) return;

@@ -40,7 +40,7 @@ import {
   snoozeRemainingLabel,
 } from "@t3tools/client-runtime/state/thread-settled";
 import type { WorktreeSetupCardProps } from "./worktree-setup-card";
-import type { ComposerTextPaste } from "../../native/T3ComposerEditor.types";
+import type { ComposerTextPaste } from "../../native/ProducrComposerEditor.types";
 import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import type { ThreadStructureVisibleTurnItem } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -77,7 +77,7 @@ import {
   type OrchestrationV2ProviderSession,
 } from "@t3tools/contracts/orchestrationV2";
 import type { UsageLimitsReport } from "@t3tools/contracts/providerUsageLimits";
-import type { ServerConfig as T3ServerConfig } from "@t3tools/contracts/server";
+import type { ServerConfig as ProducrServerConfig } from "@t3tools/contracts/server";
 import {
   codexArtifactTemplatePromptToAppend,
   type CodexArtifactTemplate,
@@ -349,7 +349,7 @@ export interface ThreadDetailScreenProps {
   readonly promptSuggestion?: OrchestrationV2PromptSuggestion;
   readonly queuedMessages: ReadonlyArray<QueuedThreadMessage>;
   readonly dispatchingMessageId: MessageId | null;
-  readonly serverConfig: T3ServerConfig | null;
+  readonly serverConfig: ProducrServerConfig | null;
   readonly layoutVariant?: LayoutVariant;
   readonly usesAutomaticContentInsets?: boolean;
   readonly onHeaderMaterialVisibilityChange?: (visible: boolean) => void;

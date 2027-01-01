@@ -58,7 +58,7 @@ import {
 import { looksLikeInterimNarration } from "@t3tools/shared/orchestrationV2Timeline";
 import { isSubstantiveReply } from "@t3tools/shared/turnFoldReplies";
 import { type SelfInvocation, selfInvocationArgs } from "@t3tools/shared/nodeRuntime";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import { resolveT3McpToolId } from "@t3tools/shared/producrMcpToolPresentation";
 import {
   compactDynamicToolOutput,
   compactT3McpToolOutput,

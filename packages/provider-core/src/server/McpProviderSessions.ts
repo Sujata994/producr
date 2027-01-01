@@ -9,7 +9,7 @@ import { applyThreadToolOverrides, isAgentMcpServerOff } from "@t3tools/shared/a
 import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { stableStringify } from "@t3tools/shared/relaySigning";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import { resolveT3McpToolId } from "@t3tools/shared/producrMcpToolPresentation";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

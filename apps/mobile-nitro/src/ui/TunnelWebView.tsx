@@ -62,7 +62,7 @@ export interface TunnelLoadFailure {
 }
 
 /**
- * apps/mobile's TunnelWebView (Modules/T3UIKit/src/TunnelWebView.nitro.ts): a native webview whose
+ * apps/mobile's TunnelWebView (Modules/ProducrUIKit/src/TunnelWebView.nitro.ts): a native webview whose
  * localhost is the environment's loopback, reached through its preview tunnel. Remount it with a
  * `key` for another environment.
  */

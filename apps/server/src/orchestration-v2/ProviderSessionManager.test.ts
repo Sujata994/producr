@@ -53,7 +53,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ProjectEnrichmentService from "../project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as ProducrProjectFileLoader from "../project/ProducrProjectFileLoader.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -837,7 +837,7 @@ function layerTest(input: {
       : layerPausingMcpRegistry(input.pauseResolve);
   const layerProjectMetadata = ProjectEnrichmentService.layer.pipe(
     Layer.provide(RepositoryIdentityResolver.layer),
-    Layer.provide(ProjectFaviconResolver.layer.pipe(Layer.provide(T3ProjectFileLoader.layer))),
+    Layer.provide(ProjectFaviconResolver.layer.pipe(Layer.provide(ProducrProjectFileLoader.layer))),
     Layer.provideMerge(WorkspacePaths.layer),
   );
   const layerTestProjectService = RuntimeLayer.layerProjectService.pipe(

@@ -1,10 +1,10 @@
-import { T3Platform } from "app-t3platform";
+import { ProducrPlatform } from "app-t3platform";
 
-let instance: T3Platform | undefined;
+let instance: ProducrPlatform | undefined;
 
 /** The app's native platform module, created on first use. */
-export function t3Platform(): T3Platform {
-  instance ??= new T3Platform();
+export function t3Platform(): ProducrPlatform {
+  instance ??= new ProducrPlatform();
   return instance;
 }
 

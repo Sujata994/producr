@@ -11,7 +11,7 @@ import type { ModelCapabilities } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { isProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import type { ServerConfig as T3ServerConfig } from "@t3tools/contracts/server";
+import type { ServerConfig as ProducrServerConfig } from "@t3tools/contracts/server";
 import { resolveReportedProviderEnabled } from "@t3tools/contracts/settings";
 import { normalizeSelectionOptions } from "@t3tools/shared/model";
 import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
@@ -47,11 +47,11 @@ export type ModelOption = {
   readonly capabilities: ModelCapabilities | null;
   readonly selection: ModelSelection;
   readonly providerUpdateRequired?: ProviderUpdateRequired;
-  readonly providerSubProviders?: T3ServerConfig["providers"][number]["subProviders"];
+  readonly providerSubProviders?: ProducrServerConfig["providers"][number]["subProviders"];
 };
 
 type ProviderUpdateRequired = Pick<
-  T3ServerConfig["providers"][number],
+  ProducrServerConfig["providers"][number],
   "driver" | "updateRequiredModels" | "versionAdvisory"
 >;
 
@@ -76,8 +76,8 @@ function providerDisplayLabel(provider: {
 }
 
 function isProviderEnabledForProject(
-  config: T3ServerConfig | null | undefined,
-  provider: T3ServerConfig["providers"][number] | undefined,
+  config: ProducrServerConfig | null | undefined,
+  provider: ProducrServerConfig["providers"][number] | undefined,
   projectId: ProjectId | null,
 ): boolean {
   if (!provider) {
@@ -89,7 +89,7 @@ function isProviderEnabledForProject(
 }
 
 function isProjectDisabledOverride(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   instanceId: ModelSelection["instanceId"],
   projectId: ProjectId | null,
 ): boolean {
@@ -103,8 +103,8 @@ function isProjectDisabledOverride(
 }
 
 function isDisabledForProject(
-  config: T3ServerConfig | null | undefined,
-  provider: T3ServerConfig["providers"][number] | undefined,
+  config: ProducrServerConfig | null | undefined,
+  provider: ProducrServerConfig["providers"][number] | undefined,
   instanceId: ModelSelection["instanceId"],
   projectId: ProjectId | null,
 ): boolean {
@@ -115,7 +115,7 @@ function isDisabledForProject(
 }
 
 function selectionDriver(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   instanceId: ModelSelection["instanceId"],
 ): string | undefined {
   return (
@@ -125,7 +125,10 @@ function selectionDriver(
 }
 
 /** Whether the environment's managed policy leaves this driver out; the server refuses its turns. */
-function isDriverDisallowed(config: T3ServerConfig | null | undefined, driver: string | undefined) {
+function isDriverDisallowed(
+  config: ProducrServerConfig | null | undefined,
+  driver: string | undefined,
+) {
   // Most environments have no policy, and the driver kind check runs a schema per provider.
   const policy = config?.managedPolicy;
   return (
@@ -136,13 +139,13 @@ function isDriverDisallowed(config: T3ServerConfig | null | undefined, driver: s
   );
 }
 
-const configsForCwd = new WeakMap<T3ServerConfig, Map<string | null, T3ServerConfig>>();
+const configsForCwd = new WeakMap<ProducrServerConfig, Map<string | null, ProducrServerConfig>>();
 
 /**
  * The config as a project at `cwd` sees it, with that project's own provider models. The same
  * config and cwd give the same object, so options built from it stay cached.
  */
-export function serverConfigForCwd<C extends T3ServerConfig | null | undefined>(
+export function serverConfigForCwd<C extends ProducrServerConfig | null | undefined>(
   config: C,
   cwd: string | null,
 ): C {
@@ -163,7 +166,7 @@ export function serverConfigForCwd<C extends T3ServerConfig | null | undefined>(
 
 /** A saved selection can name a model by an alias, such as Antigravity's default. */
 export function findSelectedModel(
-  provider: T3ServerConfig["providers"][number] | undefined,
+  provider: ProducrServerConfig["providers"][number] | undefined,
   model: string,
 ) {
   return (
@@ -174,7 +177,7 @@ export function findSelectedModel(
 
 /** Require explicit projectId or null so omissions cannot bypass project provider disablement. */
 export function isModelSelectionUnavailable(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   selection: ModelSelection | null | undefined,
   projectId: ProjectId | null,
 ): boolean {
@@ -203,7 +206,7 @@ export function isModelSelectionUnavailable(
 }
 
 export function describeUnavailableModelSelection(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   selection: ModelSelection,
   projectId: ProjectId | null,
   m: M = mSource,
@@ -241,7 +244,7 @@ export function describeUnavailableModelSelection(
 }
 
 export function resolveSelectableModelSelection(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   selection: ModelSelection | null,
   projectId: ProjectId | null,
 ): ModelSelection | null {
@@ -276,7 +279,7 @@ export function resolveSelectableModelSelection(
 }
 
 export function resolveDefaultableModelSelection(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   selection: ModelSelection | null,
   projectId: ProjectId | null,
 ): ModelSelection | null {
@@ -307,7 +310,7 @@ export function resolveNewTaskModelSelection(input: {
 
 /** The thread's model, or the first usable one when its unstarted seed's agent can't run. */
 export function resolveThreadModelSelection(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   thread: Parameters<typeof resolveUnstartedThreadModelSelection>[0] & {
     readonly projectId: ProjectId;
   },
@@ -324,10 +327,13 @@ export function resolveThreadModelSelection(
 
 // A config is replaced, never changed, when the server pushes one. Thread screens, drafts and
 // settings each rebuild options for every model it offers, hundreds with some providers.
-const modelOptionsCache = new WeakMap<T3ServerConfig, Map<string, ReadonlyArray<ModelOption>>>();
+const modelOptionsCache = new WeakMap<
+  ProducrServerConfig,
+  Map<string, ReadonlyArray<ModelOption>>
+>();
 
 export function buildModelOptions(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   fallbackModelSelection: ModelSelection | null,
   providerInstanceId: ModelSelection["instanceId"] | undefined,
   projectId: ProjectId | null,
@@ -368,7 +374,7 @@ export function buildModelOptions(
 }
 
 function computeModelOptions(
-  config: T3ServerConfig | null | undefined,
+  config: ProducrServerConfig | null | undefined,
   fallbackModelSelection: ModelSelection | null,
   providerInstanceId: ModelSelection["instanceId"] | undefined,
   projectId: ProjectId | null,
@@ -378,7 +384,7 @@ function computeModelOptions(
   const lockedProvider = config?.providers.find(
     (provider) => provider.instanceId === providerInstanceId,
   );
-  const matchesLockedProvider = (provider: T3ServerConfig["providers"][number]) => {
+  const matchesLockedProvider = (provider: ProducrServerConfig["providers"][number]) => {
     if (providerInstanceId === undefined || provider.instanceId === providerInstanceId) return true;
     if (!lockedProvider || provider.driver !== lockedProvider.driver) return false;
     const groupKey = lockedProvider.continuation?.groupKey;

@@ -14,7 +14,7 @@ import {
   createAssistantTextSelector,
   withAssistantCitationComment,
 } from "@t3tools/shared/assistantCitations";
-import { T3UIKit } from "app-t3uikit";
+import { ProducrUIKit } from "app-t3uikit";
 import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { useMemo, useState } from "react";
@@ -84,9 +84,9 @@ type CitationSheetTarget =
 
 const sheetTargetAtom = Atom.make<CitationSheetTarget | null>(null).pipe(Atom.keepAlive);
 let sheet: ViewController | undefined;
-let native: T3UIKit | undefined;
+let native: ProducrUIKit | undefined;
 let sessions = 0;
-const uikit = () => (native ??= new T3UIKit());
+const uikit = () => (native ??= new ProducrUIKit());
 
 function presentCitationSheet(target: CitationSheetTarget, title: string) {
   appAtomRegistry.set(sheetTargetAtom, target);

@@ -34,7 +34,7 @@ import {
 } from "@t3tools/shared/paletteSearch";
 import { searchMatchHintLabel } from "@t3tools/shared/paletteSearchCopy";
 import { POP_DIRECTIONAL_ISOLATE, textDirectionIsolate } from "@t3tools/shared/textDirection";
-import { T3UIKit } from "app-t3uikit";
+import { ProducrUIKit } from "app-t3uikit";
 import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import {
@@ -1002,8 +1002,8 @@ const paletteThreadShellsAtom = quietThreadShellList(
   { followOpens: true },
 );
 
-let nativeUIKit: T3UIKit | undefined;
-const uikit = () => (nativeUIKit ??= new T3UIKit());
+let nativeUIKit: ProducrUIKit | undefined;
+const uikit = () => (nativeUIKit ??= new ProducrUIKit());
 let paletteController: ViewController | undefined;
 
 export function registerCommandPaletteCommandRunner(

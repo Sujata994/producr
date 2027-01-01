@@ -7,7 +7,7 @@ import type {
 } from "@t3tools/contracts/issue";
 import { expect } from "e2e";
 
-import { test, WEB } from "./t3.ts";
+import { test, WEB } from "./producr.ts";
 
 test(
   "A page requested before refreshing an issue does not restore old comments",

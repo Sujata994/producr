@@ -7,7 +7,7 @@ import * as FileSystem from "effect/FileSystem";
 
 import { T3_HOME } from "../e2e.config.ts";
 import { run } from "./shell.ts";
-import { rpcClient, runPromise, test, WEB } from "./t3.ts";
+import { rpcClient, runPromise, test, WEB } from "./producr.ts";
 
 test(
   "Retrying merged worktree cleanup reads a forge that has recovered",

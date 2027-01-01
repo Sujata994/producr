@@ -2,7 +2,7 @@ import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { parseGrepOutput } from "@t3tools/shared/grepOutput";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import { resolveT3McpToolId } from "@t3tools/shared/producrMcpToolPresentation";
 import {
   commandDescription,
   formatReadToolLabel,

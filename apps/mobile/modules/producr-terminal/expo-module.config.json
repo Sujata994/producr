@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ProducrTerminalModule"],
+    "podspecPath": "ProducrTerminalNative.podspec"
+  },
+  "android": {
+    "modules": ["expo.modules.producrterminal.ProducrTerminalModule"]
+  }
+}

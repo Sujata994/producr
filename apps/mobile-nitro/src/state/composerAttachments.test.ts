@@ -65,7 +65,7 @@ const {
 }));
 
 vi.mock("app-t3uikit", () => ({
-  T3UIKit: vi.fn(function () {
+  ProducrUIKit: vi.fn(function () {
     return { importAttachmentFiles, pickDocuments };
   }),
 }));

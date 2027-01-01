@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "producrterminal"],
+  "apple": {
+    "moduleName": "ProducrTerminal"
+  },
+  "android": {
+    "namespace": ["app", "producrterminal"],
+    "cxxLibName": "ProducrTerminal"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/Vendor"]
+}

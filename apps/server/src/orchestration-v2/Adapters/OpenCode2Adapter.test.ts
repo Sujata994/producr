@@ -44,7 +44,7 @@ import {
   serializeAssistantCitation,
 } from "@t3tools/shared/assistantCitations";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
-import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
+import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/producrMcpToolPresentation";
 import {
   htmlRenderFromToolItem,
   sentMessageFromToolItem,

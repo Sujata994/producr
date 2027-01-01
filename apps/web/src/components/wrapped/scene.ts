@@ -1,6 +1,6 @@
 /* One scene description, two renderers: inline SVG on screen and a 2D canvas for the PNG. */
 
-import { T3_WORDMARK_PATH } from "../t3WordmarkPath";
+import { T3_WORDMARK_PATH } from "../brandWordmarkPath";
 
 /** A one-colour logo and the box its ink sits in. */
 export interface Mark {

@@ -35,8 +35,8 @@ Lexpo/modules/updates/**;
 HSPLexpo/modules/updates/**;->**(**)**
 Lexpo/modules/appmetrics/**;
 HSPLexpo/modules/appmetrics/**;->**(**)**
-Lexpo/modules/t3nativecontrols/**;
-HSPLexpo/modules/t3nativecontrols/**;->**(**)**
+Lexpo/modules/producrnativecontrols/**;
+HSPLexpo/modules/producrnativecontrols/**;->**(**)**
 Lexpo/modules/sqlite/**;
 HSPLexpo/modules/sqlite/**;->**(**)**
 Lexpo/modules/splashscreen/**;

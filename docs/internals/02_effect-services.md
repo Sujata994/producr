@@ -18,7 +18,7 @@ needs a socket to test.
 
 ## Shape of a service module
 
-Follow [T3ProjectFileLoader](../../apps/server/src/project/T3ProjectFileLoader.ts). Keep imports,
+Follow [ProducrProjectFileLoader](../../apps/server/src/project/ProducrProjectFileLoader.ts). Keep imports,
 errors and schemas, the `Context.Service` tag with inline interface, `make` and `layer` in one
 module, in that order.
 

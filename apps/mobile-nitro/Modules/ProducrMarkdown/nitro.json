@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "producrmarkdown"],
+  "apple": {
+    "moduleName": "ProducrMarkdown"
+  },
+  "android": {
+    "namespace": ["app", "producrmarkdown"],
+    "cxxLibName": "ProducrMarkdown"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/vendor"]
+}

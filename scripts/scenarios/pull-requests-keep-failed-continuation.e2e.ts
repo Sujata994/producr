@@ -4,7 +4,7 @@ import type { PullRequestListInput, PullRequestListResult } from "@t3tools/contr
 import { expect } from "e2e";
 
 import { SECOND_HOME, startSecondServer } from "./second-server.ts";
-import { makeState, test, WEB } from "./t3.ts";
+import { makeState, test, WEB } from "./producr.ts";
 
 test(
   "Loading more pull requests keeps a failed environment available for retry",

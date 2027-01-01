@@ -3,9 +3,9 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
-import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/t3ProjectFile";
+import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/producrProjectFile";
 import { resolveNewThreadEnvMode, resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import { parseProducrProjectFile } from "@t3tools/shared/producrProjectFile";
 
 import { useMessages } from "gt-react-native";
 
@@ -42,7 +42,7 @@ export function useNewTaskProjectDefaults(project: EnvironmentProject | null) {
     m,
   );
   const fileAccessPending = hasWorkspace && fileAccess.isPending;
-  const t3ProjectFileQuery = useEnvironmentQuery(
+  const producrProjectFileQuery = useEnvironmentQuery(
     fileAccess.canReadFiles && hasWorkspace
       ? projectEnvironment.readFile({
           environmentId: project.environmentId,
@@ -54,16 +54,18 @@ export function useNewTaskProjectDefaults(project: EnvironmentProject | null) {
         })
       : null,
   );
-  const t3ProjectFileData = t3ProjectFileQuery.data as ProjectReadFileResult | null;
-  const t3ProjectFile =
-    t3ProjectFileData === null || t3ProjectFileData.exists === false || t3ProjectFileData.truncated
+  const producrProjectFileData = producrProjectFileQuery.data as ProjectReadFileResult | null;
+  const producrProjectFile =
+    producrProjectFileData === null ||
+    producrProjectFileData.exists === false ||
+    producrProjectFileData.truncated
       ? null
-      : parseT3ProjectFile(t3ProjectFileData.contents);
+      : parseProducrProjectFile(producrProjectFileData.contents);
   const projectSettings = resolveProjectSettings(
     serverConfig?.settings ?? DEFAULT_SERVER_SETTINGS,
     project?.id ?? null,
     project,
-    t3ProjectFile,
+    producrProjectFile,
   );
   const projectHasThreads = useProjectHasThreads(project);
   const defaultWorkspaceMode = isScratch
@@ -77,10 +79,10 @@ export function useNewTaskProjectDefaults(project: EnvironmentProject | null) {
   // While t3.json loads, the environment default is provisional; t3.json may replace it.
   const defaultWorkspaceModeSettled =
     projectSettings.sources.defaultThreadEnvMode !== "environment" ||
-    (!t3ProjectFileQuery.isPending && !fileAccessPending);
+    (!producrProjectFileQuery.isPending && !fileAccessPending);
   const retryFailedProjectFile = () => {
-    if (t3ProjectFileQuery.error !== null && !t3ProjectFileQuery.isPending) {
-      t3ProjectFileQuery.refresh();
+    if (producrProjectFileQuery.error !== null && !producrProjectFileQuery.isPending) {
+      producrProjectFileQuery.refresh();
     }
   };
   return {

@@ -51,7 +51,7 @@ import {
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "@t3tools/contracts/chatAttachment";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { T3UIKit, type PickedAttachment } from "app-t3uikit";
+import { ProducrUIKit, type PickedAttachment } from "app-t3uikit";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -664,9 +664,9 @@ export async function uploadAttachmentsForSend(
   );
 }
 
-let picker: T3UIKit | undefined;
+let picker: ProducrUIKit | undefined;
 
-// Native T3UIKit treats non-positive maxImageEdge as 0 on iOS and falls back to 2048 on Android;
+// Native ProducrUIKit treats non-positive maxImageEdge as 0 on iOS and falls back to 2048 on Android;
 // 1,000,000 preserves original dimensions on both without changing the native bridge.
 const UNBOUNDED_IMAGE_ATTACHMENT_MAX_EDGE = 1_000_000;
 
@@ -675,7 +675,7 @@ export async function pickTextFile(
   maxBytes: number,
   tooLarge: string,
 ): Promise<{ readonly name: string; readonly text: string } | null> {
-  picker ??= new T3UIKit();
+  picker ??= new ProducrUIKit();
   const { attachments, failedNames } = await picker.pickDocuments(pickerOptions(1));
   try {
     const [file] = attachments;
@@ -779,7 +779,7 @@ async function copyM4aRecording(
   name: string,
   limit: number,
 ): Promise<DraftAttachment> {
-  picker ??= new T3UIKit();
+  picker ??= new ProducrUIKit();
   const [file] = (
     await picker.importAttachmentFiles([`file://${encodeURI(path)}`], pickerOptions(1))
   ).attachments;
@@ -873,9 +873,9 @@ async function importPastedImages(
   const remaining = draftLimit - readDraftAttachments(input.key).length;
   if (remaining <= 0) return fail(mNow(ATTACHMENT_LIMIT_MESSAGE));
   const files = input.fileURLs.slice(0, remaining);
-  let result: Awaited<ReturnType<T3UIKit["importAttachmentFiles"]>>;
+  let result: Awaited<ReturnType<ProducrUIKit["importAttachmentFiles"]>>;
   try {
-    picker ??= new T3UIKit();
+    picker ??= new ProducrUIKit();
     result = await picker.importAttachmentFiles(files, pickerOptions(remaining));
   } catch {
     if (readTarget()) fail(mNow(msg("Try again.")));
@@ -1058,7 +1058,7 @@ export async function previewDraftAttachments(
   id: string,
 ): Promise<void> {
   const paths = await draftPreviewPaths(attachments);
-  picker ??= new T3UIKit();
+  picker ??= new ProducrUIKit();
   picker.previewCacheFiles(
     paths,
     attachments.map((attachment) =>
@@ -1104,7 +1104,7 @@ async function importPickedAttachments(
     void showAlert(title, mNow(ATTACHMENT_LIMIT_MESSAGE));
     return;
   }
-  picker ??= new T3UIKit();
+  picker ??= new ProducrUIKit();
   // Android truncates document URIs at this size, and the draft may move to a server that takes
   // more, so only a camera recording stops at this server's limit. Keep the draft's import limit
   // so an oversized file doesn't hide a later valid pick.
@@ -1116,7 +1116,7 @@ async function importPickedAttachments(
         ? clampFileAttachmentUploadBytes(maxUploadBytes)
         : PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   );
-  let result: Awaited<ReturnType<T3UIKit["pickMedia"]>>;
+  let result: Awaited<ReturnType<ProducrUIKit["pickMedia"]>>;
   try {
     result =
       source === "media"
@@ -1200,8 +1200,8 @@ async function importSharedAttachments(
   if (input.fileURLs.length > remaining) {
     warnings.push(mNow(ATTACHMENT_LIMIT_MESSAGE));
   }
-  picker ??= new T3UIKit();
-  let result: Awaited<ReturnType<T3UIKit["importAttachmentFiles"]>>;
+  picker ??= new ProducrUIKit();
+  let result: Awaited<ReturnType<ProducrUIKit["importAttachmentFiles"]>>;
   try {
     // The draft may move to a server that takes more, so its limit applies after the copy.
     result = await picker.importAttachmentFiles(

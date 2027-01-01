@@ -740,17 +740,17 @@ importers:
         specifier: workspace:*
         version: link:../../packages/contracts
       '@t3tools/mobile-highlights-native':
-        specifier: file:./modules/t3-highlights
-        version: file:apps/mobile/modules/t3-highlights(react-native-nitro-modules@0.37.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))
+        specifier: file:./modules/producr-highlights
+        version: file:apps/mobile/modules/producr-highlights(react-native-nitro-modules@0.37.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))
       '@t3tools/mobile-review-diff-native':
-        specifier: file:./modules/t3-review-diff
-        version: file:apps/mobile/modules/t3-review-diff
+        specifier: file:./modules/producr-review-diff
+        version: file:apps/mobile/modules/producr-review-diff
       '@t3tools/mobile-source-text':
-        specifier: file:./modules/t3-source-text
-        version: file:apps/mobile/modules/t3-source-text(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: file:./modules/producr-source-text
+        version: file:apps/mobile/modules/producr-source-text(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@t3tools/mobile-terminal-native':
-        specifier: file:./modules/t3-terminal
-        version: file:apps/mobile/modules/t3-terminal
+        specifier: file:./modules/producr-terminal
+        version: file:apps/mobile/modules/producr-terminal
       '@t3tools/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -1024,28 +1024,28 @@ importers:
         version: link:../../packages/shared
       app-t3clerk:
         specifier: workspace:*
-        version: link:Modules/T3Clerk
+        version: link:Modules/ProducrClerk
       app-t3highlights:
         specifier: workspace:*
-        version: link:Modules/T3Highlights
+        version: link:Modules/ProducrHighlights
       app-t3markdown:
         specifier: workspace:*
-        version: link:Modules/T3Markdown
+        version: link:Modules/ProducrMarkdown
       app-t3platform:
         specifier: workspace:*
-        version: link:Modules/T3Platform
+        version: link:Modules/ProducrPlatform
       app-t3reviewdiff:
         specifier: workspace:*
-        version: link:Modules/T3ReviewDiff
+        version: link:Modules/ProducrReviewDiff
       app-t3terminal:
         specifier: workspace:*
-        version: link:Modules/T3Terminal
+        version: link:Modules/ProducrTerminal
       app-t3uikit:
         specifier: workspace:*
-        version: link:Modules/T3UIKit
+        version: link:Modules/ProducrUIKit
       app-t3voice:
         specifier: workspace:*
-        version: link:Modules/T3Voice
+        version: link:Modules/ProducrVoice
       diff:
         specifier: 8.0.3
         version: 8.0.3
@@ -1093,7 +1093,7 @@ importers:
         specifier: 1.12.0
         version: 1.12.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(terser@5.48.0)(typescript@6.0.3)(yaml@2.9.0)
 
-  apps/mobile-nitro/Modules/T3Clerk:
+  apps/mobile-nitro/Modules/ProducrClerk:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
@@ -1102,28 +1102,13 @@ importers:
         specifier: 0.6.1
         version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
 
-  apps/mobile-nitro/Modules/T3Highlights:
+  apps/mobile-nitro/Modules/ProducrHighlights:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
         version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-  apps/mobile-nitro/Modules/T3Markdown:
-    dependencies:
-      nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-      nitro-ui-renderer:
-        specifier: 0.6.1
-        version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
-
-  apps/mobile-nitro/Modules/T3Platform:
-    dependencies:
-      nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-
-  apps/mobile-nitro/Modules/T3ReviewDiff:
+  apps/mobile-nitro/Modules/ProducrMarkdown:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
@@ -1132,7 +1117,13 @@ importers:
         specifier: 0.6.1
         version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
 
-  apps/mobile-nitro/Modules/T3Terminal:
+  apps/mobile-nitro/Modules/ProducrPlatform:
+    dependencies:
+      nitro-core:
+        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+
+  apps/mobile-nitro/Modules/ProducrReviewDiff:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
@@ -1141,7 +1132,7 @@ importers:
         specifier: 0.6.1
         version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
 
-  apps/mobile-nitro/Modules/T3UIKit:
+  apps/mobile-nitro/Modules/ProducrTerminal:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
@@ -1150,7 +1141,16 @@ importers:
         specifier: 0.6.1
         version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
 
-  apps/mobile-nitro/Modules/T3Voice:
+  apps/mobile-nitro/Modules/ProducrUIKit:
+    dependencies:
+      nitro-core:
+        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+      nitro-ui-renderer:
+        specifier: 0.6.1
+        version: 0.6.1(patch_hash=fd76b1c32280b9f77eacc41dd1925e1d620640e211047f6c47b40234955c1810)(@types/react@19.3.0)
+
+  apps/mobile-nitro/Modules/ProducrVoice:
     dependencies:
       nitro-core:
         specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
@@ -1859,7 +1859,7 @@ importers:
         specifier: 1.12.0
         version: 1.12.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(terser@5.48.0)(typescript@6.0.3)(yaml@2.9.0)
 
-  oxlint-plugin-t3code:
+  oxlint-plugin-producr:
     dependencies:
       '@oxlint/plugins':
         specifier: ^1.63.0
@@ -8457,22 +8457,22 @@ packages:
     resolution: {integrity: sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w==}
     engines: {node: '>=10'}
 
-  '@t3tools/mobile-highlights-native@file:apps/mobile/modules/t3-highlights':
-    resolution: {directory: apps/mobile/modules/t3-highlights, type: directory}
+  '@t3tools/mobile-highlights-native@file:apps/mobile/modules/producr-highlights':
+    resolution: {directory: apps/mobile/modules/producr-highlights, type: directory}
     peerDependencies:
       react-native-nitro-modules: '*'
 
-  '@t3tools/mobile-review-diff-native@file:apps/mobile/modules/t3-review-diff':
-    resolution: {directory: apps/mobile/modules/t3-review-diff, type: directory}
+  '@t3tools/mobile-review-diff-native@file:apps/mobile/modules/producr-review-diff':
+    resolution: {directory: apps/mobile/modules/producr-review-diff, type: directory}
 
-  '@t3tools/mobile-source-text@file:apps/mobile/modules/t3-source-text':
-    resolution: {directory: apps/mobile/modules/t3-source-text, type: directory}
+  '@t3tools/mobile-source-text@file:apps/mobile/modules/producr-source-text':
+    resolution: {directory: apps/mobile/modules/producr-source-text, type: directory}
     peerDependencies:
       react: '*'
       react-native: '*'
 
-  '@t3tools/mobile-terminal-native@file:apps/mobile/modules/t3-terminal':
-    resolution: {directory: apps/mobile/modules/t3-terminal, type: directory}
+  '@t3tools/mobile-terminal-native@file:apps/mobile/modules/producr-terminal':
+    resolution: {directory: apps/mobile/modules/producr-terminal, type: directory}
 
   '@tabler/icons-react-native@3.44.0':
     resolution: {integrity: sha512-/Ppp68bpl9vQQsI/c+YiDC9dnLq4JUo0YI5qP72OQMC1WmCaRzdYn3CU79q01M2L3MfXO9a8WctWN8ay1Odkow==}
@@ -20977,18 +20977,18 @@ snapshots:
     dependencies:
       defer-to-connect: 2.0.1
 
-  '@t3tools/mobile-highlights-native@file:apps/mobile/modules/t3-highlights(react-native-nitro-modules@0.37.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))':
+  '@t3tools/mobile-highlights-native@file:apps/mobile/modules/producr-highlights(react-native-nitro-modules@0.37.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))':
     dependencies:
       react-native-nitro-modules: 0.37.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
 
-  '@t3tools/mobile-review-diff-native@file:apps/mobile/modules/t3-review-diff': {}
+  '@t3tools/mobile-review-diff-native@file:apps/mobile/modules/producr-review-diff': {}
 
-  '@t3tools/mobile-source-text@file:apps/mobile/modules/t3-source-text(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+  '@t3tools/mobile-source-text@file:apps/mobile/modules/producr-source-text(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
     dependencies:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  '@t3tools/mobile-terminal-native@file:apps/mobile/modules/t3-terminal': {}
+  '@t3tools/mobile-terminal-native@file:apps/mobile/modules/producr-terminal': {}
 
   '@tabler/icons-react-native@3.44.0(react-native-svg@15.16.1(patch_hash=209baa1d1be24206737ad381b3b9bf38d3a0e489682995577be0239ff6fc8bd6)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react@19.3.0)':
     dependencies:

@@ -3,7 +3,7 @@ import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { IssueListInput, IssueListResult, IssueTrackerKind } from "@t3tools/contracts/issue";
 import { expect } from "e2e";
 
-import { test, WEB } from "./t3.ts";
+import { test, WEB } from "./producr.ts";
 
 test(
   "A late Load more response does not restore rows removed by Refresh",
