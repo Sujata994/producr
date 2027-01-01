@@ -1,3 +1,5 @@
+# Adapted from pingdotgg/t3code for this fork: every job runs on GitHub's standard
+# runners, and jobs that only serve upstream's releases and mobile stores are left out.
 name: CI
 
 on:
@@ -15,14 +17,13 @@ concurrency:
 
 jobs:
   # Skips jobs a pull request cannot affect: a web change does not run the
-  # server shards, a server change does not run the mobile tests, and the macOS
-  # lint (~6.7x a Linux minute) runs only for native mobile sources.
+  # server shards, and a server change does not run the mobile tests.
   # .github/scripts/ci-changes.cjs maps changed files to workspace packages and
   # their dependents. Pushes to main still run every Linux job. Detection fails
   # open: if the diff cannot be resolved, everything runs.
   changes:
     name: Changes
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       build: ${{ steps.detect.outputs.build }}
@@ -32,9 +33,6 @@ jobs:
       test_web: ${{ steps.detect.outputs.test_web }}
       test_server: ${{ steps.detect.outputs.test_server }}
       rust: ${{ steps.detect.outputs.rust }}
-      release_smoke: ${{ steps.detect.outputs.release_smoke }}
-      ghostty: ${{ steps.detect.outputs.ghostty }}
-      mobile_native: ${{ steps.detect.outputs.mobile_native }}
     steps:
       # Only the package manifests the script reads to build the dependency graph.
       # Depth 2 brings the base commit the change is diffed against.
@@ -56,56 +54,6 @@ jobs:
         id: detect
         uses: ./.github/actions/ci-changes
 
-  # Always runs, and only reads: a fork archive ships only when the fork's own CI built it.
-  fork_archives:
-    name: Fork archives
-    runs-on: blacksmith-2vcpu-ubuntu-2404
-    timeout-minutes: 5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          fetch-depth: 2
-          sparse-checkout: |
-            /.github/scripts/fork-archives.cjs
-            /apps/*/deps/
-            /packages/audio-cpp/src/runtime.ts
-          sparse-checkout-cone-mode: false
-
-      - name: Require archives to come from the fork's CI
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/fork-archives.cjs
-
-  # Rebuilds the vendored terminal libraries from the pinned Ghostty revision, only when they change:
-  # nobody can review a binary, so the committed ones must be what the source gives.
-  ghostty:
-    name: Ghostty binaries (${{ matrix.target }})
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.ghostty != 'false' }}
-    # Zig 0.17 crashes on Blacksmith's runners.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    # Each compile takes minutes, so none waits for another.
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [web-ios, arm64-v8a, armeabi-v7a, x86, x86_64]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          sparse-checkout: |
-            /.github/scripts/ghostty-binaries.sh
-            /native/libghostty-vt/
-            /packages/terminal-ghostty/src/vendor/
-            /apps/web/scripts/
-            /apps/mobile/modules/t3-terminal/
-          sparse-checkout-cone-mode: false
-
-      - name: Rebuild and compare
-        run: bash .github/scripts/ghostty-binaries.sh "${{ matrix.target }}"
-
   # Lint and the desktop build each get a runner so they run side by side.
   # Lint always runs: it formats every file, docs included, and type checks
   # the whole workspace. The `Check` job at the end of this file passes only
@@ -115,8 +63,8 @@ jobs:
       contents: read
       id-token: write
     name: Lint
-    runs-on: blacksmith-8vcpu-ubuntu-2404
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       # With a sparse checkout, actions/checkout fetches file contents in a second round
       # trip, slower than one shallow fetch of everything. The repository is public, so Git
@@ -228,8 +176,8 @@ jobs:
     name: Build
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.build != 'false' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       # The desktop build and its checks read no source from the apps excluded here. Their
       # manifests and vendored deps stay: the lockfile check needs every workspace package.
@@ -258,18 +206,11 @@ jobs:
             /infra/relay/package.json
         run: *shallow_checkout
 
-      - uses: ./.github/actions/setup-apt-mirrors
-        if: needs.changes.outputs.build != 'false'
-
       # Runs in the background while Vite+ installs; the step before the build waits for it.
       # Xvfb is for the desktop launch check below.
       - name: Start installing browser secret helper build libraries
         if: needs.changes.outputs.build != 'false'
         run: |
-          # Fetch only the indexes these main and universe packages need. The full set is ~42 MB,
-          # which a slow mirror can stretch past the wait below.
-          sudo sed -i -e 's|http://|https://|g' -e 's/^Components: .*/Components: main universe/' \
-            /etc/apt/blacksmith-ubuntu-mirrors.txt /etc/apt/sources.list.d/ubuntu.sources
           (
             set +e
             update() {
@@ -438,8 +379,8 @@ jobs:
     name: ${{ matrix.suite == 'mobile' && 'Test Mobile' || 'Test' }}
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.test != 'false' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     # Mobile's compiler and React transforms compete with the desktop build.
     # Split only when both packages are selected. Match the whole name so
     # @t3tools/mobile-nitro alone never schedules @t3tools/mobile.
@@ -460,21 +401,14 @@ jobs:
             !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
         run: *shallow_checkout
 
-      - uses: ./.github/actions/setup-apt-mirrors
+      # The desktop tests compile the browser secret helper. The install runs in
+      # the background while Vite+ installs; the step before the tests waits for it.
+      - name: Start installing browser secret helper build libraries
         if: &test_desktop >-
           matrix.suite == 'packages' &&
           (needs.changes.outputs.test_packages == '' ||
           contains(needs.changes.outputs.test_packages, '@t3tools/desktop'))
-
-      # The desktop tests compile the browser secret helper. The install runs in
-      # the background while Vite+ installs; the step before the tests waits for it.
-      - name: Start installing browser secret helper build libraries
-        if: *test_desktop
         run: |
-          # Fetch only the indexes these main and universe packages need. The full set is ~42 MB,
-          # which a slow mirror can stretch past the wait below.
-          sudo sed -i -e 's|http://|https://|g' -e 's/^Components: .*/Components: main universe/' \
-            /etc/apt/blacksmith-ubuntu-mirrors.txt /etc/apt/sources.list.d/ubuntu.sources
           (
             set +e
             update() {
@@ -565,48 +499,6 @@ jobs:
           mode: save
           suite: ${{ matrix.suite }}
 
-      # `@t3tools/client-runtime#test` is remotely cached, so run the wire benchmark
-      # uncached whenever client-runtime is in scope so `Check` always gets its artifact.
-      # It also runs after a failed suite: a budget regression must still publish its numbers.
-      - name: Measure client wire benchmark
-        if: >-
-          !cancelled() && matrix.suite == 'packages' &&
-          (needs.changes.outputs.test_packages == '' ||
-          contains(needs.changes.outputs.test_packages, '@t3tools/client-runtime'))
-        working-directory: packages/client-runtime
-        env:
-          T3CODE_CLIENT_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-client-wire-benchmark.md
-          T3CODE_CLIENT_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/client-wire-benchmark.json
-        run: vp test run benchmarks/wireEfficiency.test.ts
-
-      - name: Detect client wire benchmark report
-        id: client_wire_benchmark
-        if: always() && matrix.suite == 'packages'
-        run: |
-          if test -f "${{ runner.temp }}/client-wire-benchmark.json"; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish client wire benchmark report
-        if: always() && steps.client_wire_benchmark.outputs.present == 'true'
-        run: |
-          if test -f "${{ runner.temp }}/t3code-client-wire-benchmark.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-client-wire-benchmark.md"
-          else
-            echo "Client wire benchmark report was not produced." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Upload client wire benchmark result
-        if: always() && steps.client_wire_benchmark.outputs.present == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: client-wire-benchmark-results
-          path: ${{ runner.temp }}/client-wire-benchmark.json
-          if-no-files-found: ignore
-          retention-days: 30
-
   # The web suite is the largest outside the server. In the shared Test job it
   # started last and ran alone for about 40s after everything else finished.
   # Browser tests are bound by the Vite server transforming modules for each
@@ -619,8 +511,8 @@ jobs:
     name: Test Web ${{ matrix.shard }}
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.test_web != 'false' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -696,10 +588,10 @@ jobs:
     name: Test Server ${{ matrix.shard }}
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.test_server != 'false' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # Shards take 2-5 minutes. When the shared task cache throttles reads, each
     # failed fetch stalls vp for 15-90s, which pushed shards past 10 minutes.
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -792,12 +684,6 @@ jobs:
           suite: server-${{ matrix.shard }}
 
       - name: Test
-        env:
-          T3CODE_TRANSFER_BUDGET_REPORT_PATH: ${{ runner.temp }}/t3code-transfer-budget.md
-          T3CODE_TRANSFER_BUDGET_RESULT_PATH: ${{ runner.temp }}/thread-transfer-result.json
-          T3CODE_TRANSFER_BUDGET_SCENARIOS_PATH: ${{ runner.temp }}/thread-transfer-scenarios.json
-          T3CODE_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-wire-benchmark.md
-          T3CODE_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/wire-transfer-benchmark.json
         # One process per file spends ~2s starting before its tests run; one file per vCPU overlaps that.
         run: >-
           vp run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4
@@ -818,76 +704,14 @@ jobs:
           path: node_modules/.vitest-cache
           key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
 
-      # benchmarks/transferBudgetV2.integration.test.ts writes the report; exactly one shard
-      # produces these files. Gating the upload on their presence keeps a
-      # single `thread-transfer-results` artifact per run, which is the name
-      # thread-transfer-report.yml resolves.
-      - name: Detect transfer budget report
-        id: transfer_budget
-        if: always()
-        run: |
-          if test -f "${{ runner.temp }}/thread-transfer-result.json"; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish transfer budget report
-        if: always() && steps.transfer_budget.outputs.present == 'true'
-        run: |
-          if test -f "${{ runner.temp }}/t3code-transfer-budget.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-transfer-budget.md"
-          else
-            echo "Transfer budget report was not produced." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Upload thread transfer result
-        if: always() && steps.transfer_budget.outputs.present == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: thread-transfer-results
-          path: |
-            ${{ runner.temp }}/thread-transfer-result.json
-            ${{ runner.temp }}/thread-transfer-scenarios.json
-          if-no-files-found: ignore
-          retention-days: 30
-
-      - name: Detect wire transfer benchmark report
-        id: wire_benchmark
-        if: always()
-        run: |
-          if test -f "${{ runner.temp }}/wire-transfer-benchmark.json"; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish wire transfer benchmark report
-        if: always() && steps.wire_benchmark.outputs.present == 'true'
-        run: |
-          if test -f "${{ runner.temp }}/t3code-wire-benchmark.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-wire-benchmark.md"
-          else
-            echo "Wire transfer benchmark report was not produced." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Upload wire transfer benchmark result
-        if: always() && steps.wire_benchmark.outputs.present == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wire-transfer-benchmark-results
-          path: ${{ runner.temp }}/wire-transfer-benchmark.json
-          if-no-files-found: ignore
-          retention-days: 30
-
   # Split out of Check and Test: both paid ~7-9s to install a Rust toolchain
   # for checks that take under 3s, on the critical path of every PR.
   rust:
     name: Rust
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target
@@ -933,107 +757,6 @@ jobs:
             cargo test --locked --manifest-path "native/$crate/Cargo.toml"
           done
 
-  mobile_native_static_analysis:
-    name: Mobile Native Static Analysis
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.mobile_native != 'false' }}
-    runs-on: blacksmith-6vcpu-macos-27
-    timeout-minutes: 10
-    steps:
-      # The excluded paths hold no Swift or Kotlin that lint:mobile checks. Manifests and
-      # vendored deps stay: the lockfile check needs every workspace package.
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          sparse-checkout: |
-            /*
-            !/.repos/
-            !/apps/web/*
-            /apps/web/package.json
-            /apps/web/deps/
-            !/apps/server/*
-            /apps/server/package.json
-            !/apps/desktop/*
-            /apps/desktop/package.json
-            !/apps/mobile-nitro/*
-            /apps/mobile-nitro/package.json
-            /apps/mobile-nitro/Modules/
-            !/apps/mobile-nitro/Modules/*/*
-            /apps/mobile-nitro/Modules/*/package.json
-            !/apps/marketing/*
-            /apps/marketing/package.json
-            !/apps/docs/*
-            /apps/docs/package.json
-            !/apps/mobile/src/
-            !/apps/mobile/assets/
-            !/apps/mobile/modules/t3-terminal/Vendor/
-            !/apps/mobile/modules/t3-highlights/Vendor/
-            !/packages/client-runtime/*
-            /packages/client-runtime/package.json
-            !/assets/dev/
-            !/assets/nightly/
-            !/docs/
-            !/evals/*
-            /evals/package.json
-            !/infra/relay/*
-            /infra/relay/package.json
-          sparse-checkout-cone-mode: false
-
-      # Runs in the background while Vite+ installs; the step before linting waits for it.
-      - name: Start installing mobile native static analysis tools
-        run: |
-          (
-            set +e
-            brew bundle install --file apps/mobile/Brewfile
-            echo "$?" > "$RUNNER_TEMP/brew-status"
-          ) > "$RUNNER_TEMP/brew.log" 2>&1 < /dev/null &
-
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
-        with:
-          install-args: --filter=@t3tools/scripts...
-          # The uncached install finishes while brew runs, so a save adds ~9s for nothing.
-          save-pnpm-store: false
-
-      - name: Finish installing mobile native static analysis tools
-        timeout-minutes: 5
-        run: |
-          # Give up before the step timeout so a stuck install still prints its log.
-          for _ in $(seq 280); do test -s "$RUNNER_TEMP/brew-status" && break; sleep 1; done
-          cat "$RUNNER_TEMP/brew.log"
-          test -s "$RUNNER_TEMP/brew-status" || { echo "::error::brew bundle install did not finish in 280s"; exit 1; }
-          exit "$(cat "$RUNNER_TEMP/brew-status")"
-
-      - name: Lint mobile native sources
-        run: vp run lint:mobile
-
-  release_smoke:
-    permissions:
-      contents: read
-      id-token: write
-    name: Release Smoke
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.release_smoke != 'false' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          sparse-checkout: |
-            /*
-            !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
-          sparse-checkout-cone-mode: false
-
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
-        with:
-          task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
-
-      - name: Exercise release-only workflow steps
-        run: node scripts/release-smoke.ts
-
   # The `main` ruleset requires only this job, by its name, `Check`. It fails when
   # any other job fails, is cancelled, or is skipped without a reason, so splitting
   # or resharding jobs needs no ruleset change. Add every new job to `needs`.
@@ -1044,26 +767,9 @@ jobs:
   check:
     name: Check
     if: ${{ always() }}
-    needs:
-      [
-        changes,
-        fork_archives,
-        ghostty,
-        lint,
-        build,
-        test,
-        test_web,
-        test_server,
-        rust,
-        mobile_native_static_analysis,
-        release_smoke,
-      ]
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    needs: [changes, lint, build, test, test_web, test_server, rust]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      # Lists this run's artifacts.
-      actions: read
     steps:
       - name: Require every job to pass
         env:
@@ -1071,53 +777,10 @@ jobs:
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           # A job may skip only when `changes` said every gate it represents was
-          # not needed. Gates are keyed by job name, except merged Build and the
-          # macOS lint.
+          # not needed. Gates are keyed by job name, except merged Build.
           echo "$RESULTS" | jq -e '.changes.outputs as $gates
-            | {build: ["build", "desktop_launch"], mobile_native_static_analysis: ["mobile_native"]} as $renamed
+            | {build: ["build", "desktop_launch"]} as $renamed
             | all(to_entries[];
                 .value.result == "success"
                 or (.value.result == "skipped"
                   and (($renamed[.key] // [.key]) | all(.[]; $gates[.] == "false"))))' > /dev/null
-
-      # thread-transfer-report.yml reads these artifacts after CI, so a run whose
-      # server or client tests ran must have produced them. The list covers every attempt
-      # of this run, so rerunning only failed jobs still finds them.
-      - name: Require transfer and wire measurements
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SERVER_RAN: ${{ needs.test_server.result == 'success' && needs.changes.outputs.test_server != 'false' }}
-          CLIENT_RAN: >-
-            ${{ needs.test.result == 'success' &&
-            needs.changes.outputs.test != 'false' &&
-            (needs.changes.outputs.test_packages == '' || contains(needs.changes.outputs.test_packages, '@t3tools/client-runtime')) }}
-        run: |
-          required=()
-          if [ "$SERVER_RAN" != "false" ]; then required+=(thread-transfer-results wire-transfer-benchmark-results); fi
-          if [ "$CLIENT_RAN" != "false" ]; then required+=(client-wire-benchmark-results); fi
-          if [ "${#required[@]}" -eq 0 ]; then exit 0; fi
-          # A name alone would accept an empty or corrupt upload, so unpack the newest of each.
-          readable() {
-            local id
-            id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$1&per_page=100" \
-              --jq '.artifacts[] | select(.expired == false) | .id' | sort -n | tail -1)" &&
-              [ -n "$id" ] &&
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$1.zip" &&
-              unzip -tq "$RUNNER_TEMP/$1.zip"
-          }
-          # Wait for each PID: a bare `wait` succeeds even when a check failed.
-          pids=()
-          for name in "${required[@]}"; do
-            (
-              readable "$name" || { sleep 2 && readable "$name"; } || { sleep 5 && readable "$name"; } || {
-                echo "::error::Measurement artifact $name is missing or unreadable."
-                exit 1
-              }
-            ) &
-            pids+=("$!")
-          done
-          failed=0
-          for pid in "${pids[@]}"; do
-            wait "$pid" || failed=1
-          done
-          exit "$failed"
