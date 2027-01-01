@@ -228,7 +228,7 @@ describe("configuredSecretSources", () => {
       secretRequestAnswerInput(item, {
         type: "reference",
         source,
-        reference: " op://vault/item/field ",
+        reference: ' "op://vault/item/field" ',
       })?.answer,
     ).toEqual({
       type: "reference",
