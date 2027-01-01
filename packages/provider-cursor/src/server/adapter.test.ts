@@ -629,8 +629,8 @@ describe("CursorAdapter", () => {
       let teamBlocksT3 = false;
       let outage = false;
 
-      const setDeviceAccess = (device: boolean) =>
-        seedMcpSession(threadId, { capabilities: device ? ["device", "preview"] : [] });
+      const setBrowserAccess = (browser: boolean) =>
+        seedMcpSession(threadId, { capabilities: browser ? ["preview"] : [] });
 
       const { harness, thread } = yield* openCursorHarness({
         threadId,
@@ -713,7 +713,7 @@ describe("CursorAdapter", () => {
         },
       });
 
-      // Starts at run 5: a conversation from before device instructions existed, now resumed.
+      // Starts at run 5: a conversation from before browser instructions existed, now resumed.
       let runOrdinal = 4;
       let lastProviderTurn: OrchestrationV2ProviderTurn | undefined;
       let notices = 0;
@@ -745,23 +745,22 @@ describe("CursorAdapter", () => {
         const sent = sentMessages.at(-1)!;
         return [
           sent.includes("## Producr orchestration"),
-          sent.includes("## Producr devices"),
           sent.includes("## Producr browser"),
           sent.includes("<runtime_info>"),
         ] as const;
       });
-      const told = (orch: boolean, dev: boolean, runtime: boolean) =>
-        [orch, dev, dev, runtime] as const;
+      const told = (orch: boolean, browser: boolean, runtime: boolean) =>
+        [orch, browser, runtime] as const;
 
-      yield* setDeviceAccess(true);
+      yield* setBrowserAccess(true);
       assert.deepEqual(yield* send(), told(false, true, true));
       assert.deepEqual(yield* send(), told(false, false, false));
       yield* send(true);
       assert.deepEqual(yield* send(), told(true, true, true), "compaction drops instructions");
-      yield* setDeviceAccess(false);
+      yield* setBrowserAccess(false);
       assert.deepEqual(yield* send(), told(false, false, false));
-      yield* setDeviceAccess(true);
-      assert.deepEqual(yield* send(), told(false, true, false), "device access turned on later");
+      yield* setBrowserAccess(true);
+      assert.deepEqual(yield* send(), told(false, true, false), "browser access turned on later");
       assert.deepEqual(yield* send(), told(false, false, false));
 
       assert.deepEqual(
