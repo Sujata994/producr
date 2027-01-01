@@ -14,7 +14,7 @@ export const THEME_OPTIONS = [
   { theme: "system", label: msg("System"), icon: MonitorIcon },
   { theme: "light", label: msg("Light"), icon: SunIcon },
   { theme: "dark", label: msg("Dark"), icon: MoonIcon },
-  { theme: "cardboard", label: msg("Cardboard"), icon: PackageIcon },
+  { theme: "cardboard", label: msg("Pax"), icon: PackageIcon },
 ] as const;
 
 export function notifyThemeSaveFailure(m: MessageResolver): void {

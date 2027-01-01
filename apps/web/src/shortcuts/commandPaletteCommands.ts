@@ -89,7 +89,7 @@ export function installCommandPaletteCommands(
                 system: "Theme: System",
                 light: "Theme: Light",
                 dark: "Theme: Dark",
-                other: "Theme: Cardboard",
+                other: "Theme: Pax",
               },
             )}`,
           ),

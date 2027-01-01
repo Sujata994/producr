@@ -66,7 +66,7 @@ export const THEME_COLOR_ROLES = [
 
 export type ThemeColorRole = (typeof THEME_COLOR_ROLES)[number];
 export type ThemeColors = Readonly<Record<ThemeColorRole, string>>;
-/** What a person can pick. Cardboard sits beside the modes because it has a single look. */
+/** What a person can pick. `cardboard`, shown as Pax, sits beside the modes because it has a single look. */
 export const THEME_CHOICES = ["system", "light", "dark", "cardboard"] as const;
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
@@ -234,7 +234,7 @@ export const T3_CODE_DARK_THEME_COLORS: ThemeColors = {
  */
 export const CARDBOARD_THEME: ThemeDefinition = {
   id: "cardboard",
-  label: "Cardboard",
+  label: "Pax",
   appearance: "light",
   colors: {
     canvas: "#fdf5ea",

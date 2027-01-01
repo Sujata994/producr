@@ -123,7 +123,7 @@ export function ThemeAppearanceSection() {
           ))}
         </View>
         <ThemeCard
-          label={gt({ context: "color theme name: brown box cardboard" })`Cardboard`}
+          label={gt({ context: "color theme name: Pax, the cardboard box mascot" })`Pax`}
           mode="cardboard"
         >
           <InTheme appearance="light" themeId="cardboard">

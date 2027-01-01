@@ -41,7 +41,7 @@ const ThemeReadTool = Tool.make("t3_theme_read", {
 const ThemeSetTool = Tool.make("t3_theme_set", {
   ...shared,
   description:
-    "Change how Producr itself looks, only when the user asks. `theme` is system, light, dark, or cardboard (a warm cardboard box look); there are no other themes or custom colors. It switches this server's web app and this machine's desktop app, not phones or remote desktop apps. `sidebarRowLayout` arranges thread rows in the sidebar and mobile list; see `t3_theme_read`'s guide. Live full-access or default caller thread only.",
+    "Change how Producr itself looks, only when the user asks. `theme` is system, light, dark, or cardboard (a warm cardboard box look, shown as Pax); there are no other themes or custom colors. It switches this server's web app and this machine's desktop app, not phones or remote desktop apps. `sidebarRowLayout` arranges thread rows in the sidebar and mobile list; see `t3_theme_read`'s guide. Live full-access or default caller thread only.",
   parameters: Schema.Struct({
     theme: Schema.optionalKey(Theme),
     sidebarRowLayout: Schema.optionalKey(SidebarRowLayout),

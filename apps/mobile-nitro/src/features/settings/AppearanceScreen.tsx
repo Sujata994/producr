@@ -423,7 +423,7 @@ export function AppearanceScreen() {
         </View>
         <ThemeCard
           mode="cardboard"
-          label={m(msg({ context: "color theme name: brown box cardboard" })`Cardboard`)}
+          label={m(msg({ context: "color theme name: Pax, the cardboard box mascot" })`Pax`)}
           selected={preferences.theme === "cardboard"}
         >
           <View
