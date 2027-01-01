@@ -1283,8 +1283,7 @@ const withoutChecksAnswer = (
 };
 
 /**
- * Links stored before a forge's key canonicalization widened (a TanStack Source companion
- * repository) can name one pull request twice. One link stands for all of them in the first
+ * Links stored before a forge's key canonicalization widened can name one pull request twice. One link stands for all of them in the first
  * one's place: a visible one if any is, keeping a watch any of them holds.
  */
 export function foldDuplicatesInto(
