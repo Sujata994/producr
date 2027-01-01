@@ -6352,7 +6352,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             }),
       );
       const runtime = {
-        agentFeedback: mcpAvailable ? (turnInput.agentFeedback ?? "off") : "off",
         harness: "OpenCode",
         runtimePolicy: turnInput.runtimePolicy,
       };

@@ -2641,7 +2641,6 @@ function renderFeedEntry(
   if (entry.type === "activity-group" && isFeedbackRequestActivityGroup(entry)) {
     return (
       <FeedbackRequestCard
-        environmentId={props.environmentId}
         projectedItem={entry.activities[0]!.projectedItem}
         iconColor={iconSubtleColor}
       />

@@ -2,7 +2,6 @@
 import * as NodeCrypto from "node:crypto";
 import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import type { McpToolExposureMode } from "./mcpSession.ts";
-import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";
 
 // In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to restyle Producr, so
 // only Codex carries this line.
@@ -175,7 +174,11 @@ const T3_PROMPT_INSTRUCTIONS_ENVELOPE =
 const T3_RUNTIME_START = "<runtime_info>In case you're asked: you are running in ";
 // Threads recorded before the rename carry the old name.
 const APP_NAMES = ["Producr", "T3 Code"];
-const FEEDBACK_LINES = Object.values(AGENT_FEEDBACK_INSTRUCTIONS).filter((line) => line !== "");
+/** No longer sent; transcripts from before agent feedback was removed still hold them. */
+const RETIRED_FEEDBACK_LINES = [
+  "Use `t3_feedback` only when the user asks you to send T3 feedback.",
+  "`t3_feedback` reports are wanted and cheap. Send one, then continue, when a T3 tool or `t3` command fails or gives a wrong result, the user corrects how you use T3 Code, or a T3 capability you looked for is missing. Once per problem; also when the user asks. Only about T3 Code, never the user's code or other tools.",
+];
 
 /** Skips an optional `open...close` section; indexOf keeps the scan linear. */
 const skipSection = (text: string, open: string, close: string): string | null => {
@@ -195,7 +198,7 @@ function isT3RuntimeBlock(text: string): boolean {
     "</pull_request_linking>",
   );
   if (rest === null) return false;
-  const feedback = FEEDBACK_LINES.find((line) => rest.startsWith(line)) ?? "";
+  const feedback = RETIRED_FEEDBACK_LINES.find((line) => rest.startsWith(line)) ?? "";
   return (
     skipSection(
       rest.slice(feedback.length).trimStart(),

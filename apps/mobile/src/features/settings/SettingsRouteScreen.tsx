@@ -314,16 +314,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
     },
     {
       rows: [
-        {
-          ...serverPage("SettingsEnvironmentMaintenance", "arrow.clockwise", gt`Maintenance`),
-          terms:
-            selectedProjectKey === null &&
-            selectedTargets.some(
-              (target) => target.serverConfig.environment.capabilities.agentFeedback,
-            )
-              ? [msg({ context: "settings search keyword" })`agent feedback`]
-              : [],
-        },
+        serverPage("SettingsEnvironmentMaintenance", "arrow.clockwise", gt`Maintenance`),
         {
           ...page("SettingsLabs", "flask", gt`Labs`),
           terms: showsHiddenSettings ? [msg("Fold background updates")] : [],
