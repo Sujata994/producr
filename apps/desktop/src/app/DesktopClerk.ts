@@ -17,7 +17,7 @@ import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import { m } from "../i18n/messages.ts";
 import { providerAuthReturnUrl } from "@t3tools/shared/providerAuthReturnUrl";
-import { promptLinkAppPath } from "@t3tools/shared/promptLinks";
+import { threadLinkAppPath } from "@t3tools/shared/threadLinks";
 import { readPairingAppLink } from "@t3tools/shared/remote";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isExecutableFileWithNode } from "@t3tools/shared/shell";
@@ -332,7 +332,7 @@ export const make = Effect.gen(function* () {
         return true;
       };
       const openAppLink = (value: string | undefined) => {
-        if (!value || (promptLinkAppPath(value) === null && readPairingAppLink(value) === null))
+        if (!value || (threadLinkAppPath(value) === null && readPairingAppLink(value) === null))
           return false;
         void runPromise(webLinks.receive(value));
         return true;

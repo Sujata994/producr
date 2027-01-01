@@ -35,7 +35,6 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 - [Visual replies and MCP apps](./html-renders.md)
 - [SnapShots](./snap-shot.md)
 - [Voice input](./voice-input.md)
-- [Prompt links](./prompt-links.md)
 
 ### Projects, automation & customization
 
@@ -76,7 +75,7 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 - [Running Producr in the background](./background-service.md)
 - [Updates and V1 recovery](./updating.md)
 - [Usage, pricing and limits](./usage.md)
-- [Diagnostics, power and issue triage](./diagnostics.md)
+- [Diagnostics and power](./diagnostics.md)
 - [CLI reference (`t3`)](./cli.md)
 - [Privacy and diagnostics export](./telemetry.md)
 - [Managed policy](./managed-policy.md)

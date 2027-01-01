@@ -700,3 +700,26 @@ export function replaceThreadLinks(
   }
   return cursor === 0 ? markdown : result + markdown.slice(cursor);
 }
+
+const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
+const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
+
+/** The in-app path of a copied thread link, as an app scheme or a hosted app URL. */
+export function threadLinkAppPath(
+  value: string,
+  hostedAppUrl: string = DEFAULT_HOSTED_APP_URL,
+): string | null {
+  const url = parseUrl(value);
+  if (!url) return null;
+  const isAppLink = APP_SCHEME.test(url.protocol) && url.host === "threads";
+  // The web app's own thread route has no /threads, so reloading a tab is not a link.
+  const isHostedLink =
+    url.origin === parseUrl(hostedAppUrl)?.origin && url.pathname.startsWith("/threads/");
+  if (!isAppLink && !isHostedLink) return null;
+  const thread = THREAD_PATH.exec(isAppLink ? url.pathname : url.pathname.slice("/threads".length));
+  return thread ? `/${thread[1]}/${thread[2]}` : null;
+}
+
+export function threadLinkDeepLink(appPath: string): string {
+  return `t3code://threads${appPath}`;
+}

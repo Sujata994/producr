@@ -14,7 +14,9 @@ import {
   hostedThreadLink,
   parseThreadLinkHref,
   replaceThreadLinks,
+  threadLinkAppPath,
   threadLinkCandidates,
+  threadLinkDeepLink,
   threadLinkLabelText,
   threadLinkRefs,
 } from "./threadLinks.ts";
@@ -522,5 +524,25 @@ describe("hosted thread links", () => {
     ]) {
       expect(relabel(source)).toBe(source);
     }
+  });
+});
+
+describe("threadLinkAppPath", () => {
+  it("opens a copied thread link in the app at that thread", () => {
+    const path = threadLinkAppPath(hostedThreadLink(ref("env-1", "mcp:1")));
+    expect(path).toBe("/env-1/mcp%3A1");
+    const deepLink = threadLinkDeepLink(path!);
+    expect(deepLink).toBe("t3code://threads/env-1/mcp%3A1");
+    expect(threadLinkAppPath(deepLink)).toBe(path);
+  });
+
+  it("maps only thread links", () => {
+    expect(threadLinkAppPath("t3code-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
+    // The web app's own thread route, reloaded, is no link.
+    expect(threadLinkAppPath("https://app.t3.codes/env-1/thread-1")).toBeNull();
+    expect(threadLinkAppPath("https://app.t3.codes/threads/env-1")).toBeNull();
+    expect(threadLinkAppPath("https://evil.test/threads/env-1/thread-1")).toBeNull();
+    expect(threadLinkAppPath("t3code://new?prompt=hi")).toBeNull();
+    expect(threadLinkAppPath("not a url")).toBeNull();
   });
 });

@@ -39,13 +39,11 @@ function createAppRouter(initialPath: string) {
     path: "general",
   });
   const usageRoute = createRoute({ getParentRoute: () => rootRoute, path: "usage" });
-  const newRoute = createRoute({ getParentRoute: () => rootRoute, path: "new" });
   return createRouter({
     routeTree: rootRoute.addChildren([
       threadRoute,
       settingsRoute.addChildren([settingsGeneralRoute]),
       usageRoute,
-      newRoute,
     ]),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
   });
@@ -69,7 +67,7 @@ describe("useShownThreadRouteTarget", () => {
     await act(() => router.navigate({ href: "/env-1/thread-b" }));
     await expect.element(shown).toHaveTextContent("thread-b");
 
-    await act(() => router.navigate({ to: "/new" }));
+    await act(() => router.navigate({ to: "/" }));
     await expect.element(shown).toHaveTextContent("none");
 
     await act(() => router.navigate({ to: "/settings/general" }));
