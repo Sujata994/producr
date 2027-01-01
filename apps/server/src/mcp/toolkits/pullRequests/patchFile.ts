@@ -45,7 +45,7 @@ export function patchFiles(
     if (newPath === null || header.includes("\ndeleted file mode ")) name += " (deleted)";
     const modes = /\nold mode ([0-7]+)\r?\nnew mode ([0-7]+)\r?(?:\n|$)/.exec(header);
     if (modes) name += ` (mode ${modes[1]} => ${modes[2]})`;
-    // GitHub and GitCafe keep a withheld file's header in the patch.
+    // GitHub keeps a withheld file's header in the patch.
     const stat = remaining.get(path);
     remaining.delete(path);
     if (/\n(?:Binary files [^\n]* differ|GIT binary patch)\r?(?:\n|$)/.test(header)) {

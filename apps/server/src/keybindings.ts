@@ -263,7 +263,7 @@ const isKeybindingCommand = Schema.is(KeybindingCommand);
 
 // Commands that no longer exist. Startup saved their defaults into every config, so reading one
 // is not the person's mistake to fix.
-const RETIRED_COMMANDS: ReadonlySet<unknown> = new Set(["themeEditor.toggle"]);
+const RETIRED_COMMANDS: ReadonlySet<unknown> = new Set(["themeEditor.toggle", "thread.popout"]);
 
 function rawEntryFields(entry: unknown): NonNullable<KeybindingsInvalidEntryIssue["entry"]> {
   if (!Predicate.isObject(entry)) return {};

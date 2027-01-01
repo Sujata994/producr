@@ -20,44 +20,6 @@ describe("sourceControlClients.parseChangeRequestUrl", () => {
     });
   });
 
-  it("reads a GitCafe pull request at its canonical /pull/ path and the older /pulls/ path", () => {
-    for (const path of ["pull", "pulls"]) {
-      const url = `https://git.cafe/PingDotGG/T3Code/${path}/23897`;
-      expect(parse(url), path).toEqual({
-        host: "git.cafe",
-        repository: "pingdotgg/t3code",
-        number: 23897,
-      });
-      expect(kindOf(url), path).toBe("gitcafe");
-    }
-    expect(parse("https://staging.git.cafe/team/repo/pull/7/files")).toEqual({
-      host: "staging.git.cafe",
-      repository: "team/repo",
-      number: 7,
-    });
-  });
-
-  it("reads a Cursor Origin pull request under Origin's git host, not as GitHub's /pull/", () => {
-    for (const url of [
-      "https://cursor.com/codebase/Acme.Team/Web-App/pull/42",
-      "http://www.cursor.com/codebase/Acme.Team/Web-App/pull/42/files?w=1#diff",
-    ]) {
-      expect(parse(url), url).toEqual({
-        host: "origin.cursor.com",
-        repository: "acme.team/web-app",
-        number: 42,
-      });
-      expect(kindOf(url), url).toBe("cursor-origin");
-    }
-    expect(
-      sourceControlClients.parseChangeRequestUrl("https://cursor.com/codebase/acme/web/pull/42")
-        ?.link.repositoryUrl,
-    ).toBe("https://cursor.com/codebase/acme/web");
-    expect(parse("https://cursor.com/codebase/acme/web")).toBeNull();
-    expect(kindOf("https://www.cursor.com/updates/pull/42")).toBeUndefined();
-    expect(kindOf("https://github.com/acme/web/pull/42")).toBe("github");
-  });
-
   it("reads a GitHub pull request on any host, so GitHub Enterprise works on its own name", () => {
     expect(parse("https://code.github.example.com/acme/web/pull/42")).toEqual({
       host: "code.github.example.com",
@@ -97,12 +59,7 @@ describe("sourceControlClients.parseChangeRequestUrl", () => {
     ).toBe("https://gitlab.com/team/apps/web/-/merge_requests/42");
   });
 
-  it("reads Bitbucket and both Azure DevOps URL forms", () => {
-    expect(parse("https://bitbucket.org/workspace/repo/pull-requests/5")).toEqual({
-      host: "bitbucket.org",
-      repository: "workspace/repo",
-      number: 5,
-    });
+  it("reads both Azure DevOps URL forms", () => {
     expect(parse("https://dev.azure.com/acme/platform/_git/t3code/pullrequest/17")).toEqual({
       host: "dev.azure.com",
       repository: "acme/platform/_git/t3code",

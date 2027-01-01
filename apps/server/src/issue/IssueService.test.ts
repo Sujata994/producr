@@ -330,25 +330,25 @@ describe("IssueService", () => {
       // A link's port picks the server: the project bound with it, not a default-port namesake.
       const ported = yield* makeService({
         projects: [
-          project({ id: "plain", repository: "acme/web", provider: "forgejo", host: "gitea.test" }),
+          project({ id: "plain", repository: "acme/web", provider: "github", host: "ghe.test" }),
           project({
             id: "ported",
             repository: "acme/web",
-            provider: "forgejo",
-            host: "gitea.test:8443",
+            provider: "github",
+            host: "ghe.test:8443",
           }),
         ],
-        trackers: [fakeTracker({ kind: IssueTrackerKind.make("forgejo") })],
+        trackers: [fakeTracker({ kind: GITHUB })],
       });
-      expect(yield* ported.resolveUrl("https://gitea.test:8443/acme/web/issues/3")).toMatchObject({
+      expect(yield* ported.resolveUrl("https://ghe.test:8443/acme/web/issues/3")).toMatchObject({
         projectId: "ported",
-        host: "gitea.test:8443",
+        host: "ghe.test",
         key: "3",
         writable: true,
       });
-      expect(yield* ported.resolveUrl("https://gitea.test/acme/web/issues/3")).toMatchObject({
+      expect(yield* ported.resolveUrl("https://ghe.test/acme/web/issues/3")).toMatchObject({
         projectId: "plain",
-        host: "gitea.test",
+        host: "ghe.test",
       });
 
       // A GitHub Enterprise Server's hostname need not say "github"; its project vouches for it.
@@ -366,11 +366,11 @@ describe("IssueService", () => {
           project({
             id: "forge",
             repository: "acme/web",
-            provider: "forgejo",
+            provider: "github",
             host: "code.acme.test",
           }),
         ],
-        trackers: [fakeTracker({ kind: IssueTrackerKind.make("forgejo") })],
+        trackers: [fakeTracker({ kind: GITHUB })],
       });
       expect(yield* forgejo.resolveUrl("https://code.acme.test/acme/web/issues/7")).toMatchObject({
         projectId: "forge",

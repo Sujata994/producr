@@ -101,7 +101,7 @@ export function PullRequestThreadDialog({
           input: { cwd },
         }),
   );
-  // A pasted URL on another forge's public host (a TanStack Source PR in a GitHub checkout) is
+  // A pasted URL on another forge's public host (a GitLab merge request in a GitHub checkout) is
   // resolved by that forge, as the server does.
   const referenceForge = sourceControlClients.parseChangeRequestUrl(
     parsePullRequestReference(reference) ?? "",

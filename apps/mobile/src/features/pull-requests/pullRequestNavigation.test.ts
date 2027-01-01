@@ -17,7 +17,6 @@ const project = (id: string, canonicalKey: string, provider: string, remoteUrl: 
 const projects = [
   project("project", "github.com/org/repo", "github", "git@github.com:org/repo.git"),
   project("gitlab", "git.example/group/sub/repo", "gitlab", "git@git.example:group/sub/repo.git"),
-  project("forgejo", "forgejo.test/org/repo", "forgejo", "http://forgejo.test:3000/org/repo.git"),
 ];
 
 const nativePullRequestDestination = (
@@ -49,10 +48,6 @@ describe("native PR entry points", () => {
         projects,
       ),
     ).toMatchObject({ projectId: "gitlab", repository: "group/sub/repo" });
-    expect(
-      nativePullRequestDestination("http://forgejo.test:3000/org/repo/pulls/3", context, projects)
-        ?.host,
-    ).toBe("forgejo.test:3000");
   });
 
   it("leaves issues, unknown sites, and unscoped links to the external opener", () => {

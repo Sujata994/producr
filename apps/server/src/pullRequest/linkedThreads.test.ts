@@ -24,20 +24,12 @@ it.effect(
       const archivedAt = "2026-09-03T00:00:00.000Z";
       const fixtures = [
         {
-          id: "forgejo-old",
-          host: "forge.example",
-          repository: "acme/web",
-          number: 7,
-          source: "manual",
-          url: "http://forge.example:3000/acme/web/pulls/7",
-        },
-        {
-          id: "forgejo-other-port",
+          id: "other-port",
           host: "forge.example:4000",
           repository: "acme/web",
           number: 7,
           source: "manual",
-          url: "http://forge.example:4000/acme/web/pulls/7",
+          url: "http://forge.example:4000/acme/web/pull/7",
         },
         {
           id: "azure",
@@ -161,18 +153,11 @@ it.effect(
 
       expect(
         (yield* listLinkedPullRequestThreads({
-          host: "forge.example:3000",
-          repository: "acme/web",
-          number: 7,
-        })).threads.map((thread) => thread.id),
-      ).toEqual(["forgejo-old"]);
-      expect(
-        (yield* listLinkedPullRequestThreads({
           host: "forge.example:4000",
           repository: "acme/web",
           number: 7,
         })).threads.map((thread) => thread.id),
-      ).toEqual(["forgejo-other-port"]);
+      ).toEqual(["other-port"]);
       expect(
         (yield* listLinkedPullRequestThreads({
           host: "org.visualstudio.com",

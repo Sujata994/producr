@@ -933,7 +933,7 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
 
   const sourceControlProvider = (cwd: string) => sourceControlProviders.resolve({ cwd });
-  // A pull request URL on a forge's own public host (a TanStack Source PR in a checkout whose
+  // A pull request URL on a forge's own public host (a GitLab merge request in a checkout whose
   // origin is GitHub) is read by that forge, not the one the checkout's remotes name.
   const changeRequestProvider = Effect.fn("GitManager.changeRequestProvider")(function* (
     cwd: string,
@@ -1436,7 +1436,7 @@ export const make = Effect.gen(function* () {
     );
 
   // The kind comes from the provider, not the remote alone. A pull request on another forge
-  // (a TanStack Source PR in a GitHub checkout) is fetched from a remote of its own
+  // (a GitLab merge request in a GitHub checkout) is fetched from a remote of its own
   // repository: the same number on the checkout's primary remote is an unrelated PR.
   const changeRequestHeadRef = Effect.fn("GitManager.changeRequestHeadRef")(function* (
     cwd: string,
@@ -2260,7 +2260,7 @@ export const make = Effect.gen(function* () {
     const knownKind =
       remoteUrl === null ? undefined : sourceControlDefinitions.recognizeRemote(remoteUrl)?.kind;
     // A URL path the generic parser can't settle (a mount, percent escapes, or a known host's own
-    // spelling such as TanStack Source's `@owner`) is the host's to read.
+    // spelling) is the host's to read.
     if (
       remoteUrl !== null &&
       /^https?:\/\//iu.test(remoteUrl) &&

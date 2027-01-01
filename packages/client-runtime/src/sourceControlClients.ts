@@ -6,10 +6,7 @@ import {
   type SourceControlDefinition,
 } from "@t3tools/source-control-core/shared/definition";
 import type { RepositoryIdentity } from "@t3tools/contracts/environment";
-import {
-  type PullRequestReferenceSigil,
-  PullRequestUnavailableError,
-} from "@t3tools/contracts/pullRequest";
+import { type PullRequestReferenceSigil } from "@t3tools/contracts/pullRequest";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import type {
   SourceControlAppAccessInput,
@@ -18,7 +15,6 @@ import type {
 } from "@t3tools/contracts/sourceControl";
 import { decodeGitRemotePathSeparators, parseGitRemoteRepository } from "@t3tools/shared/git";
 import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 import { mSource, msg, type M } from "gt-i18n";
 
 import { sourceControlInstallHintText } from "./contractLabels.ts";
@@ -47,14 +43,10 @@ export function changeRequestSigil(kind: string | null | undefined): PullRequest
 }
 
 /**
- * What a forge is called where someone chooses or sets it up. Older servers report "Bitbucket" for
- * one of its two products; a sentence about a repository keeps the definition's `label`.
+ * What a forge is called where someone chooses or sets it up.
  */
 export function sourceControlProviderName(kind: string, reported?: string): string {
-  const definition = sourceControlClients.find(kind);
-  return definition?.edition === undefined
-    ? (reported ?? sourceControlClients.get(kind).label)
-    : definition.pickerLabel;
+  return reported ?? sourceControlClients.get(kind).label;
 }
 
 /** A project's `owner/name` on its forge host, for a project on that forge. */
@@ -99,21 +91,6 @@ export function accountRuleLabels(
     add(repositories, project.repository);
   }
   return { owners, repositories };
-}
-
-const isPullRequestUnavailable = Schema.is(PullRequestUnavailableError);
-
-export function pullRequestAuthenticationSettingsProvider(
-  failure: unknown,
-): SourceControlProviderKind | undefined {
-  if (
-    !isPullRequestUnavailable(failure) ||
-    failure.reason !== "cli-unauthenticated" ||
-    (failure.provider !== "bitbucket" && failure.provider !== "bitbucket-data-center")
-  ) {
-    return undefined;
-  }
-  return failure.provider;
 }
 
 /** The saved per-hostname accounts and tokens of a host whose definition has `credentials`. */

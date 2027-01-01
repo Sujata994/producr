@@ -90,7 +90,6 @@ import { pullRequestCompletionScope } from "./PullRequestMarkdownTextarea";
 import { PullRequestChangeBreakdownStat } from "./PullRequestChangeBreakdownStat";
 import {
   changeRequestSigil,
-  pullRequestAuthenticationSettingsProvider,
   sourceControlClients,
 } from "@t3tools/client-runtime/source-control-clients";
 import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
@@ -1800,7 +1799,6 @@ export function PullRequestDetailPanel({
   }
 
   const detailFailure = detailQuery.failure;
-  const settingsProvider = pullRequestAuthenticationSettingsProvider(detailFailure);
 
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col bg-background">
@@ -2413,7 +2411,6 @@ export function PullRequestDetailPanel({
                   )}, or this account can't see it.`,
                 }
               : { error: detailQuery.error })}
-            {...(settingsProvider === undefined ? {} : { settingsEnvironmentId: environmentId })}
             refreshing={detailQuery.isPending}
             onRetry={refreshDetail}
             {...(unavailableHostUrl

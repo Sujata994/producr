@@ -190,35 +190,39 @@ it.effect("routes an unknown remote to the integration that claims its server", 
 it.effect("asks only the host that claims a remote to place it", () =>
   Effect.gen(function* () {
     const asked: Array<string> = [];
-    const remoteUrl = "https://codeberg.org/team/project.git";
+    const remoteUrl = "https://gitlab.acme.test/team/project.git";
     const registry = yield* makeRegistry({
       remotes: [],
       discovery: [
-        claimingCli("gitlab"),
-        managedCli("forgejo", ({ context }) =>
+        claimingCli("github"),
+        managedCli("gitlab", ({ context }) =>
           Effect.sync(() => {
-            asked.push("forgejo");
-            return { kind: kind("forgejo"), name: "Codeberg", baseUrl: context.provider.baseUrl };
+            asked.push("gitlab");
+            return { kind: kind("gitlab"), name: "GitLab", baseUrl: context.provider.baseUrl };
           }),
         ),
       ],
       run: (input) => {
         asked.push(input.command);
-        return signedIn("codeberg.org");
+        return signedIn("gitlab.acme.test");
       },
     });
 
     const handle = yield* registry.resolveHandle({
       cwd: "/repo",
       context: {
-        provider: { kind: kind("unknown"), name: "codeberg.org", baseUrl: "https://codeberg.org" },
+        provider: {
+          kind: kind("unknown"),
+          name: "gitlab.acme.test",
+          baseUrl: "https://gitlab.acme.test",
+        },
         remoteName: "origin",
         remoteUrl,
       },
     });
 
-    assert.strictEqual(handle.provider.kind, "forgejo");
-    assert.deepStrictEqual(asked, ["forgejo"]);
+    assert.strictEqual(handle.provider.kind, "gitlab");
+    assert.deepStrictEqual(asked, ["gitlab"]);
   }).pipe(Effect.provideService(SpawnExecutableResolution, onPath)),
 );
 

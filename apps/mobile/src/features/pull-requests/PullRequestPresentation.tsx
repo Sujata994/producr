@@ -17,7 +17,6 @@ export function PullRequestReadStatus(props: {
   readonly pending: boolean;
   readonly error: string | null;
   readonly terminology: ChangeRequestTerminology;
-  readonly onOpenSettings?: () => void;
 }) {
   const gt = useGT();
   return props.pending ? (
@@ -33,9 +32,6 @@ export function PullRequestReadStatus(props: {
         },
       )}`}
       detail={props.error}
-      {...(props.onOpenSettings === undefined
-        ? {}
-        : { actionLabel: gt`Open settings`, onAction: props.onOpenSettings })}
       variant="plain"
     />
   ) : null;

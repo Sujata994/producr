@@ -45,8 +45,6 @@ describe("add project shared logic", () => {
       "https://gitlab.com/acme/tools/src/branch/worker.git",
       "https://scm.example.test/acme/tools/src/branch/worker.git",
       "https://scm.example.test/acme/tools/src/branch/worker",
-      "https://scm.example.test/team/repo/src/branch/main/-/README.md",
-      "https://forgejo.example.test/a/b/src/branch/mount/team/repo.git",
     ]) {
       expect(normalizePastedCloneUrl(gitlabProject)).toBe(gitlabProject);
     }
@@ -82,7 +80,6 @@ describe("add project shared logic", () => {
     for (const [pageUrl, pageRoute, repository] of [
       ["https://github.com/pingdotgg/t3code/tree/main", "/tree/", "t3code"],
       ["https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main", "/-/", "gitlab-runner"],
-      ["https://git.cafe/pingdotgg/t3code/tree/main", "/tree/", "t3code"],
       ["https://gitlab.example.test/g/p/-/blob/main/src/branch/x", "/-/", "p"],
       ["https://code.company.test/g/p/-/tree/main", "/-/", "p"],
       ["https://github.com/pingdotgg/t3code/tree/release.git", "/tree/", "t3code"],
@@ -92,80 +89,13 @@ describe("add project shared logic", () => {
       expect(cloneUrl).not.toContain(pageRoute);
       expect(getCloneDirectoryName(cloneUrl)).toBe(repository);
     }
-    expect(
-      normalizePastedCloneUrl("https://alice:example@bitbucket.org/workspace/repo/src/master/"),
-    ).toBe("https://alice:example@bitbucket.org/workspace/repo");
-
     for (const [pageUrl, repositoryUrl] of [
-      [
-        "https://bitbucket.org/workspace/repo#markdown-header-installation",
-        "https://bitbucket.org/workspace/repo",
-      ],
-      [
-        "https://bitbucket.org/workspace/repo/pull-requests/5",
-        "https://bitbucket.org/workspace/repo",
-      ],
-      [
-        "https://bitbucket.org/workspace/repo/commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "https://bitbucket.org/workspace/repo",
-      ],
-      [
-        "https://bitbucket.org/workspace/pull-requests",
-        "https://bitbucket.org/workspace/pull-requests",
-      ],
       ["https://gitlab.com/gitlab-org/cli#installation", "https://gitlab.com/gitlab-org/cli"],
       [
         "https://gitlab.example.test:8443/group/sub/repo/?ref_type=heads#usage",
         "https://gitlab.example.test:8443/group/sub/repo",
       ],
       ["https://git.example.test/group/repo#usage", "https://git.example.test/group/repo#usage"],
-      ["https://git.cafe/pingdotgg/t3code/pull/3", "https://git.cafe/pingdotgg/t3code"],
-      [
-        "https://git.cafe/pingdotgg/t3code/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "https://git.cafe/pingdotgg/t3code",
-      ],
-      ["https://git.cafe/pingdotgg/t3code/issues/3", "https://git.cafe/pingdotgg/t3code"],
-      [
-        "https://source.tanstack.com/@TanStack/router/pull/3",
-        "https://source.tanstack.com/@TanStack/router",
-      ],
-      [
-        "https://source.tanstack.com/%40TanStack/router/tree/main",
-        "https://source.tanstack.com/@TanStack/router",
-      ],
-      [
-        "https://source.tanstack.com/TanStack/router/tree/main",
-        "https://source.tanstack.com/TanStack/router",
-      ],
-      [
-        "https://source.tanstack.com/TanStack/router/settings",
-        "https://source.tanstack.com/TanStack/router/settings",
-      ],
-      ["https://codeberg.org/owner/repo/releases", "https://codeberg.org/owner/repo"],
-      ["https://codeberg.org/owner/repo/forks", "https://codeberg.org/owner/repo"],
-      [
-        "https://codeberg.org/owner/repo/issues/?state=closed#top",
-        "https://codeberg.org/owner/repo",
-      ],
-      ["https://codeberg.org/owner/repo/src/branch/main/a.md", "https://codeberg.org/owner/repo"],
-      ["https://codeberg.org/owner/wiki/issues/3", "https://codeberg.org/owner/wiki"],
-      ["https://codeberg.org/owner/releases", "https://codeberg.org/owner/releases"],
-      ["https://codeberg.org/Codeberg/Design#logo", "https://codeberg.org/Codeberg/Design"],
-      [
-        "https://me:token@gitea.example.test:3000/owner/repo/?display=source#usage",
-        "https://me:token@gitea.example.test:3000/owner/repo",
-      ],
-      ["https://codeberg.org/user/settings#x", "https://codeberg.org/user/settings#x"],
-      ["https://codeberg.org/user/settings/actions", "https://codeberg.org/user/settings/actions"],
-      ["https://gitea.com/owner/repo/releases", "https://gitea.com/owner/repo"],
-      ["https://gitea.com/gitea/tea/projects/1", "https://gitea.com/gitea/tea"],
-      ["https://gitea.com/gitea/tea/milestone/42", "https://gitea.com/gitea/tea"],
-      ["https://gitea.com/gitea/-/projects/1", "https://gitea.com/gitea/-/projects/1"],
-      // Below a mount path this is a repository named `wiki`.
-      [
-        "https://forgejo.example.test/git/owner/wiki",
-        "https://forgejo.example.test/git/owner/wiki",
-      ],
     ] as const) {
       expect.soft(normalizePastedCloneUrl(pageUrl)).toBe(repositoryUrl);
     }
@@ -233,35 +163,6 @@ describe("add project shared logic", () => {
         projects: [unidentified],
       }),
     ).toBe(page);
-  });
-
-  it("clones the repository from any page of a Bitbucket repository", () => {
-    for (const page of [
-      "?at=main#usage",
-      "src",
-      "raw/main/README.md",
-      "annotate/main/README.md",
-      "history-node/main/README.md",
-      "diff/README.md?diff1=aaaaaaa&diff2=bbbbbbb",
-      "branches/",
-      "branch/feature/login",
-      "pull-requests/?state=MERGED",
-      "pipelines#latest",
-      "downloads/",
-    ]) {
-      const cloneUrl = normalizePastedCloneUrl(`https://bitbucket.org/workspace/repo/${page}`);
-      expect.soft(cloneUrl, page).toBe("https://bitbucket.org/workspace/repo");
-      expect.soft(getCloneDirectoryName(cloneUrl), page).toBe("repo");
-    }
-    for (const repositoryUrl of [
-      "https://bitbucket.org/workspace/downloads",
-      "https://bitbucket.org/workspace/repo/wiki",
-      "https://bitbucket.org/workspace/workspace/pull-requests/",
-      "https://bitbucket.example.test/scm/ops/pipelines",
-      "https://bitbucket.example.test/git/scm/pipelines/repo",
-    ]) {
-      expect.soft(normalizePastedCloneUrl(repositoryUrl)).toBe(repositoryUrl);
-    }
   });
 
   it("clones the repository from any page of an Azure DevOps repository", () => {

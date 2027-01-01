@@ -15,38 +15,9 @@ const project = {
 };
 
 describe("resolveLinkPullRequestInput", () => {
-  it.each(["git.cafe"])("canonicalizes both GitCafe routes on %s", (host) => {
-    for (const [repository, route] of [
-      ["web", "pull"],
-      ["web", "pulls"],
-      ["pull", "pull"],
-      ["pull", "pulls"],
-      ["pulls", "pull"],
-      ["pulls", "pulls"],
-    ]) {
-      const url = `https://${host}/acme/${repository}/${route}/42`;
-      expect(
-        sourceControlClients.get("gitcafe").parseChangeRequestUrl(new URL(url)),
-      ).not.toBeNull();
-      expect(parsePullRequestReference(url)).toBe(url);
-      expect(
-        resolveLinkPullRequestInput({ reference: url, project: null, hasProject: () => true }),
-      ).toEqual({
-        link: {
-          host,
-          repository: `acme/${repository}`,
-          number: 42,
-          url: `https://${host}/acme/${repository}/pulls/42`,
-        },
-      });
-    }
-  });
-
   it.each([
-    ["https://bitbucket.org/acme/web/pull-requests/42", "bitbucket.org"],
     ["https://github.acme.test/acme/web/pull/42", "github.acme.test"],
     ["https://git.acme.test/acme/web/-/merge_requests/42", "git.acme.test"],
-    ["http://git.acme.test:3000/acme/web/pulls/42", "git.acme.test:3000"],
   ])("links supported host URL %s without a thread project", (url, host) => {
     expect(
       resolveLinkPullRequestInput({
@@ -89,19 +60,6 @@ describe("resolveLinkPullRequestInput", () => {
     });
   });
 
-  it("keeps a self-hosted forge's port when resolving a bare number", () => {
-    const url = "http://git.acme.test:3000/acme/web/pulls/42";
-    expect(
-      resolveLinkPullRequestInput({
-        reference: "#42",
-        project: { ...project, webUrl: () => url },
-        hasProject: () => true,
-      }),
-    ).toEqual({
-      link: { host: "git.acme.test:3000", repository: "acme/web", number: 42, url },
-    });
-  });
-
   it("links a URL from another repository on a host with a project", () => {
     expect(
       resolveLinkPullRequestInput({
@@ -134,17 +92,6 @@ describe("parsePullRequestReference", () => {
     expect(parsePullRequestReference("gh pr checkout 42")).toBe("42");
     expect(parsePullRequestReference("gh pr co 42")).toBe("42");
     expect(parsePullRequestReference("gh co 42")).toBe("42");
-  });
-
-  it("accepts cafe pr checkout commands with numbers and GitCafe URLs", () => {
-    expect(parsePullRequestReference("cafe pr checkout #42")).toBe("42");
-    expect(parsePullRequestReference("cafe pr checkout https://git.cafe/acme/api/pulls/7")).toBe(
-      "https://git.cafe/acme/api/pulls/7",
-    );
-  });
-
-  it("accepts fj pr checkout commands", () => {
-    expect(parsePullRequestReference("fj pr checkout 42")).toBe("42");
   });
 
   it("accepts Azure DevOps Server pull request URLs on any host", () => {

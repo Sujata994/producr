@@ -70,7 +70,7 @@ export interface PullRequestServiceHarness {
   readonly awaitProjectEnrichment: (workspaceRoot: string) => Effect.Effect<void>;
 }
 
-const DEFAULT_PROVIDER_KINDS = ["github", "gitlab", "forgejo", "bitbucket", "azure-devops"];
+const DEFAULT_PROVIDER_KINDS = ["github", "gitlab", "azure-devops"];
 
 function defaultSourceControlRegistrations(
   extra: ReadonlyArray<SourceControlProviderRegistry.SourceControlProviderRegistration> = [],

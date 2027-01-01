@@ -185,7 +185,7 @@ export function projectChangeRequestUrl(
 
 /**
  * The provider that serves a reference and its page there. A reference naming another host than
- * the project's (a TanStack Source PR in a GitHub checkout) belongs to that host, not the project.
+ * the project's (a GitLab merge request in a GitHub checkout) belongs to that host, not the project.
  */
 export function pullRequestReferenceHostTarget(
   reference: Pick<PullRequestRef, "host" | "repository" | "number">,

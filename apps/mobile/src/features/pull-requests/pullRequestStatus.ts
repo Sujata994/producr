@@ -227,7 +227,7 @@ export function pullRequestChecksSummary(
   } as const;
 }
 
-// GitHub and Forgejo send uppercase review states; Bitbucket and GitCafe send lowercase.
+// Hosts differ in the case of their review states.
 export function normalizedReviewState(reviewState: string | null) {
   return reviewState?.toUpperCase().replaceAll("-", "_");
 }

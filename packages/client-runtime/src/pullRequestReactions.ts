@@ -14,14 +14,13 @@ export function canReactPullRequestComment(
 ): boolean {
   if (detail.capabilities.reactions !== true) return false;
   if (comment.kind !== "review") return true;
-  return !["gitcafe", "gitlab", "bitbucket-data-center"].includes(detail.provider);
+  return detail.provider !== "gitlab";
 }
 
-/** Bitbucket Data Center takes reactions on comments only. */
 export function canReactPullRequestDescription(
   detail: Pick<PullRequestDetail, "provider" | "capabilities">,
 ): boolean {
-  return detail.capabilities.reactions === true && detail.provider !== "bitbucket-data-center";
+  return detail.capabilities.reactions === true;
 }
 
 export const PULL_REQUEST_REACTION_ORDER: ReadonlyArray<PullRequestReactionContent> = [

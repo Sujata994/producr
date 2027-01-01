@@ -195,15 +195,11 @@ export function sourceControlHostMatrixRow({ kind, label, cells }: SourceControl
         return { kind: "unknown", failed: false };
     }
   };
-  const row = reportedMatrixRow(
+  return reportedMatrixRow(
     kind,
     label,
     cells.map(({ environment, state }) => ({ environment, state: matrixStateOf(state) })),
   );
-  const edition = sourceControlClients.find(kind)?.edition;
-  return edition === undefined
-    ? row
-    : { ...row, grid: { name: label.slice(0, -edition.length).trim(), detail: edition } };
 }
 
 /** How a forge is doing, in one line: the same everywhere, or where it differs. */
