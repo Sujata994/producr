@@ -1,6 +1,6 @@
 import { msg, type Msg } from "gt-react";
 import { useAdvancedTools } from "../../state/advancedTools";
-import { useEnvironments } from "../../state/environments";
+import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environments";
 import type { SettingsPath, SettingsSearchItem } from "./settingsSearch";
 
 /** The settings a maker sees while Advanced tools is off. Saved values of hidden rows still apply. */
@@ -63,15 +63,19 @@ const ADVANCED_SETTING_IDS: ReadonlySet<string> = new Set([
   // Agents
   "provider-health-check-interval",
   "compact-idle-threads",
+  "provider-launch",
   "text-generators",
   "ghq-clone-layout",
   "new-threads",
+  "snooze",
   "snooze-options",
   "snooze-limited-threads",
+  "auto-settle",
   "auto-settle-merged-threads",
   "auto-settle-inactive-threads",
   "days-before-auto-settle",
   "keep-threads-with-pull-requests",
+  "text-generation",
   "text-generation-model",
   "prompt-suggestions",
   "thread-title-instructions",
@@ -109,7 +113,7 @@ const ADVANCED_SETTING_IDS: ReadonlySet<string> = new Set([
   "project-actions",
 ]);
 
-/** Whether a settings row shows. Rows without an id always do. */
+/** Whether a settings row or section shows. One without an id always does. */
 export function useSettingVisible(id: string | undefined): boolean {
   const advancedTools = useAdvancedTools();
   return advancedTools || id === undefined || !ADVANCED_SETTING_IDS.has(id);
@@ -131,9 +135,11 @@ export function simpleSettingsParent(pathname: string): SettingsPath | undefined
   return SIMPLE_SETTINGS_PARENTS[pathname as SettingsPath];
 }
 
-/** A second computer set up earlier keeps its page, so its links and load balancing stay in reach. */
+/** A connected computer keeps its page. The hosted app has no other way to manage one. */
 export function useHasOtherComputers(): boolean {
-  return useEnvironments().environments.length > 1;
+  const { environments } = useEnvironments();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  return environments.some((environment) => environment.environmentId !== primaryEnvironmentId);
 }
 
 export function isSimpleSettingsSearchItem(

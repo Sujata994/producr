@@ -134,7 +134,6 @@ jobs:
 
           start "Check generated GitHub GraphQL operations" \
             vp run --filter @t3tools/source-control-github generate --check
-          start "Check generated Expo GraphQL operations" vp run --filter t3 generate --check
           start "Check generated Linear GraphQL operations" \
             vp run --filter @t3tools/issue-tracker-linear generate --check
           start "Check generated HTML preview assets" vp run html-render:generate --check

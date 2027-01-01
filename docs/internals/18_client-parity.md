@@ -21,6 +21,10 @@ A reason excuses only the omission it explains, and only the platform-bound piec
 
 Keyboard shortcuts are not on this list. A shortcut for a core command (send, new thread, switch threads, stop, model or effort) belongs on mobile too, because iPad with a hardware keyboard is supported. Only shortcuts for desktop-only features stay on web.
 
+## Advanced tools
+
+`advancedTools` is a per-device client setting, off by default, that hides developer features on every client. `packages/client-runtime/src/advancedTools.ts` holds the rules the clients share. Hide the entry point, never the behavior: routes still open, saved values still apply, and anything already set up keeps its way out. Put a new developer feature behind it on every client.
+
 ## Shared logic
 
 Non-rendering logic (derivation, sorting, filtering, parsing, formatting, gating, drafts, model selection, PR and git status) lives in `packages/client-runtime`, so a fix there reaches every client. `client-runtime` has no React: apps keep rendering, layout, React hooks and platform adapters, and their hooks call the shared logic.

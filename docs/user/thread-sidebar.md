@@ -26,6 +26,8 @@ For a missing workspace, restore it and choose **Check again**, **Choose folder*
 
 ## Settle, snooze, and archive
 
+With [Advanced tools](./advanced-tools.md) off, **Settle** is called **Done** and **Snooze** is hidden.
+
 Use the thread menu. On web and desktop, `mod+z` undoes a change while the notice is visible.
 
 - **Snooze** until a preset time, **Custom…** or **Indefinitely**. Work continues. Input requests, errors and messages can wake it early. Expand **Snoozed** in the sidebar and choose **Wake thread**. Edit presets in **Settings → Threads → Snooze options**.

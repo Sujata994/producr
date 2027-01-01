@@ -1,4 +1,4 @@
-import { isSimpleSettingsSearchItem } from "./simpleSettings";
+import { isSimpleSettingsSearchItem, useHasOtherComputers } from "./simpleSettings";
 import { useAdvancedTools } from "~/state/advancedTools";
 import { useMessages } from "gt-react";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
@@ -81,7 +81,7 @@ export function useAvailableSettingsSearchItems() {
     isWslSettingsRowVisible({ state: desktopWsl.data, error: desktopWsl.error }) === true;
 
   const advancedTools = useAdvancedTools();
-  const hasOtherComputers = environments.length > 1;
+  const hasOtherComputers = useHasOtherComputers();
 
   const items = filterAvailableSettingsSearchItems({
     localEnvironmentDisabled,

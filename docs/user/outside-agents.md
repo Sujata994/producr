@@ -1,5 +1,7 @@
 # Outside agents
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 To let another app control Producr, run **Use Producr in another app (MCP)** from the command palette. For the reverse direction see [MCP servers and skills](./tools.md).
 
 **Access covers the environment.** A project ID selects a target without restricting access to it. Don't authorize a client that should only see one project.

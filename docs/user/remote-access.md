@@ -1,5 +1,7 @@
 # Remote access
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 On the host, [install and sign in to an agent](./install.md#providers) and keep the computer awake. Install the [mobile app](./install.md#mobile-app), use [app.t3.codes](https://app.t3.codes) or open Producr on another desktop.
 
 ## T3 Connect

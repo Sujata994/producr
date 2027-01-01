@@ -1,5 +1,7 @@
 # Keybindings
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 Customize keyboard shortcuts in **Settings → Keybindings** on web and desktop. That page lists every available command ID and default binding.
 
 To free a default shortcut, choose **Unassign** from its row menu (**Reset to default** restores it).

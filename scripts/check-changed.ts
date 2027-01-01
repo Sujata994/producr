@@ -654,16 +654,13 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   ).pipe(Effect.catch((error) => Effect.succeed({ ok: false, output: error.message })));
 
   // CI's Lint job checks that generated GraphQL operations match their sources.
-  const graphql = [
-    "apps/server",
-    "packages/issue-tracker-linear",
-    "packages/source-control-github",
-  ].filter((dir) => files.some((file) => file.startsWith(`${dir}/`)));
+  const graphql = ["packages/issue-tracker-linear", "packages/source-control-github"].filter(
+    (dir) => files.some((file) => file.startsWith(`${dir}/`)),
+  );
   // CI's Lint job checks the GT catalogs, which gt generates from these apps and the
   // packages they depend on.
   const i18nApps = [
     { dir: "apps/web", sources: ["@t3tools/web"] },
-    // Nitro's strings live in mobile's catalogs: apps/mobile/gt.config.json scans its source.
     { dir: "apps/mobile", sources: ["@t3tools/mobile"] },
     { dir: "apps/desktop", sources: ["@t3tools/desktop"] },
   ].flatMap(({ dir, sources }) => (sources.some((name) => affected.includes(name)) ? [dir] : []));

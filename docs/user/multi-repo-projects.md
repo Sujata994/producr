@@ -1,5 +1,7 @@
 # Projects with several repositories
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 A single Producr project can span multiple Git repositories so one thread can read and edit all of them. This supports:
 
 - A plain folder containing multiple repositories (e.g. `shop/api` and `shop/web`)

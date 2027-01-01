@@ -367,7 +367,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         };
         return (
           <>
-            <div className="group/details-items">
+            <div
+              data-thread-details-hide-empty={advancedTools ? undefined : ""}
+              className="group/details-items"
+            >
               <ThreadDetailsBlocks order={order} blocks={blocks} />
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.

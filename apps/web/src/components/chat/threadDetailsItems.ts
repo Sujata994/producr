@@ -45,7 +45,8 @@ type ThreadDetailsItem = (typeof THREAD_DETAILS_ITEMS)[number];
 type ThreadDetailsItemSettings = Pick<
   ClientSettings,
   "threadDetailsItems" | "threadDetailsUsageEnabled"
->;
+> &
+  Partial<Pick<ClientSettings, "advancedTools">>;
 
 // Developer details the simple layout leaves out whatever was chosen for them.
 const ADVANCED_ITEMS: ReadonlySet<ThreadDetailsItemId> = new Set([
@@ -65,7 +66,12 @@ function defaultVisible(item: ThreadDetailsItem, settings: ThreadDetailsItemSett
   if (item.id === "usage" || item.id === "context") return settings.threadDetailsUsageEnabled;
   if (item.id === "repositories" || item.id === "workspace")
     return settings.threadDetailsItems[SPLIT_FROM[item.id]] ?? true;
-  return item.defaultVisible;
+  return isShownByDefault(item, settings.advancedTools ?? true);
+}
+
+// Without the branch and changes rows, the git buttons are how a maker saves and shares work.
+function isShownByDefault(item: ThreadDetailsItem, advancedTools: boolean): boolean {
+  return item.defaultVisible || (item.id === "gitActions" && !advancedTools);
 }
 
 export function offeredThreadDetailsItems(advancedTools: boolean) {
@@ -106,7 +112,7 @@ export function isDefaultThreadDetailsVisibility(
   advancedTools: boolean,
 ) {
   return offeredThreadDetailsItems(advancedTools).every(
-    (item) => visibility[item.id] === item.defaultVisible,
+    (item) => visibility[item.id] === isShownByDefault(item, advancedTools),
   );
 }
 

@@ -1,5 +1,7 @@
 # Terminal
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 Producr includes integrated terminals running on the environment's host machine, with persistent scrollback across reconnects.
 
 ## Choose a shell

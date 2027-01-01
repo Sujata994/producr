@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { useAtomValue } from "@effect/atom-react";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
@@ -87,8 +88,11 @@ export function SettingsScopeSentence() {
   const scope = useOptionalSettingsScope();
   const pathname = useRenderedSettingsPathname();
   const { environments } = useEnvironments();
+  const advancedTools = useAdvancedTools();
   if (pathname === "/settings/access") return <AccessScopeSentence />;
   if (scope === null || SETTINGS_DEVICE_ONLY_PATHS.has(pathname)) return null;
+  // With one computer and no project picked there is nothing to choose between yet.
+  if (!advancedTools && environments.length <= 1 && !scope.search.project) return null;
   const props: SettingsScopeMenuProps = {
     value: scope.search,
     singleEnvironment: scope.singleEnvironment,

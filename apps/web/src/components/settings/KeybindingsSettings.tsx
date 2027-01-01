@@ -26,7 +26,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type {
   KeybindingCommand,
@@ -1626,20 +1626,20 @@ function useKeybindingCatalog() {
 }
 
 /** The shortcuts worth learning first, in the order the page lists them. */
-const SIMPLE_SHORTCUTS: ReadonlyArray<KeybindingCommand> = [
-  "chat.new",
-  "commandPalette.toggle",
-  "sidebar.toggle",
-  "rightPanel.toggle",
-  "preview.toggle",
-  "chat.find",
-  "composer.dictation",
-  "modelPicker.toggle",
-  "thread.stop",
-  "thread.previous",
-  "thread.next",
-  "thread.pin",
-  "thread.settle",
+const SIMPLE_SHORTCUTS: ReadonlyArray<readonly [KeybindingCommand, string]> = [
+  ["chat.new", msg("New thread")],
+  ["commandPalette.toggle", msg("Search everything")],
+  ["sidebar.toggle", msg("Show or hide the sidebar")],
+  ["rightPanel.toggle", msg("Show or hide the side panel")],
+  ["preview.toggle", msg("Show or hide the preview")],
+  ["chat.find", msg("Find in thread")],
+  ["composer.dictation", msg("Start or stop dictation")],
+  ["modelPicker.toggle", msg("Choose a model")],
+  ["thread.stop", msg("Stop the agent")],
+  ["thread.previous", msg("Previous thread")],
+  ["thread.next", msg("Next thread")],
+  ["thread.pin", msg("Pin thread")],
+  ["thread.settle", msg("Mark thread as done")],
 ];
 
 function ShortcutList() {
@@ -1647,11 +1647,11 @@ function ShortcutList() {
   const gt = useGT();
   const m = useMessages();
   const { allRows } = useKeybindingCatalog();
-  const rows = SIMPLE_SHORTCUTS.flatMap((command) => {
+  const rows = SIMPLE_SHORTCUTS.flatMap(([command, label]) => {
     const row = allRows.find(
       (candidate) => candidate.command === command && !candidate.isUnassigned,
     );
-    return row?.binding ? [{ command, shortcut: row.binding.shortcut }] : [];
+    return row?.binding ? [{ command, label, shortcut: row.binding.shortcut }] : [];
   });
   return (
     <SettingsPageContainer>
@@ -1660,18 +1660,10 @@ function ShortcutList() {
         title={gt`Shortcuts`}
         description={gt`To change a shortcut, turn on Advanced tools in General settings.`}
       >
-        {rows.map(({ command, shortcut }) => (
+        {rows.map(({ command, label, shortcut }) => (
           <SettingsRow
             key={command}
-            title={
-              command === "thread.settle"
-                ? gt`Mark thread as done`
-                : command === "rightPanel.toggle"
-                  ? gt`Show or hide the side panel`
-                  : command === "commandPalette.toggle"
-                    ? gt`Search everything`
-                    : commandLabel(command, m)
-            }
+            title={m(label)}
             control={<KeybindingPill shortcut={shortcut} />}
           />
         ))}

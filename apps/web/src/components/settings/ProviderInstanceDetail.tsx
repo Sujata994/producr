@@ -641,7 +641,7 @@ export function ProviderInstanceDetail({
         ) : null}
       </SettingsSection>
 
-      <SettingsSection title={gt`Launch settings`} {...inertWhenReadOnly}>
+      <SettingsSection id="provider-launch" title={gt`Launch settings`} {...inertWhenReadOnly}>
         {managedRuntime ??
           (driverOption ? (
             <ProviderSettingsForm

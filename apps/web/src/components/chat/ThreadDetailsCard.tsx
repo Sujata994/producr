@@ -203,6 +203,7 @@ export function ThreadDetailsCard({
           // Skip the return transition to avoid overlapping the rising preview.
           className={cn(
             "absolute z-20",
+            "has-[[data-thread-details-hide-empty]]:not-has-[[data-thread-details-block]>*]:invisible",
             topInset > 0 && "transition-[top] duration-150 ease-out motion-reduce:transition-none",
           )}
           style={{

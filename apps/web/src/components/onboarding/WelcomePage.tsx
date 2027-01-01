@@ -542,10 +542,16 @@ function AgentsSection({
     serverConfig,
     checking,
     readyCount,
-    firstClass,
+    firstClass: everyFirstClass,
     found,
     available: everyAvailable,
   } = useWelcomeAgents(environmentId);
+  const advancedTools = useAdvancedTools();
+  // An agent already on this computer stays listed.
+  const offered = (provider: ServerProvider) =>
+    advancedTools || provider.installed || !isAdvancedProviderDriver(provider.driver);
+  const firstClass = everyFirstClass.filter(offered);
+  const available = everyAvailable.filter(offered);
   const guided = [...firstClass, ...found.filter(welcomeGuidesSignIn)];
   const unguided = found.filter((provider) => !welcomeGuidesSignIn(provider));
   const gt = useGT();
@@ -571,10 +577,6 @@ function AgentsSection({
     setMoreOpen(true);
   }
   const showMore = moreOpen ?? false;
-  const advancedTools = useAdvancedTools();
-  const available = advancedTools
-    ? everyAvailable
-    : everyAvailable.filter((provider) => !isAdvancedProviderDriver(provider.driver));
   const acpAllowed =
     advancedTools && isManagedDriverAllowed(serverConfig?.managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const settings = serverConfig?.settings;

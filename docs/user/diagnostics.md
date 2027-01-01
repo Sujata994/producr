@@ -1,5 +1,7 @@
 # Maintenance, power, and diagnostics
 
+> This needs [Advanced tools](./advanced-tools.md) turned on.
+
 ## Background activity and power
 
 Configure under **Settings → Maintenance** (per environment):

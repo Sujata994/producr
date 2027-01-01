@@ -252,6 +252,7 @@ export function SettingsSection({
   children: ReactNode;
 }) {
   const targetRef = useSettingsSearchTarget<HTMLElement>(sectionProps.id);
+  if (!useSettingVisible(sectionProps.id)) return null;
 
   return (
     <section
