@@ -65,6 +65,10 @@ import {
   ServerUpdatesAction,
   type ServerUpdateTarget,
 } from "./ServerUpdateAction";
+import { releases } from "@t3tools/shared/releasesAvailable";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const decodeSessionState = Schema.decodeUnknownSync(AuthSessionState);
 

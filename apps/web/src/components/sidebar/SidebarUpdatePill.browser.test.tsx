@@ -11,6 +11,10 @@ import { Sidebar, SidebarProvider } from "../ui/sidebar";
 import { SidebarChromeFooter } from "./SidebarChrome";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
 import type { UpdateEverythingRow } from "./updateEverything.logic";
+import { releases } from "@t3tools/shared/releasesAvailable";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const mocks = vi.hoisted(() => {
   const listeners = new Set<() => void>();
