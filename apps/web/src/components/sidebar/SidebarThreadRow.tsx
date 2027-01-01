@@ -655,7 +655,6 @@ export function sidebarCardHeightRem(input: {
  * writes it in the commit that moves it, so the group moves in one frame. On the list, each move
  * would restyle every row.
  */
-export const SIDEBAR_GROUP_DRAG_OFFSET = "--sidebar-group-drag-y";
 export const SIDEBAR_SORTABLE_DRAG_DISABLED = { draggable: true } as const;
 export const SIDEBAR_SORTABLE_DRAG_ENABLED = { draggable: false } as const;
 
@@ -915,16 +914,7 @@ type SidebarThreadRowProps = {
   thread: SidebarThreadSummary;
   // "folder" is a one-line row inside a boring sidebar project folder;
   // "folder-multiline" adds the card's top and bottom line items under it.
-  // "outline" is a row under a thread group.
-  variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
-  /** Outline rows: the last row ends the group's connector line. */
-  lastInGroup?: boolean | undefined;
-  /** The heading of this row's group is being dragged, and the row moves with it. */
-  followsGroupDrag?: boolean | undefined;
-  /** While this row is dragged: whether the drop puts it in a group. Null when it is not dragged. */
-  dragInGroup?: boolean | null | undefined;
-  /** Outline rows: the open thread is in this group. */
-  activeGroup?: boolean | undefined;
+  variant: "card" | "slim" | "folder" | "folder-multiline";
   layout: SidebarRowLayout;
   navigationParent?: string | undefined;
   /** Read by the list motion, which fades a row that moves into or out of Working. */
@@ -1386,14 +1376,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     ? {
         ref: sortable.setNodeRef,
         style: {
-          transform: props.followsGroupDrag
-            ? `translate3d(0, var(${SIDEBAR_GROUP_DRAG_OFFSET}, 0px), 0)`
-            : CSS.Translate.toString(sortable.transform),
-          transition: props.followsGroupDrag ? "none" : sortable.transition,
+          transform: CSS.Translate.toString(sortable.transform),
+          transition: sortable.transition,
           // A zero-height boundary also makes dnd-kit scale the source to
           // zero. Only projected peers use scaleY as a visibility sentinel.
           visibility:
-            !sortable.isDragging && !props.followsGroupDrag && sortable.transform?.scaleY === 0
+            !sortable.isDragging && sortable.transform?.scaleY === 0
               ? ("hidden" as const)
               : undefined,
         },
@@ -1619,12 +1607,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <ProjectFavicon
       project={props.project}
       fallbackProjects={projectIconFallbacks}
-      className={cn(
-        "size-4 shrink-0",
-        variant === "outline" &&
-          variantAction === "unsettle" &&
-          `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
-      )}
+      className="size-4 shrink-0"
     />
   ) : null;
   const compactEnvironment =
@@ -1828,11 +1811,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // and so does the top line, where hover controls narrow the title and would make it rewrap.
   const titleGrows = titleWraps && titleLine !== "top" && props.layout.keepLines.length === 0;
   const inFolderVariant = variant !== "card" && variant !== "slim";
-  // Folder and outline rows sit under a heading and draw the title themselves: the title's line
+  // Folder rows sit under a heading and draw the title themselves: the title's line
   // keeps its other items, and every other line joins one line under it.
-  // An outline row ends the line under its title with its pull request and provider icon.
-  const endsOutline = (token: SidebarRowToken) =>
-    variant === "outline" && (token.id === "pullRequest" || token.id === "agents");
   const withoutFolderItems = (tokens: ReadonlyArray<SidebarRowToken>) =>
     tokens.filter(
       // Folder rows show the time in their own slot.
@@ -1840,59 +1820,24 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         token.id !== "projectIcon" &&
         token.id !== "projectName" &&
         token.id !== "title" &&
-        token.id !== "time" &&
-        !endsOutline(token),
+        token.id !== "time",
     );
-  const outlineEnd = (["pullRequest", "agents"] as const).flatMap((id) =>
-    [...props.layout.top, ...props.layout.middle, ...props.layout.bottom].filter(
-      (token) => endsOutline(token) && token.id === id,
-    ),
-  );
   const joinedLine = withoutStraySpacers(
     (["top", "middle", "bottom"] as const)
       .filter((line) => line !== titleLine)
-      .flatMap((line) => withoutFolderItems(props.layout[line]))
-      .concat(outlineEnd),
+      .flatMap((line) => withoutFolderItems(props.layout[line])),
   );
-  // In the row layout an end sits right after a spacer, or after a title stretching on a line
-  // without one. The joined line has no title, and may have lost its spacers, so it adds one back.
-  const sitsRight = (token: SidebarRowToken) => {
-    const line =
-      (["top", "middle", "bottom"] as const)
-        .map((name) => props.layout[name])
-        .find((tokens) => tokens.includes(token)) ?? [];
-    const before = line.slice(0, line.indexOf(token));
-    return (
-      before.some((item) => item.id === "spacer") ||
-      (before.some((item) => item.id === "title") && !line.some((item) => item.id === "spacer"))
-    );
-  };
-  // The provider icon decides, or the pull request when it is the only end item that draws.
-  const endLead = outlineEnd.filter((token) => nodeFor(token) !== null).at(-1);
-  const endSitsRight = endLead !== undefined && sitsRight(endLead);
-  const underTitleLine =
-    endSitsRight && !joinedLine.some((token) => token.id === "spacer")
-      ? [
-          ...joinedLine.slice(0, -outlineEnd.length),
-          { id: "spacer", form: null, key: "outline-end-spacer" } satisfies SidebarRowToken,
-          ...outlineEnd,
-        ]
-      : joinedLine;
   const resolvedLines = resolveSidebarRowLines(
     inFolderVariant
       ? {
           lines: {
             top: [],
             middle: withoutFolderItems(props.layout[titleLine]),
-            bottom: underTitleLine,
+            bottom: joinedLine,
           },
           titleLine: "middle",
-          // The merged line keeps whenever any of the card's lines is kept. Outline rows keep it
-          // when an end item draws, so the provider icon stays under the title.
-          keepLines:
-            props.layout.keepLines.length > 0 || (variant === "outline" && endLead !== undefined)
-              ? ["bottom"]
-              : [],
+          // The merged line keeps whenever any of the card's lines is kept.
+          keepLines: props.layout.keepLines.length > 0 ? ["bottom"] : [],
           hasContent: (token) => nodeFor(token) !== null,
         }
       : {
@@ -1943,25 +1888,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
 
   if (variant !== "card") {
-    const outline = variant === "outline";
-    const multiline = variant === "folder-multiline" || outline;
+    const multiline = variant === "folder-multiline";
     const inFolder = variant === "folder" || multiline;
-    // content-visibility clips a box's contents to that box, and an outline row's connector crosses
-    // the 1px gap above the row. So an outline row skips its surface, not the whole item. The hint
-    // sizes the content box, so the surface's hint leaves out its own block padding.
     const skipOffscreenClassName = cn(
       "[content-visibility:auto]",
       metaLine !== null && multiline
-        ? outline
-          ? "[contain-intrinsic-size:auto_--spacing(10.5)]"
-          : "[contain-intrinsic-size:auto_--spacing(13.5)]"
-        : outline
-          ? "[contain-intrinsic-size:auto_--spacing(6)]"
-          : "[contain-intrinsic-size:auto_--spacing(9)]",
+        ? "[contain-intrinsic-size:auto_--spacing(13.5)]"
+        : "[contain-intrinsic-size:auto_--spacing(9)]",
     );
-    // Outline rows show no time, so the hover controls take their own room instead of covering
-    // the traits at the end of the line.
-    const controlsTakeRoom = outline && "group-any-hover/sidebar-row:static";
     // The label only steps aside for a control that takes its place.
     const hoverControlRenders =
       variantAction === "unsnooze"
@@ -1973,34 +1907,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         data-sidebar-section={props.section}
         {...sortableRootProps}
         {...(fileDropHandlers ?? {})}
-        className={cn(
-          "list-none",
-          !outline && skipOffscreenClassName,
-          sortable?.isDragging && "relative z-20",
-          props.followsGroupDrag && "z-20 bg-sidebar",
-          // A dragged row sits at the depth the drop gives it.
-          (props.dragInGroup ?? outline) && "ps-5",
-          outline && "relative",
-        )}
+        className={cn("list-none", skipOffscreenClassName, sortable?.isDragging && "relative z-20")}
       >
-        {outline && props.dragInGroup !== false ? (
-          // One opacity group: the rail and the branch share pixels where they meet, and two
-          // translucent lines add up there. It ends at the row surface.
-          <span
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute start-3 -top-px bottom-0 w-2",
-              "text-sidebar-foreground",
-              props.activeGroup ? "opacity-40" : "opacity-20",
-            )}
-          >
-            {props.lastInGroup ? null : (
-              <span className="absolute inset-y-0 start-0 border-s border-current" />
-            )}
-            {/* Meets the middle of the title line at any interface font size. */}
-            <span className="absolute start-0 top-0 h-[calc(--spacing(4.5)+1px)] w-full rounded-es border-s border-b border-current" />
-          </span>
-        ) : null}
         <ThreadHoverCardTrigger
           card={detailsTooltip}
           disabled={isRenaming || snoozeMenuOpen || sortable?.isDragging || props.preview}
@@ -2013,22 +1921,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               data-sidebar-parent={props.navigationParent}
               aria-label={accessibility.label}
               aria-current={accessibility.current}
-              data-testid={
-                outline
-                  ? "sidebar-row-outline"
-                  : inFolder
-                    ? "sidebar-row-folder"
-                    : "sidebar-row-slim"
-              }
+              data-testid={inFolder ? "sidebar-row-folder" : "sidebar-row-slim"}
               aria-busy={isRegeneratingTitle || undefined}
               className={cn(
                 rowSurfaceClassName,
-                outline && skipOffscreenClassName,
                 multiline
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
                 // Lines titles up with the folder name, past its chevron and icon.
-                outline ? "ps-3" : inFolder && "ps-9",
+                inFolder && "ps-9",
               )}
               onClick={handleClick}
               onFocusCapture={prepareSnooze}
@@ -2061,17 +1962,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 ) : null}
               </span>
             )}
-            {outline && shows("projectIcon") ? projectFavicon : null}
             {draftIndicator}
             {title}
-            {outline ? (
-              // The title keeps most of the line: a long machine name truncates first.
-              <span className="flex max-w-[40%] min-w-0 items-center gap-1.5">
-                {titleLineItems}
-              </span>
-            ) : multiline ? (
-              titleLineItems
-            ) : null}
+            {multiline ? titleLineItems : null}
             {pinIndicator}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
@@ -2086,8 +1979,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ) : (
               <span
                 className={cn(
-                  "relative flex h-6 shrink-0 items-center justify-end",
-                  outline ? "-ml-2.5 *:not-empty:ml-2.5" : "ml-auto min-w-8",
+                  "relative ml-auto flex h-6 min-w-8 shrink-0 items-center justify-end",
                   props.sweepAction !== null && "hidden",
                   jumpHintLabel && JUMP_HINT_SLOT_CLASS_NAME,
                 )}
@@ -2099,7 +1991,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     // Snooze and Settle are wider than the time, so they take its place instead of
                     // covering the title. Hidden, it must not take their clicks.
                     hoverControlRenders &&
-                      ((variantAction === "settle" && showSnoozeButton) || outline) &&
+                      variantAction === "settle" &&
+                      showSnoozeButton &&
                       "group-any-hover/sidebar-row:pointer-events-none group-any-hover/sidebar-row:absolute group-any-hover/sidebar-row:right-0",
                     // The open menu takes the row's hover, so it holds the label where hover put it.
                     snoozeMenuOpen && "pointer-events-none absolute right-0 opacity-0",
@@ -2117,7 +2010,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     </span>
                   ) : (inFolder || isWokeStatus) && topStatus ? (
                     // Folder rows have no status line, so the status takes the time slot.
-                    // Outline rows keep the room for the title and show the icon alone.
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 text-xs font-medium",
@@ -2125,9 +2017,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       )}
                     >
                       <TopStatusIcon icon={topStatus.icon} />
-                      {outline ? null : topStatus.label}
+                      {topStatus.label}
                     </span>
-                  ) : outline ? null : (
+                  ) : (
                     <span className="text-xs">
                       <RelativeTimeLabel
                         timestamp={
@@ -2147,7 +2039,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     onPointerDown={handleActionPointerDown}
                     className={cn(
                       "pointer-events-none absolute inset-y-0 right-0 -mr-1 inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-1.5 text-xs text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100",
-                      controlsTakeRoom,
                     )}
                   >
                     <AlarmClockOffIcon className="mb-px size-3" />
@@ -2163,7 +2054,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         onPointerDown={handleActionPointerDown}
                         className={cn(
                           "pointer-events-none absolute inset-y-0 right-0 -mr-1 inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-1.5 text-xs text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100",
-                          controlsTakeRoom,
                         )}
                       />
                     }
@@ -2180,7 +2070,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     className={cn(
                       "pointer-events-none absolute inset-y-0 right-0 -mr-2 flex items-stretch self-stretch opacity-0 transition-opacity has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100",
                       showSnoozeButton && "group-any-hover/sidebar-row:static",
-                      controlsTakeRoom,
                       showSnoozeButton && "has-[:focus-visible]:static",
                       snoozeMenuOpen && "pointer-events-auto static opacity-100",
                     )}
@@ -2241,7 +2130,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       className={cn(
         "list-none py-0.5 [content-visibility:auto]",
         sortable?.isDragging && "relative z-20",
-        props.dragInGroup && "ps-5",
       )}
       style={{ ...sortableRootProps.style, containIntrinsicSize: `auto ${cardHeight}` }}
     >

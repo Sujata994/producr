@@ -306,7 +306,6 @@ const measureShellReactivityAndCacheWrites = Effect.fn("reactivityBenchmark.shel
           );
           const familyAtom = Atom.family(() => Atom.make(AsyncResult.initial()));
           const hiddenTagsAtom = Atom.family(() => Atom.make<ReadonlyArray<string> | null>(null));
-          const groupsEnabledAtom = Atom.family(() => Atom.make(false));
 
           const threadShells = createEnvironmentThreadShellAtoms({
             catalogValueAtom: catalogAtoms.catalogValueAtom,
@@ -315,7 +314,6 @@ const measureShellReactivityAndCacheWrites = Effect.fn("reactivityBenchmark.shel
             shellStateAtom: shellAtoms.stateValueAtom,
             threadFamilyAtom: familyAtom,
             hiddenThreadTagsAtom: hiddenTagsAtom,
-            threadGroupsEnabledAtom: groupsEnabledAtom,
           });
 
           const ref = { environmentId: host.environmentId, threadId: v2ThreadId };

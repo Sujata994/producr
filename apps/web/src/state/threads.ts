@@ -126,7 +126,6 @@ export const environmentThreadShells = createEnvironmentThreadShellAtoms({
   threadFamilyAtom: threadFamilies.familyAtom,
   subagentsSourceAtom: environmentThreadDetails.subagentsSourceAtom,
   hiddenThreadTagsAtom: serverEnvironment.hiddenThreadTagsAtom,
-  threadGroupsEnabledAtom: serverEnvironment.threadGroupsEnabledAtom,
 });
 export const childThreadApprovalsAtom = createChildThreadApprovalsAtom({
   childThreadInputsAtom: environmentThreadShells.childThreadInputsAtom,

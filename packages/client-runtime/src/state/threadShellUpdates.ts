@@ -7,7 +7,6 @@ import type {
   ReorderActiveThreadInput,
   ReorderPinnedThreadInput,
   SetThreadAutoSettleInput,
-  SetThreadGroupInput,
   SnoozeThreadInput,
   UnsettleThreadInput,
   UpdateThreadMetadataInput,
@@ -147,10 +146,6 @@ export const markUnread: ThreadShellUpdate = (thread, now) => {
           : {}),
       };
 };
-
-export const setGroup =
-  (input: Pick<SetThreadGroupInput, "group">): ThreadShellUpdate =>
-  (thread) => ({ ...thread, group: input.group });
 
 // Lists leave archived rows out. Until accepted, a thread with tasks at work stays: the server
 // refuses it.

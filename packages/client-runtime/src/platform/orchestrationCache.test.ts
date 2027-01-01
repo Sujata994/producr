@@ -50,7 +50,7 @@ describe("orchestration cache envelopes", () => {
 
   // v0.1.15 wrote this same envelope (schema 3, with an origin) but its
   // decoder dropped `thread.group`, so resuming from it hides group membership.
-  it("does not let a shell cache from a client without thread groups resume", () => {
+  it("does not let a shell cache from an older client resume", () => {
     const grouped = {
       ...v2ShellSnapshot,
       snapshotSequence: 42,
@@ -76,7 +76,6 @@ describe("orchestration cache envelopes", () => {
       schemaVersion: 3,
       snapshot: {
         ...written.snapshot,
-        threads: written.snapshot.threads.map(({ group: _group, ...thread }) => thread),
       },
     };
 

@@ -465,14 +465,6 @@ describe("project settings permissions", () => {
       loadBalancedEnvironmentId: null,
     });
     drafts.setPrompt(draftId, "keep this prompt");
-    const groupDraftId = DraftId.make("draft-in-group");
-    drafts.setLogicalProjectDraftThreadId(
-      "github.com/example/shared-repo",
-      scopeProjectRef(remoteId, remoteProject!.id),
-      groupDraftId,
-      { group: { id: "release", name: "Release work" } },
-    );
-    drafts.setPrompt(groupDraftId, "keep this group prompt");
     let ownerAtRelease: EnvironmentId | undefined;
     state.releaseUploads.mockImplementationOnce(() => {
       ownerAtRelease = drafts.getDraftSession(draftId)?.environmentId;
@@ -484,16 +476,13 @@ describe("project settings permissions", () => {
 
     // Released any earlier, the draft's files would go with the checkout.
     expect(ownerAtRelease).toBe(primaryId);
-    for (const [id, prompt] of [
-      [draftId, "keep this prompt"],
-      [groupDraftId, "keep this group prompt"],
-    ] as const) {
-      expect(useComposerDraftStore.getState().getDraftSession(id)).toMatchObject({
-        environmentId: primaryId,
-        projectId: primaryProject!.id,
-      });
-      expect(useComposerDraftStore.getState().getComposerDraft(id)?.prompt).toBe(prompt);
-    }
+    expect(useComposerDraftStore.getState().getDraftSession(draftId)).toMatchObject({
+      environmentId: primaryId,
+      projectId: primaryProject!.id,
+    });
+    expect(useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt).toBe(
+      "keep this prompt",
+    );
   });
 
   it("keeps a removed checkout's draft when removing the rest of the project fails", async () => {

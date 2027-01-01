@@ -60,7 +60,6 @@ import {
   revertThreadCheckpoint,
   setThreadInteractionMode,
   setThreadRuntimeMode,
-  setThreadGroup,
   setThreadToolOverrides,
   pinThread,
   reorderPinnedThread,
@@ -351,7 +350,6 @@ export function createThreadEnvironmentAtoms<R, E>(
     ),
     linkIssue: threadCommand("link-issue", linkThreadIssue),
     unlinkIssue: threadCommand("unlink-issue", unlinkThreadIssue),
-    setGroup: threadCommand("set-group", setThreadGroup),
     setRuntimeMode: threadCommand("set-runtime-mode", setThreadRuntimeMode),
     setInteractionMode: threadCommand("set-interaction-mode", setThreadInteractionMode),
     setToolOverrides: threadCommand("set-tool-overrides", setThreadToolOverrides),
@@ -444,7 +442,6 @@ export function createThreadEnvironmentAtoms<R, E>(
     unsnooze: rowAction(sent.unsnooze),
     pin: rowAction(sent.pin),
     unpin: rowAction(sent.unpin),
-    setGroup: rowAction(sent.setGroup),
   };
   const optimistic = createOptimisticThreadLifecycle(runtime, snapshotAtom);
   /**
@@ -569,7 +566,6 @@ export function createThreadEnvironmentAtoms<R, E>(
       ThreadShellUpdates.setModelSelection,
     ),
     markUnread: early(commands.markUnread, () => ThreadShellUpdates.markUnread),
-    setGroup: early(commands.setGroup, ThreadShellUpdates.setGroup),
     archive: early(commands.archive, () => ThreadShellUpdates.archive),
     delete: early(commands.delete, ThreadShellUpdates.remove),
   };

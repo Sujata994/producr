@@ -17,7 +17,6 @@ import {
   ModelSelection,
   type ModelSelection as ModelSelectionType,
 } from "@t3tools/contracts/modelSelection";
-import { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   DEFAULT_PROVIDER_INTERACTION_MODE,
   ProviderInteractionMode,
@@ -60,7 +59,6 @@ const QueuedThreadCreationSchema = Schema.Struct({
   pullRequestReference: Schema.optional(Schema.String),
   repositories: Schema.optional(Schema.Array(Schema.String)),
   startsFromRepositoryDefaults: Schema.optional(Schema.Boolean),
-  group: Schema.optional(ThreadGroup),
 });
 
 export const QueuedThreadMessageSchema = Schema.Struct({
@@ -100,8 +98,6 @@ export interface QueuedThreadCreation {
   readonly repositories?: ReadonlyArray<string>;
   /** The project folder is no Git repository, so a new worktree needs no base branch. */
   readonly startsFromRepositoryDefaults?: boolean;
-  /** The group the new thread joins, as the draft stored it. */
-  readonly group?: ThreadGroup;
 }
 
 export interface QueuedThreadMessage {

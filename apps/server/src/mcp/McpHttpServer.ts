@@ -362,11 +362,9 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
   const settingsFlags = serverSettings.getSettings.pipe(
     Effect.map((settings) => ({
       workflows: settings.workflowsEnabled,
-      threadGroups: settings.threadGroupsEnabled,
     })),
     Effect.orElseSucceed(() => ({
       workflows: false,
-      threadGroups: false,
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
@@ -526,7 +524,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { workflows, threadGroups } = yield* settingsFlags;
+    const { workflows } = yield* settingsFlags;
     if (limited.client?.linked === true && linksDisabled !== undefined) {
       return linkedEnvironmentsOff;
     }
@@ -542,7 +540,6 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
           : undefined,
       linkedEnvironments: linksDisabled === undefined,
       workflows,
-      threadGroups,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),

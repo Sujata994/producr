@@ -99,7 +99,7 @@ export function useRemoveProjectMembers() {
     const allRemoved = await deleteMembers();
     for (const { from: member, to: remainingMember } of draftMoves(removed)) {
       const projectRef = scopeProjectRef(member.environmentId, member.id);
-      // A checkout holds its ordinary draft plus one draft per thread group; move them all.
+      // A checkout holds more than one draft; move them all.
       if (remainingMember) {
         const drafts = Object.entries(useComposerDraftStore.getState().draftThreadsByThreadKey);
         for (const [draftId, draft] of drafts) {

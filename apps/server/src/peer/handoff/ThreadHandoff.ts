@@ -170,7 +170,7 @@ const movedBranch = (handoffId: string, index: number, from: string | null) => {
   return `${HandoffGit.MOVED_BRANCH_PREFIX}${handoffId.slice(0, 8)}/${index + 1}-${slug || "subagent"}`;
 };
 
-// An older peer can omit the group, pin or message context, but must not silently lose the branches.
+// An older peer can omit the pin or message context, but must not silently lose the branches.
 const refusesArgument = (failure: OrchestratorMcpFailure, name: string) =>
   failure.code === "invalid_request" &&
   /^Invalid parameters for tool 't3_thread_import': Unknown arguments? (.+?)\. Accepted arguments: /
@@ -983,8 +983,7 @@ const make = Effect.gen(function* () {
         ...(subagentBranches.length === 0 ? {} : { subagentBranches }),
         ...(bundle === undefined ? {} : { bundle }),
       };
-      const optional: Pick<OrchestratorMcpThreadImportInput, "group" | "pin" | "messageContext"> = {
-        ...(thread.group ? { group: thread.group } : {}),
+      const optional: Pick<OrchestratorMcpThreadImportInput, "pin" | "messageContext"> = {
         ...(thread.pinnedAt
           ? { pin: { pinnedAt: thread.pinnedAt, orderKey: thread.pinOrderKey ?? null } }
           : {}),
@@ -1002,15 +1001,12 @@ const make = Effect.gen(function* () {
       const sendImport = importWith({ ...importArgs, ...optional }).pipe(
         Effect.catchIf(
           (error) =>
-            (refusesArgument(error, "group") ||
-              refusesArgument(error, "pin") ||
-              refusesArgument(error, "messageContext")) &&
+            (refusesArgument(error, "pin") || refusesArgument(error, "messageContext")) &&
             !refusesArgument(error, "subagentBranches"),
           (error) => {
-            const { group, pin, messageContext } = optional;
+            const { pin, messageContext } = optional;
             return importWith({
               ...importArgs,
-              ...(group && !refusesArgument(error, "group") ? { group } : {}),
               ...(pin && !refusesArgument(error, "pin") ? { pin } : {}),
               ...(refusesArgument(error, "messageContext")
                 ? {

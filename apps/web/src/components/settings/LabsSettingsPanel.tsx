@@ -34,7 +34,6 @@ export function LabsSettingsPanel() {
   return (
     <SettingsPageContainer banner={<LabsNotice />}>
       <SettingsSection {...subsection("beta")}>
-        <ThreadGroupsRow />
         <BroadcastModeRow />
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         {/* Clerk is only mounted when this build has T3 Connect. */}
@@ -99,29 +98,6 @@ function LabsNotice() {
         </Button>
       </AlertAction>
     </Alert>
-  );
-}
-
-function ThreadGroupsRow() {
-  const searchableSetting = useSearchableSetting();
-  const settings = useScopedSettings();
-  const updateSettings = useUpdateScopedSettings();
-  const gt = useGT();
-  return (
-    <SettingsRow
-      serverScoped
-      {...searchableSetting("thread-groups")}
-      settingKeys={["threadGroupsEnabled"]}
-      description={gt`Group related threads together in the sidebar.`}
-      control={
-        <ScopedSwitch
-          settingKeys={["threadGroupsEnabled"]}
-          checked={settings.threadGroupsEnabled}
-          onCheckedChange={(checked) => updateSettings({ threadGroupsEnabled: Boolean(checked) })}
-          aria-label={gt`Thread groups`}
-        />
-      }
-    />
   );
 }
 

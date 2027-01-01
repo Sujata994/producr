@@ -14,9 +14,6 @@ import * as ToolFailures from "../../ToolFailures.ts";
 import * as OrchestratorMcpService from "../../OrchestratorMcpService.ts";
 import * as ThreadMetadataMcpService from "../../ThreadMetadataMcpService.ts";
 
-// A linked machine with Thread groups on answers with groups; this machine's setting still decides.
-const withoutGroup = <T extends { readonly group?: unknown }>({ group: _, ...thread }: T) => thread;
-
 const UNMATCHED_WAIT_CODES = {
   finished: "task_not_found_finished",
   never_listed: "task_not_found_never_listed",
@@ -195,7 +192,7 @@ const handlers = {
         ...listed,
         threads: listed.threads.map((thread) => {
           const row = OrchestratorMcpService.threadListRowFor(scope, listed.projectId, thread);
-          return scope.threadGroups === true ? row : withoutGroup(row);
+          return row;
         }),
       })),
   ),
@@ -210,7 +207,7 @@ const handlers = {
     (input, _environmentId, read) =>
       Effect.map(McpInvocationContext.McpInvocationContext, (scope) => {
         const page = OrchestratorMcpService.threadReadPageFor(scope, input, read);
-        return scope.threadGroups === true ? page : { ...page, thread: withoutGroup(page.thread) };
+        return page;
       }),
   ),
   t3_thread_update: McpToolAccess.writesThreads(

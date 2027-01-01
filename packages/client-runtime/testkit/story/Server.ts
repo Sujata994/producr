@@ -828,7 +828,7 @@ export const Server = {
             atoms.updateSettings,
             {
               environmentId: host.environmentId,
-              input: { patch: { threadGroupsEnabled: true } },
+              input: { patch: { hideTaggedThreads: true } },
             },
             { reportFailure: false, reportDefect: false, signal },
           ),

@@ -19,7 +19,6 @@ export type ThreadListRowItem = SharedThreadListRowItem<PendingNewTask>;
 export function isThreadListRowItem(value: { readonly type: string }): value is ThreadListRowItem {
   return (
     value.type === "list-thread" ||
-    value.type === "list-group" ||
     value.type === "list-pending" ||
     value.type === "list-project-folder" ||
     value.type === "list-project-folder-more" ||

@@ -563,17 +563,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("folders project tree classic sidebar")],
   },
   {
-    id: "thread-groups",
-    title: msg("Thread groups"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [
-      msg(
-        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
-      ),
-    ],
-  },
-  {
     id: "boring-sidebar-multiline",
     title: msg("Two-line folder rows"),
     to: "/settings/general",
@@ -1964,7 +1953,6 @@ const SETTINGS_SUBSECTIONS = {
   beta: {
     title: msg("Beta"),
     rows: [
-      "thread-groups",
       "broadcast-mode",
       "thread-popout-windows",
       "guest-links",

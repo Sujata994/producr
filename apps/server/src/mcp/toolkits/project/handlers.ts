@@ -60,8 +60,6 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
-import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
-import * as SpawnGroup from "../../spawnGroup.ts";
 import {
   launchCommandId,
   loadCaller,
@@ -70,7 +68,6 @@ import {
   resolveProjectId,
   unavailable,
 } from "../../threadAccess.ts";
-import { ThreadToolkit } from "../thread/tools.ts";
 import { type ProjectListRow, ProjectToolkit } from "./tools.ts";
 
 const isAboveCeilingError = Schema.is(OrchestratorRuntimeModeAboveCeilingError);
@@ -669,16 +666,7 @@ const launchesThread = McpToolAccess.startsThreads(
           ? {}
           : { workflowRun: input.workflowRun }),
       });
-      const result = yield* (
-        caller === undefined
-          ? launch
-          : SpawnGroup.besideLinkedLaunches(
-              context.threads,
-              caller.id,
-              launch,
-              (launched) => launched.projection.thread.group,
-            )
-      ).pipe(
+      const result = yield* launch.pipe(
         Effect.mapError((error) => {
           if (error._tag === "AttachmentClaimError") {
             return new OrchestratorMcpFailure({
@@ -732,8 +720,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
     launchesThread,
     (input, environmentId, launched) =>
       Effect.gen(function* () {
-        const { scope, threads, caller } = yield* loadCaller();
-        const forwarding = yield* Effect.serviceOption(PeerForwarding.PeerForwarding);
+        const { scope, caller } = yield* loadCaller();
         if (input.notifyOnCompletion === true && caller !== undefined && launched.runId !== null)
           yield* (yield* LaunchNotices.LaunchNotices).watch({
             callerId: caller.id,
@@ -743,28 +730,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
             runId: launched.runId,
             link: launched.link ?? null,
           });
-        // A task or a workflow step there belongs to its run here, not to a group.
-        if (
-          caller === undefined ||
-          Option.isNone(forwarding) ||
-          input.delegatedFrom !== undefined ||
-          input.workflowRun !== undefined
-        )
-          return withOutsideNext(scope, launched, environmentId);
-        // The machine there refuses while its Thread groups is off, and an older one has no such tool.
-        yield* SpawnGroup.groupSpawnedThread(
-          scope,
-          threads,
-          caller.id,
-          (group) =>
-            forwarding.value.call(scope, ThreadToolkit.tools.t3_thread_group, environmentId, {
-              threadId: launched.threadId,
-              action: "group",
-              group,
-            }),
-          `${environmentId}:${launched.threadId}`,
-        );
-        return launched;
+        return caller === undefined ? withOutsideNext(scope, launched, environmentId) : launched;
       }).pipe(Effect.orElseSucceed(() => launched)),
   ),
   t3_thread_import: McpToolAccess.startsThreads(
@@ -849,13 +815,10 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
                   subagentBranches: input.subagentBranches,
                   uploadOwner,
                 });
-        // A moved thread keeps its group only where Thread groups is on.
-        const { group, ...moved } = input;
         return yield* imports
           .importThread({
-            ...moved,
+            ...input,
             projectId,
-            ...(scope.threadGroups === true && group !== undefined ? { group } : {}),
             ...(worktreePath === undefined ? {} : { worktreePath }),
             runtimeMode: offeredMode,
             interactionMode,

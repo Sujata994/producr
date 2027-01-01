@@ -15,7 +15,6 @@ import { type EnvironmentId, CommandId, MessageId, ThreadId } from "@t3tools/con
 import { repositoryGroupingKeyOf } from "@t3tools/contracts/environment";
 import type { ProviderOptionSelection } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   type RuntimeMode,
   DEFAULT_PROVIDER_INTERACTION_MODE,
@@ -191,8 +190,8 @@ type NewTaskFlowContextValue = {
   readonly selectedModelOption: ModelOption | null;
   readonly selectedProviderStatus: ServerProvider | null;
   readonly providerGroups: ReadonlyArray<ProviderGroup>;
-  /** Only new drafts take `group`. Returns false if a secret ties the draft to its machine. */
-  readonly setProject: (project: EnvironmentProject, group?: ThreadGroup) => boolean;
+  /** Returns false if a secret ties the draft to its machine. */
+  readonly setProject: (project: EnvironmentProject) => boolean;
   /** The flow's project, read when a continuation resumes after an await. */
   readonly getSelectedProjectKey: () => string | null;
   /**
@@ -604,18 +603,17 @@ export function NewTaskFlowProvider(
   const carryDraftContentTo = (
     project: EnvironmentProject,
     options?: Parameters<typeof retargetNewTaskDraft>[2],
-    group?: ThreadGroup,
   ): string | null => {
     const target = { environmentId: project.environmentId, projectId: project.id };
     const current = readFlow().draftKey;
     if (current !== null && isNewTaskDraftKey(current)) {
       return retargetNewTaskDraft(current, target, options) ? current : null;
     }
-    return createNewTaskDraft(target, group);
+    return createNewTaskDraft(target);
   };
 
-  const setProject = (project: EnvironmentProject, group?: ThreadGroup): boolean => {
-    const draftKey = carryDraftContentTo(project, undefined, group);
+  const setProject = (project: EnvironmentProject): boolean => {
+    const draftKey = carryDraftContentTo(project);
     if (draftKey === null) return false;
     updateFlow({
       draftKey,
@@ -878,7 +876,6 @@ export function NewTaskFlowProvider(
           ? { startFromOrigin: true }
           : {}),
         ...(mode === "worktree" ? worktreeCreation(workspaceSelection.repositories) : {}),
-        ...(draft.group ? { group: draft.group } : {}),
       },
       sourceDraftKey: selectedProjectDraftKey,
       createdAt: metadata.createdAt,

@@ -67,9 +67,7 @@ type InboxThreadInput = Pick<
   EnvironmentThreadShell,
   "id" | "environmentId" | "createdAt" | "unsettledAt" | "latestRun"
 > &
-  Partial<
-    Pick<EnvironmentThreadShell, "activeOrderKey" | "activeOrderAt" | "archivedAt" | "group">
-  >;
+  Partial<Pick<EnvironmentThreadShell, "activeOrderKey" | "activeOrderAt" | "archivedAt">>;
 
 const ORDER_CLOCK_SKEW_MS = 60_000;
 
@@ -113,36 +111,14 @@ function arrangedInboxKey(thread: InboxThreadInput, returnedAt: number): string 
 export function inboxActiveOrder<T extends InboxThreadInput>(
   observedReturnAt?: (thread: T) => number | undefined,
 ): ActiveOrder<T> {
-  return {
-    key: (thread) => inboxThreadSortKey(thread, observedReturnAt?.(thread)),
-    arrangedKey: arrangedInboxKey,
-    originAt: inboxOriginAt,
-  };
-}
-
-// The run a group's first thread last returned from before the group formed, by thread and
-// formation time. One entry per group seen, so it stays small.
-const originReturns = new Map<string, number>();
-
-// The shell keeps only the latest run, so a run after the group formed hides the earlier return.
-// This client then uses the return it saw before. A client that never saw it uses the formation
-// time: the latest place the thread could have had, and exact when it opened the child mid-run.
-function inboxOriginAt(thread: InboxThreadInput, formedAt: number): number {
-  const requestedAt = toSortableTimestamp(thread.latestRun?.requestedAt ?? undefined) ?? 0;
-  const completedAt = toSortableTimestamp(thread.latestRun?.completedAt ?? undefined) ?? 0;
-  const key = `${thread.environmentId}:${thread.id}:${formedAt}`;
-  if (requestedAt > formedAt || completedAt > formedAt) return originReturns.get(key) ?? formedAt;
-  const returnedAt = requestedAt > completedAt ? requestedAt : completedAt;
-  if (formedAt !== Number.POSITIVE_INFINITY) originReturns.set(key, returnedAt);
-  return returnedAt;
+  return (thread) => inboxThreadSortKey(thread, observedReturnAt?.(thread));
 }
 
 export function sortInboxThreadsByReturn<T extends InboxThreadInput>(
   threads: readonly T[],
   observedReturnAt?: (thread: T) => number | undefined,
-  context?: readonly T[],
 ): T[] {
-  return sortActiveThreadsByOrderKey(threads, inboxActiveOrder(observedReturnAt), context);
+  return sortActiveThreadsByOrderKey(threads, inboxActiveOrder(observedReturnAt));
 }
 
 type WorkingSortInput = Pick<

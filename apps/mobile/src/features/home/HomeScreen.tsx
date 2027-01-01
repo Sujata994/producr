@@ -1,11 +1,6 @@
 import {
-  createListedThreadGroupsCache,
-  createThreadGroupDestinationsCache,
-} from "@t3tools/client-runtime/state/thread-groups";
-import {
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
-  threadGroupHeadingPermissions,
   threadListRowsAreEqual,
 } from "@t3tools/client-runtime/state/thread-list";
 import { useGT, useMessages } from "gt-react-native";
@@ -28,8 +23,6 @@ import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-gro
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedProjectRef } from "@t3tools/contracts/environment";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -99,7 +92,6 @@ import { showMoreOlderSettled } from "../../state/olderSettledShelf";
 import { useThreadRowLayout, useThreadSwipes } from "../threads/thread-row-layout";
 import {
   renderThreadListProjectFolderRow,
-  ThreadListGroupHeader,
   ThreadListPendingRow,
   ThreadListRow,
   ThreadListSettledShelfHeader,
@@ -201,7 +193,6 @@ interface HomeScreenProps {
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
-  readonly onNewThreadInGroup: (group: ThreadGroup, projectRef: ScopedProjectRef) => void;
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -483,15 +474,11 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfExpanded,
     boringSidebarEnabled,
     collapsedProjectFolderKeys,
-    toggledGroupKeys,
-    toggleThreadGroup,
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
-  const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
-  const listedThreadGroups = readListedThreadGroups(props.threads);
   const {
     projectFolders,
     scopeByKey: folderScopeByKey,
@@ -521,25 +508,6 @@ export function HomeScreen(props: HomeScreenProps) {
     titleRegenerationEnvironmentIds,
   } = listEnvironments;
   const rowPermissionsByEnvironmentId = useAtomValue(threadRowPermissionsAtom);
-  const [readGroupDestinations] = useState(createThreadGroupDestinationsCache);
-  const groupDestinationsOf = readGroupDestinations({
-    threads: props.threads,
-    projectLabel: (projectRef) => {
-      const key = scopedProjectKey(projectRef.environmentId, projectRef.projectId);
-      const project = projectByKey.get(key);
-      return project &&
-        project.archivedAt == null &&
-        props.environments.some(
-          (environment) =>
-            environment.environmentId === projectRef.environmentId &&
-            environment.connectionState === "connected",
-        ) &&
-        rowPermissionsByEnvironmentId.get(projectRef.environmentId)?.canGroupThreads === true
-        ? (projectDisplayNameByKey.get(key) ?? project.title)
-        : null;
-    },
-    environmentLabel: (environmentId) => environmentLabelsById.get(environmentId) ?? null,
-  });
   const {
     locale: snoozeMenuLocale,
     minute: snoozePresetMinute,
@@ -578,7 +546,6 @@ export function HomeScreen(props: HomeScreenProps) {
     snoozedShelfExpanded,
     settledShelfExpanded,
     selectedThreadKey,
-    toggledGroupKeys,
   });
   // Called as `props.onSelectThread(...)`, the compiler would cache this handler on the whole
   // props object, which is new on every render of Home's parent.
@@ -748,32 +715,6 @@ export function HomeScreen(props: HomeScreenProps) {
         />
       );
     }
-    if (item.type === "list-group") {
-      return (
-        <ThreadListGroupHeader
-          heading={item.heading}
-          sharedWakeLabelText={item.sharedWakeLabelText}
-          {...threadGroupHeadingPermissions({
-            heading: item.heading,
-            canOperate: (id) => rowPermissionsByEnvironmentId.get(id)?.canOperateThread === true,
-            canTriage: (id) => {
-              const permissions = rowPermissionsByEnvironmentId.get(id);
-              return permissions?.canOperateThread === true || permissions?.triageOnly === true;
-            },
-            pinningEnvironmentIds,
-            settlementEnvironmentIds,
-            snoozeEnvironmentIds,
-          })}
-          snoozePresets={resolvedSnoozePresets.get(item.heading.environmentIds[0]!)}
-          snoozePresetSettings={snoozePresetsByEnvironmentId.get(item.heading.environmentIds[0]!)}
-          actions={props.bulkActions}
-          newThreadDestinations={groupDestinationsOf(item.heading.group.id)}
-          onNewThreadInGroup={props.onNewThreadInGroup}
-          onToggle={toggleThreadGroup}
-          pane={sidebarSurface ? "sidebar" : "screen"}
-        />
-      );
-    }
     if (item.type === "list-project-folder" || item.type === "list-project-folder-more") {
       return renderThreadListProjectFolderRow({
         item,
@@ -848,11 +789,6 @@ export function HomeScreen(props: HomeScreenProps) {
         onNewThreadOnBranch={props.onNewThreadOnBranch}
         thread={thread}
         variant={item.item.variant}
-        outline={item.item.outline}
-        groupEnd={item.item.groupEnd}
-        groupActive={item.item.groupActive}
-        canGroupThreads={rowPermissions.canGroupThreads}
-        threadGroups={listedThreadGroups}
         hasQueuedMessages={item.hasQueuedMessages}
         snoozed={item.item.snoozed}
         pinned={item.item.pinned}
@@ -920,7 +856,6 @@ export function HomeScreen(props: HomeScreenProps) {
   // extraData changes invalidate every visible row; keep reorder support on items and the snooze minute in rows to limit updates.
   const extraData = {
     jumpHintByKey,
-    listedThreadGroups,
     snoozeMenuLocale,
     activeNewTask,
     projectByKey,

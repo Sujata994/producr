@@ -1,5 +1,3 @@
-import { graphemeSegmenter } from "@t3tools/shared/graphemes";
-
 import {
   type GuestShareId,
   type ProjectId,
@@ -29,7 +27,6 @@ import {
   type OrchestrationV2SearchThreadInput,
   type OrchestrationV2SearchThreadResult,
   type OrchestrationV2ThreadHistoryPage,
-  type ThreadGroup,
   type OrchestrationV2InternalCommand,
   type OrchestrationV2LimitRecoveryUpdate,
   type OrchestrationV2Notification,
@@ -59,8 +56,6 @@ import {
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-  isListedThreadLineage,
-  sameThreadGroup,
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   idleCompactionOf,
@@ -123,7 +118,6 @@ import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { Quiescence } from "@t3tools/shared/Quiescence";
 import { threadToolOverridesEqual } from "@t3tools/shared/agentTools";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
-import { countProjectMonogramGraphemes } from "@t3tools/shared/projectMonogram";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
 import { modelSwitchSince } from "./modelSwitch.ts";
 import {
@@ -159,7 +153,6 @@ import {
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import {
   backgroundWorkHoldsCompletion,
-  backgroundWorkNeedsUserAction,
   derivePendingBackgroundWork,
   hasPendingBackgroundSubagent,
   isPullRequestWatchTask,
@@ -266,7 +259,6 @@ import {
 import {
   applyToProjection,
   emptyProjection,
-  isSnoozed,
   threadShellFromProjection,
   ProjectionStoreReadError,
   ProjectionStoreThreadNotFoundError,
@@ -326,7 +318,6 @@ import {
   isForkableSourceRunStatus,
   ThreadForkServiceV2,
 } from "./ThreadForkService.ts";
-import { canShareGroup, newGroupFor } from "./threadGroups.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
@@ -990,7 +981,6 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.pin.reorder":
     case "thread.active.reorder":
     case "thread.tag.set":
-    case "thread.group.set":
     case "thread.tool-overrides.set":
     case "thread.visit":
     case "thread.mark-unread":
@@ -5404,30 +5394,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       nativeThreadId: ref.nativeId,
     });
 
-  const groupWakeTime = Effect.fnUntraced(function* (
-    command: OrchestrationV2Command,
-    filter: { readonly groupId: string } | { readonly threadIds: ReadonlyArray<ThreadId> },
-    now: DateTime.Utc,
-  ) {
-    // Only listed members count: older subagents still carry their parent's group, and
-    // nothing snoozes them, a side chat or a workflow step.
-    const members = (yield* projectionStore
-      .getShellSnapshot({ location: "active", unsettledOnly: true, ...filter })
-      .pipe(mapDispatchError(command))).threads.filter((member) =>
-      isListedThreadLineage(member.lineage),
-    );
-    const nowMs = DateTime.toEpochMillis(now);
-    if (members.length === 0 || !members.every((member) => isSnoozed(member, nowMs))) return null;
-    return members.reduce(
-      (latest, member) => DateTime.max(latest, member.snoozedUntil!),
-      members[0]!.snoozedUntil!,
-    );
-  });
-
   const dispatchThreadCreate = Effect.fn("orchestrationV2.dispatch.threadCreate")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "thread.create" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    launcher: OrchestrationV2AppThread | undefined,
   ) {
     yield* Effect.annotateCurrentSpan({
       "orchestration_v2.command_id": command.commandId,
@@ -5447,32 +5416,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     const now = yield* DateTime.now;
     const emitEvent = emit(events, command);
-    // Clients hide groups while the setting is off. A thread one still asks to group starts ungrouped.
-    const threadGroupsEnabled =
-      (command.group !== undefined || launcher !== undefined) &&
-      (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled;
-    // A thread an agent launches joins its launcher's group, and an ungrouped launcher joins a new
-    // one with it.
-    const madeGroup =
-      threadGroupsEnabled && launcher !== undefined && !launcher.group
-        ? newGroupFor(launcher)
-        : undefined;
-    const group = threadGroupsEnabled ? (command.group ?? launcher?.group ?? madeGroup) : undefined;
-    // An awake launcher keeps its group awake, so an ordinary launch reads no other member.
-    const launcherIsAwake =
-      launcher !== undefined &&
-      launcher.archivedAt === null &&
-      launcher.settledOverride !== "settled" &&
-      launcher.settledAt === null &&
-      (launcher.snoozedUntil == null || DateTime.isLessThanOrEqualTo(launcher.snoozedUntil, now));
-    const snoozedUntil =
-      launcher !== undefined && group !== undefined && !launcherIsAwake
-        ? yield* groupWakeTime(
-            command,
-            madeGroup === undefined ? { groupId: group.id } : { threadIds: [launcher.id] },
-            now,
-          )
-        : null;
     const thread: OrchestrationV2AppThread = {
       createdBy: command.createdBy,
       creationSource: command.creationSource,
@@ -5487,7 +5430,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       branch: command.branch,
       worktreePath: command.worktreePath,
       ...(command.toolOverrides === undefined ? {} : { toolOverrides: command.toolOverrides }),
-      ...(group === undefined ? {} : { group }),
       activeProviderThreadId: null,
       pullRequests:
         command.reviewPullRequest === undefined
@@ -5522,8 +5464,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       archivedAt: null,
       settledOverride: null,
       settledAt: null,
-      snoozedUntil,
-      snoozedAt: snoozedUntil === null ? null : now,
+      snoozedUntil: null,
+      snoozedAt: null,
       lastVisitedAt: null,
       deletedAt: null,
     };
@@ -5535,15 +5477,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: thread,
     });
-    if (launcher !== undefined && madeGroup !== undefined) {
-      yield* emitEvent({
-        type: "thread.tags-updated",
-        threadId: launcher.id,
-        providerInstanceId: launcher.providerInstanceId,
-        occurredAt: now,
-        payload: { ...launcher, group: madeGroup },
-      });
-    }
     if (command.importedNativeThread !== undefined) {
       const providerThreadId = nativeImportProviderThreadId(
         command.modelSelection.instanceId,
@@ -5929,7 +5862,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.unpin"
           | "thread.pin.reorder"
           | "thread.tag.set"
-          | "thread.group.set"
           | "thread.tool-overrides.set"
           | "thread.active.reorder"
           | "thread.mark-unread"
@@ -6027,37 +5959,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Thread ${command.threadId} was stopped.`,
         });
       }
-    }
-    if (command.type === "thread.group.set") {
-      // Older clients drop the icon, so the membership check reads only id and name.
-      const sameGroup = (group: ThreadGroup | null | undefined) =>
-        group?.id === thread.group?.id && group?.name === thread.group?.name;
-      // Clients hide groups while the setting is off. This refuses one that still writes.
-      if (!(yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled) {
-        return yield* new OrchestratorDispatchError({
-          commandId: command.commandId,
-          commandType: command.type,
-          cause: "Thread groups is off on this machine. Turn it on in its Settings → Labs.",
-        });
-      }
-      if (command.expectedGroup !== undefined && !sameGroup(command.expectedGroup)) {
-        return yield* new OrchestratorDispatchError({
-          commandId: command.commandId,
-          commandType: command.type,
-          cause: "The thread group changed. Review its membership and try again.",
-        });
-      }
-      if (
-        command.group?.icon?.kind === "monogram" &&
-        countProjectMonogramGraphemes(command.group.icon.text, graphemeSegmenter()) > 2
-      ) {
-        return yield* new OrchestratorDispatchError({
-          commandId: command.commandId,
-          commandType: command.type,
-          cause: "Group monograms must contain at most two characters.",
-        });
-      }
-      if (sameThreadGroup(command.group, thread.group)) return;
     }
     if (
       command.type === "thread.metadata.update" &&
@@ -6645,35 +6546,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
       snoozedUntil = parsedSnoozedUntil.value;
     }
-    let groupSnoozedUntil: DateTime.Utc | null = null;
-    if (
-      command.type === "thread.group.set" &&
-      command.group !== null &&
-      command.group.id !== thread.group?.id &&
-      thread.archivedAt === null &&
-      thread.pinnedAt == null &&
-      thread.settledOverride !== "settled" &&
-      thread.settledAt === null &&
-      (thread.snoozedUntil == null || DateTime.isLessThanOrEqualTo(thread.snoozedUntil, now))
-    ) {
-      const wakeTime = yield* groupWakeTime(command, { groupId: command.group.id }, now);
-      if (wakeTime !== null) {
-        const projection = yield* loadSnoozeRecords(command);
-        const shell = yield* projectionStore
-          .getThreadShell(command.threadId)
-          .pipe(mapDispatchError(command));
-        // Unlike a snooze the user picks, a join never hides a card, a guest message or a failure.
-        const needsUser =
-          shell === null ||
-          shell.pendingRuntimeRequest !== null ||
-          (shell.pendingGuestMessageCount ?? 0) > 0 ||
-          backgroundWorkNeedsUserAction(shell.pendingBackgroundTasks ?? []) ||
-          shell.status === "failed";
-        if (!needsUser && (yield* snoozeBlocker(command, projection)) === null) {
-          groupSnoozedUntil = wakeTime;
-        }
-      }
-    }
     let markUnreadVisitedAt: DateTime.Utc | null = null;
     if (command.type === "thread.mark-unread") {
       const shell = yield* projectionStore
@@ -6823,19 +6695,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }
         case "thread.tool-overrides.set":
           return { ...thread, toolOverrides: command.toolOverrides };
-        case "thread.group.set":
-          return groupSnoozedUntil === null
-            ? { ...thread, group: command.group }
-            : {
-                ...thread,
-                group: command.group,
-                snoozedUntil: groupSnoozedUntil,
-                limitRecovery: thread.limitRecovery
-                  ? { ...thread.limitRecovery, snooze: false }
-                  : null,
-                snoozedAt: now,
-                updatedAt: now,
-              };
         case "thread.tag.set": {
           const current = thread.tags ?? [];
           return {
@@ -7387,9 +7246,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         case "thread.active.reorder":
           return "thread.active-reordered" as const;
         case "thread.tag.set":
-          return "thread.tags-updated" as const;
-        // Like a tag, a group is organization and not activity. Older clients decode this event.
-        case "thread.group.set":
           return "thread.tags-updated" as const;
         case "thread.tool-overrides.set":
           return "thread.tool-overrides-updated" as const;
@@ -8066,18 +7922,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         type: "fork",
       }),
     );
-    // A fork the user sees as its own thread stays with its source's group, and an ungrouped
-    // source joins a new one with it. A side chat does not, nor does a fork of a thread that is
-    // deleted or listed under another, whose group may be stale. The source's lock is held here.
-    const groupsFork =
-      command.sideChat !== true &&
-      !sourceDeleted &&
-      canShareGroup(sourceProjection.thread) &&
-      (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled;
-    const sourceGroup = sourceProjection.thread.group ?? undefined;
-    const madeGroup =
-      groupsFork && sourceGroup === undefined ? newGroupFor(sourceProjection.thread) : undefined;
-    const group = groupsFork ? (sourceGroup ?? madeGroup) : undefined;
     const { targetThread, transfer } = yield* threadForkService
       .plan({
         sourceProjection,
@@ -8095,7 +7939,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         targetThreadId: command.targetThreadId,
         ...(command.title === undefined ? {} : { title: command.title }),
         ...(command.sideChat ? { sideChat: true } : {}),
-        ...(group === undefined ? {} : { group }),
         createdBy: command.createdBy,
         creationSource: command.creationSource,
         createdAt: now,
@@ -8109,15 +7952,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: targetThread,
     });
-    if (madeGroup !== undefined) {
-      yield* emitEvent({
-        type: "thread.tags-updated",
-        threadId: sourceProjection.thread.id,
-        providerInstanceId: sourceProjection.thread.providerInstanceId,
-        occurredAt: now,
-        payload: { ...sourceProjection.thread, group: madeGroup },
-      });
-    }
     yield* emitEvent({
       type: "context-transfer.created",
       threadId: command.targetThreadId,
@@ -20276,7 +20110,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     command: DispatchCommand,
     cascadeIds: ReadonlyArray<ThreadId>,
     pendingRestartStop: PendingRestartStop | undefined,
-    launcher: OrchestrationV2AppThread | undefined,
   ): Effect.fn.Return<
     {
       readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
@@ -20310,7 +20143,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const startsQueuedRun = yield* Ref.make(false);
     switch (command.type) {
       case "thread.create": {
-        yield* dispatchThreadCreate(command, events, launcher);
+        yield* dispatchThreadCreate(command, events);
         const initialMessage = threadCreateInitialMessage(command);
         if (initialMessage !== undefined) {
           cancelUnsettledEffects = yield* dispatchMessage(
@@ -20567,7 +20400,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.pin.reorder":
       case "thread.active.reorder":
       case "thread.tag.set":
-      case "thread.group.set":
       case "thread.tool-overrides.set":
       case "thread.mark-unread":
       case "thread.pull-request.merge-settlement":
@@ -21002,15 +20834,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   /**
    * `cascadeIds` are the live threads a command cascades to, read under their locks: side chats and
-   * subagents for a delete, side chats for an archive or unarchive. `launcher` is the thread whose
-   * group a new thread shares; an ungrouped one is read under its lock.
+   * subagents for a delete, side chats for an archive or unarchive.
    */
   const dispatchCommandWithReceipt = Effect.fn("orchestrationV2.dispatch.withReceipt")(function* (
     command: DispatchCommand,
     cascadeIds: ReadonlyArray<ThreadId> = [],
     cancelledTask?: OrchestrationV2Subagent,
     pendingRestartStop?: PendingRestartStop,
-    launcher?: OrchestrationV2AppThread,
   ): Effect.fn.Return<OrchestratorV2DispatchResult, OrchestratorV2Error> {
     // Invalidate before planning: a turn may start while this command holds the lock.
     if (
@@ -21071,7 +20901,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       );
     }
 
-    const plan = yield* dispatchOnce(command, cascadeIds, pendingRestartStop, launcher).pipe(
+    const plan = yield* dispatchOnce(command, cascadeIds, pendingRestartStop).pipe(
       Effect.tap((planned) => refuseAboveRuntimeModeCeiling(command, planned.events)),
       Effect.filterOrFail(
         (planned) =>
@@ -21095,8 +20925,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           // Closing a share again, or after it ended, is not an error.
           command.type === "thread.guest-share.close" ||
           command.type === "queued-run.reorder" ||
-          // A group the thread already has changes nothing; a launch claims its command id this way.
-          command.type === "thread.group.set" ||
           (command.type === "thread.delete" && command.onlyIfUnused === true),
         (_planned) =>
           new OrchestratorDispatchError({
@@ -21522,21 +21350,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ),
     );
 
-  const launcherToGroupWith = Effect.fnUntraced(function* ({
-    launchedFrom,
-  }: Extract<OrchestrationV2Command, { readonly type: "thread.create" }>) {
-    if (
-      launchedFrom === undefined ||
-      launchedFrom.environmentId !== undefined ||
-      !(yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled
-    )
-      return undefined;
-    const launcher = yield* findThread(launchedFrom.threadId);
-    return launcher !== null && launcher.deletedAt === null && canShareGroup(launcher)
-      ? launcher
-      : undefined;
-  });
-
   // dispatchCommandWithReceipt owns the dispatch span; this wrapper selects the thread locks.
   const dispatchWithReceipt = Effect.fnUntraced(function* (command: DispatchCommand) {
     // The latest stable run is the one with a checkpoint. Wait for a just-completed run's capture,
@@ -21567,20 +21380,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ),
         dispatch,
       );
-    }
-    // Creation groups only with the launcher passed here. An ungrouped one joins a new group, which
-    // rewrites its row, so it is read again under its lock. Joining its group writes only the child.
-    if (command.type === "thread.create" && command.group === undefined) {
-      const readLauncher = launcherToGroupWith(command);
-      const create = (launcher: OrchestrationV2AppThread | undefined) =>
-        threadDispatch.withLock(
-          command.threadId,
-          dispatchWithReceiptEffect(command, [], undefined, undefined, launcher),
-        );
-      const launcher = yield* readLauncher;
-      return yield* launcher === undefined || launcher.group
-        ? create(launcher)
-        : threadDispatch.withLock(launcher.id, Effect.flatMap(readLauncher, create));
     }
     // A fork holds its source's lock, so a source deletion and its fork never interleave. A
     // parent's lock comes before its side chats' locks. A side chat fork from a side chat or a

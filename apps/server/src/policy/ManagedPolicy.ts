@@ -87,6 +87,7 @@ const RETIRED_SETTINGS = new Set([
   "enableDeviceSupport",
   "simlockDeviceHosts",
   "simlockDeviceHostsEnabled",
+  "threadGroupsEnabled",
 ]);
 
 /** A policy that locked linked environments or the MCP gateway off still applies, as a limit. */

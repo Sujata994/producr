@@ -1,6 +1,5 @@
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
 
@@ -22,7 +21,6 @@ export type ThreadActionMenuId =
   | "snooze"
   | `snooze:${string}`
   | "unsnooze"
-  | GroupMenuId
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -38,9 +36,6 @@ export type ThreadActionMenuId =
   | "copy-thread-id"
   | "archive"
   | "delete";
-
-/** `group` opens the dialog. `group:<id>` joins that group. `groups` is the submenu itself. */
-export type GroupMenuId = "groups" | "group" | `group:${string}` | "ungroup";
 
 export type DraftActionMenuId =
   | "copy"
@@ -113,9 +108,6 @@ export interface ThreadActionMenuState {
   readonly isPoppedOut?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
-  readonly grouped?: boolean;
-  /** The groups this thread can join. */
-  readonly groups?: ReadonlyArray<ThreadGroup>;
   readonly branch: string | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
@@ -149,12 +141,11 @@ export interface ThreadActionMenuState {
 }
 
 /**
- * The sidebar row menu leaves out header-only actions such as Find and Auto-settle. Group choices
- * open the group dialog, which lists the groups itself.
+ * The sidebar row menu leaves out header-only actions such as Find and Auto-settle.
  */
 export type SidebarThreadMenuState = Omit<
   ThreadActionMenuState,
-  "canFind" | "autoSettleEnabled" | "groups" | "supports"
+  "canFind" | "autoSettleEnabled" | "supports"
 > & {
   readonly supports: Omit<ThreadActionMenuState["supports"], "autoSettleOptOut">;
   /** Delete asks first only while the confirm setting is on, so only then does it read Delete…. */
@@ -207,52 +198,6 @@ export function isThreadTriageAction(action: string): boolean {
     action === "unsnooze" ||
     action.startsWith("snooze:")
   );
-}
-
-/** Lists the groups to join. With none to join, the entry opens the dialog for a new group. */
-export function buildGroupMenuItems(
-  state: {
-    readonly grouped: boolean;
-    readonly groups: ReadonlyArray<ThreadGroup>;
-    readonly disabled?: boolean;
-  },
-  resolve: MessageResolver = mSource,
-): ReadonlyArray<ContextMenuItem<GroupMenuId>> {
-  const { grouped, groups } = state;
-  const lock = state.disabled ? { disabled: true } : {};
-  return [
-    groups.length === 0
-      ? {
-          id: "group",
-          label: grouped ? resolve(msg("Move to group…")) : resolve(msg("Add to group…")),
-          icon: "list-tree",
-          ...lock,
-        }
-      : {
-          id: "groups",
-          label: grouped ? resolve(msg("Move to group")) : resolve(msg("Add to group")),
-          icon: "list-tree",
-          ...lock,
-          children: [
-            ...groups.map((group) => ({
-              id: `group:${group.id}` as const,
-              label: group.name,
-              ...lock,
-            })),
-            { id: "group", label: resolve(msg("New group…")), separatorBefore: true, ...lock },
-          ],
-        },
-    ...(grouped
-      ? [
-          {
-            id: "ungroup" as const,
-            label: resolve(msg("Remove from group")),
-            icon: "ungroup",
-            ...lock,
-          },
-        ]
-      : []),
-  ];
 }
 
 /** Thread actions whose keyboard shortcut runs the same action on the open thread. */
@@ -427,17 +372,6 @@ export function buildSidebarThreadMenuItems(
       : []),
   ];
   const organize: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
-    ...(state.grouped !== undefined
-      ? [
-          {
-            id: "group" as const,
-            label: state.grouped ? resolve(msg("Move to group…")) : resolve(msg("Add to group…")),
-          },
-          ...(state.grouped
-            ? [{ id: "ungroup" as const, label: resolve(msg("Remove from group")) }]
-            : []),
-        ]
-      : []),
     ...(state.canMoveWorkspace
       ? [
           {
@@ -608,9 +542,6 @@ export function buildThreadActionMenuItems(
                 children: snoozeChildren(state.snoozePresets, resolve),
               },
         ]
-      : []),
-    ...(state.grouped !== undefined
-      ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
       : []),
     {
       id: "rename",
