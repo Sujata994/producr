@@ -87,7 +87,6 @@ import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
 import { openUseInAnotherApp } from "../mcp/useInAnotherAppDialogStore";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AccessScopeSummary, PairingLinkListRow } from "./AuthorizedClientsSettings";
-import { useBroadcastModeEnabled } from "../../hooks/useBroadcastMode";
 import { accessEnvironmentsAtom, refreshAccess } from "./accessEnvironments";
 import { SettingsGroup } from "./SettingsGroup";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -345,7 +344,7 @@ function ClientsTable(props: {
           </TableRow>
         </TableHeader>
         {groups.map(({ title, rows }, index) => (
-          <TableBody key={title} data-broadcast-private>
+          <TableBody key={title}>
             {groups.length > 1 ? (
               <tr className={cn("border-b bg-muted/20", index > 0 && "border-t")}>
                 <th
@@ -506,7 +505,6 @@ function LinkDetails(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
-  const broadcasting = useBroadcastModeEnabled();
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const { row, sharing } = props;
   const environment = row.places[0]?.environment;
@@ -554,7 +552,7 @@ function LinkDetails(props: {
             canEnableNetworkAccess={sharing?.canEnableNetworkAccess ?? false}
             revokingPairingLinkId={revokingId}
             onRevoke={(id) => void revoke(id)}
-            canRevoke={canWrite && !broadcasting}
+            canRevoke={canWrite}
           />
         </SettingsGroup>
       </DialogPanel>
@@ -571,7 +569,6 @@ function ClientDetails(props: {
   const gt = useGT();
   const m = useMessages();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
-  const broadcasting = useBroadcastModeEnabled();
   const { environments, deviceKey, nowMs, rows } = props.access;
   const listed = rows.find(({ key }) => key === props.clientKey);
   const [seen, setSeen] = useState(listed);
@@ -658,7 +655,7 @@ function ClientDetails(props: {
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <SettingsGroup data-broadcast-private>
+        <SettingsGroup>
           {row.places.map((place) => {
             const { environment, sessions } = place;
             const revoke =
@@ -676,7 +673,7 @@ function ClientDetails(props: {
                 details={accessPlaceDetails(place, row.kind, formatDate, m)}
                 state={accessPlaceLabel(place, nowMs, m)}
                 scopes={[...new Set(sessions.flatMap((session) => session.scopes))]}
-                onRevoke={broadcasting ? undefined : revoke}
+                onRevoke={revoke}
               />
             );
           })}
@@ -690,7 +687,7 @@ function ClientDetails(props: {
           </p>
         )}
       </DialogPanel>
-      {revocation !== null && revocation.targets.length > 1 && !broadcasting ? (
+      {revocation !== null && revocation.targets.length > 1 ? (
         <DialogFooter>
           <Button
             variant="destructive-outline"

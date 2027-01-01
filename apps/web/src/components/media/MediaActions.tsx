@@ -41,7 +41,6 @@ import {
   readMediaBlob,
   readMediaPng,
 } from "./mediaContent";
-import { focusedClipboard } from "../../threadPopoutStore";
 
 export interface MediaActionSource {
   readonly kind: "image" | "video";
@@ -115,7 +114,7 @@ export function useMediaActions(source: MediaActionSource) {
   const copyImage = async (video: HTMLVideoElement | null = null) => {
     assertCanReadMedia();
     const desktop = typeof window === "undefined" ? undefined : window.desktopBridge;
-    if (!desktop && (!focusedClipboard()?.write || typeof ClipboardItem === "undefined")) {
+    if (!desktop && (!navigator.clipboard?.write || typeof ClipboardItem === "undefined")) {
       throw new Error(
         m(msg("Image copying is unavailable. Use a secure browser connection or save the image.")),
       );
@@ -134,7 +133,7 @@ export function useMediaActions(source: MediaActionSource) {
       return;
     }
     // Start the clipboard write in the user gesture; fetching/decoding may finish later.
-    await focusedClipboard().write([new ClipboardItem({ "image/png": png })]);
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
   };
   const readAttachmentFile = async () => {
     const blob = await readMediaBlob(await actionUrl());
@@ -198,7 +197,7 @@ export function MediaActions({
       const canCopyImage =
         (typeof window !== "undefined" && Boolean(window.desktopBridge)) ||
         (typeof navigator !== "undefined" &&
-          Boolean(focusedClipboard()?.write) &&
+          Boolean(navigator.clipboard?.write) &&
           typeof ClipboardItem !== "undefined");
       const video = isImage ? null : target.querySelector("video");
       const items: ContextMenuItem<MediaActionId>[] = [];

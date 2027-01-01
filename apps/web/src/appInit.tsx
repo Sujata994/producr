@@ -16,10 +16,7 @@ import { startElectronBrowserHost } from "./browser/ElectronBrowserHost";
 import { startBrowserProfileReporting } from "./browser/BrowserProfileReporter";
 import { startPreviewTitleRecording } from "./browserHistoryStore";
 import { startFollowingWorkspaceDefaults } from "./lib/followWorkspaceDefaults";
-import {
-  dismissChatOverlays,
-  retainThreadOverlaysForThread,
-} from "./components/chat/threadOverlayRetention";
+import { retainThreadOverlaysForThread } from "./components/chat/threadOverlayRetention";
 import { resolveWindowTitleThreadStatus } from "./components/Sidebar.logic";
 import { startSshPasswordPromptQueue } from "./components/desktop/SshPasswordPromptDialog";
 import { startKeybindingsUpdateToasts } from "./components/KeybindingsUpdateToast";
@@ -65,7 +62,6 @@ import {
 import { isLocalEnvironmentDisabled } from "./localEnvironment";
 import { startProviderAuthDelivery } from "./providerAuthDelivery";
 import { getRouter, type AppRouter } from "./router";
-import { isThreadPoppedOut, useThreadPopoutStore } from "./threadPopoutStore";
 import { appAtomRegistry } from "./rpc/atomRegistry";
 import { environmentProjects } from "./state/projects";
 import { primaryServerConfigAtom } from "./state/server";
@@ -178,13 +174,13 @@ function startDocumentTitle(router: AppRouter): void {
   let openThreadRef = readOpenThreadRef(router);
   let onGuestPage = readOnGuestPage();
   const write = async () => {
-    if (!isClientSettingsHydrated() || getClientSettings().broadcastMode) {
+    if (!isClientSettingsHydrated()) {
       if (document.title !== APP_DISPLAY_NAME) document.title = APP_DISPLAY_NAME;
       return;
     }
     const m = await getMessages();
     // GuestPage titles the tab after the shared thread.
-    if (onGuestPage || getClientSettings().broadcastMode) return;
+    if (onGuestPage) return;
     const thread =
       openThreadRef === null
         ? null
@@ -267,7 +263,7 @@ function startBrowserChromeThemeSync(router: AppRouter): void {
 
 /**
  * Chat overlays belong to the thread they were opened in, so they drop when its view goes: the
- * route leaves the thread, or its pop-out closes.
+ * route leaves the thread.
  */
 function startThreadOverlayRetention(router: AppRouter): void {
   const retain = () => {
@@ -285,13 +281,6 @@ function startThreadOverlayRetention(router: AppRouter): void {
     retainThreadOverlaysForThread(threadRef ? scopedThreadKey(threadRef) : null);
   };
   router.subscribe("onResolved", retain);
-  useThreadPopoutStore.subscribe((next, previous) => {
-    if (next.popouts.length >= previous.popouts.length) return;
-    for (const popout of previous.popouts) {
-      if (!next.popouts.includes(popout)) dismissChatOverlays(popout.key);
-    }
-    retain();
-  });
 }
 
 /**
@@ -342,7 +331,7 @@ export function startAppServices(): AppRouter {
   startFollowingWorkspaceDefaults();
   startGitHubStarPromptSync();
   startAgentOpenedPreviews((host) => {
-    if (router.state.status !== "idle" || isThreadPoppedOut(host)) return false;
+    if (router.state.status !== "idle") return false;
     const mounted = readMountedThreadRef(router);
     return mounted === null || scopedThreadKey(mounted) !== scopedThreadKey(host);
   });

@@ -30,15 +30,10 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import {
-  COMPOSER_CONTEXT_CLIPBOARD_MIME,
-  decodeComposerContextFragment,
-} from "@t3tools/shared/composerContextClipboard";
-import {
   HTML_RENDER_SELECTION_SCRIPT,
   injectHtmlRenderBootstrap,
 } from "@t3tools/shared/htmlRender";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
-import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import type * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
@@ -62,7 +57,6 @@ import {
   readComposerDraftPrompt,
   useComposerDraftStore,
 } from "~/composerDraftStore";
-import { buildMessageContext } from "~/lib/composerContextRecords";
 import {
   forgetVoiceRecording,
   readVoiceRecording,
@@ -75,7 +69,6 @@ import {
 } from "~/components/chat/preparingComposerImages";
 import { buildAskAboutPullRequestHandoff } from "~/components/pullRequest/pullRequestDetail.logic";
 import { writeHandoffToComposer } from "~/components/pullRequest/usePullRequestActions";
-import { openThreadPopout, threadPopoutWindow } from "~/threadPopoutStore";
 import {
   CLAUDE_PROVIDER,
   CODEX_PROVIDER,
@@ -995,162 +988,6 @@ it("picks the highlighted suggestion by keyboard and pointer, and forgets the hi
   await vi.waitFor(() =>
     expect(readComposerDraftPrompt(threadRef)).toBe("[c.ts](c.ts) [d.ts](d.ts) "),
   );
-});
-
-it("/side in a thread pop-out starts nothing and keeps the draft", async () => {
-  const thread = threadWithHistory("side-popout", 1);
-  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
-  using _environment = installFakeEnvironment([thread], { acceptCommands: true });
-  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
-  const prompt = "/side what is this?";
-  useComposerDraftStore.getState().setPrompt(threadRef, prompt);
-
-  expect(await openThreadPopout(threadRef, () => import("./threadPopoutChat"))).toBe(true);
-  const popout = threadPopoutWindow(threadRef)!.document;
-  const send = await vi.waitFor(() => {
-    const button = popout.querySelector<HTMLButtonElement>('button[type="submit"]');
-    expect(button?.disabled).toBe(false);
-    return button!;
-  });
-  send.click();
-
-  // The text once went to the thread as an ordinary message.
-  await vi.waitFor(() =>
-    expect(`${document.body.textContent}${popout.body.textContent}`).toContain(
-      "Side chat not started",
-    ),
-  );
-  expect(dispatchedCommands().map((sent) => sent.type)).not.toContain("message.dispatch");
-  expect(readComposerDraftPrompt(threadRef)).toBe(prompt);
-});
-
-it("returns focus to the pop-out composer when one of its menus closes", async () => {
-  const thread = threadWithHistory("menu-focus-popout", 1);
-  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
-  using _environment = installFakeEnvironment([thread]);
-  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
-
-  expect(await openThreadPopout(threadRef, () => import("./threadPopoutChat"))).toBe(true);
-  const popoutWindow = threadPopoutWindow(threadRef)!;
-  const popout = popoutWindow.document;
-  const trigger = await vi.waitFor(() => {
-    const button = popout.querySelector<HTMLButtonElement>('button[aria-label="GPT-5.4"]');
-    expect(button).not.toBeNull();
-    return button!;
-  });
-  // The main window keeps focus on its own field while the user works in the pop-out.
-  const mainInput = document.body.appendChild(document.createElement("input"));
-  using _mainInput = { [Symbol.dispose]: () => mainInput.remove() };
-  mainInput.focus();
-
-  await act(async () => {
-    trigger.focus();
-    trigger.click();
-  });
-  await vi.waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
-  const PopoutKeyboardEvent = (popoutWindow as typeof window).KeyboardEvent;
-  await act(async () => {
-    popout.activeElement?.dispatchEvent(
-      new PopoutKeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
-    );
-  });
-
-  await vi.waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
-  await vi.waitFor(() =>
-    expect(popout.activeElement?.getAttribute("contenteditable")).toBe("true"),
-  );
-});
-
-it("copies selected Markdown and user context chips in a thread pop-out", async () => {
-  const baseThread = threadWithHistory("copy-popout", 1);
-  const messageContext = buildMessageContext({
-    terminalContexts: [
-      {
-        id: "term-popout-1",
-        threadId: baseThread.id,
-        createdAt: "2026-01-01T00:00:00.000Z",
-        terminalId: "default",
-        terminalLabel: "Terminal 1",
-        lineStart: 1,
-        lineEnd: 2,
-        text: "echo popout-context-ok",
-      },
-    ],
-    reviewComments: [],
-    previewAnnotations: [],
-  })!;
-  const terminalRecord = messageContext.records[0]!;
-  const userMessageText = `Check ${formatComposerContextReference(terminalRecord)} please`;
-  const firstUserItem = baseThread.items[0]!;
-  const thread = {
-    ...baseThread,
-    items: [
-      firstUserItem.type === "user_message"
-        ? { ...firstUserItem, text: userMessageText, context: messageContext }
-        : firstUserItem,
-      ...baseThread.items.slice(1),
-    ],
-  };
-  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
-  using _environment = installFakeEnvironment([thread]);
-  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  const answer = `Answer 0 for ${thread.id}.`;
-  await expect.element(page.getByText(answer)).toBeVisible();
-
-  expect(await openThreadPopout(threadRef, () => import("./threadPopoutChat"))).toBe(true);
-  const popout = threadPopoutWindow(threadRef)!.document;
-  const paragraph = await vi.waitFor(() => {
-    const match = [...popout.querySelectorAll("p")].find((p) => p.textContent === answer);
-    expect(match).toBeDefined();
-    return match!;
-  });
-  const range = popout.createRange();
-  range.selectNodeContents(paragraph);
-  const selection = popout.getSelection()!;
-  selection.removeAllRanges();
-  selection.addRange(range);
-  const clipboardData = new DataTransfer();
-  paragraph.dispatchEvent(new ClipboardEvent("copy", { bubbles: true, clipboardData }));
-
-  // The handler once read the main window's selection and left the copy to the browser.
-  expect(clipboardData.getData("text/plain")).toBe(answer);
-
-  // Context chips were dropped because the handler read the main window's empty selection.
-  window.getSelection()?.removeAllRanges();
-  const userParagraph = await vi.waitFor(() => {
-    const match = [...popout.querySelectorAll("p")].find(
-      (p) => p.textContent?.includes("Check") && p.textContent?.includes("please"),
-    );
-    expect(match).toBeDefined();
-    return match!;
-  });
-  const userRange = popout.createRange();
-  userRange.selectNodeContents(userParagraph);
-  selection.removeAllRanges();
-  selection.addRange(userRange);
-  const userClipboardData = new DataTransfer();
-  userParagraph.dispatchEvent(
-    new ClipboardEvent("copy", {
-      bubbles: true,
-      cancelable: true,
-      clipboardData: userClipboardData,
-    }),
-  );
-
-  expect(userClipboardData.getData("text/plain")).toBe(userMessageText);
-  // Chips are buttons, which the rich text copy drops as controls.
-  const pasted = new DOMParser().parseFromString(
-    userClipboardData.getData("text/html"),
-    "text/html",
-  );
-  expect(pasted.body.textContent).toBe(`Check ${terminalRecord.label} please`);
-  expect(pasted.querySelector("button, svg")).toBeNull();
-  expect(
-    decodeComposerContextFragment(userClipboardData.getData(COMPOSER_CONTEXT_CLIPBOARD_MIME))
-      ?.records,
-  ).toEqual([terminalRecord]);
 });
 
 it("accepts a suggested prompt when clicking the Tab hint", async () => {

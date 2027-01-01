@@ -1,8 +1,6 @@
 import type { ConfirmDialogOptions, ConfirmDialogVariant } from "@t3tools/contracts/ipc";
 import type { ReactNode } from "react";
 
-import { useThreadPopoutStore } from "./threadPopoutStore";
-
 type ConfirmDialogRequestOptions = ConfirmDialogOptions & {
   /** Scrolls between the question and the buttons. */
   readonly details?: ReactNode;
@@ -78,37 +76,19 @@ function createConfirmDialogQueue() {
   };
 }
 
-const mainQueue = createConfirmDialogQueue();
-const popoutQueues = new WeakMap<Window, typeof mainQueue>();
-
-/** Each window mounts its own host. Unmounting cancels its active and queued questions. */
-export function confirmDialogsFor(view: Window) {
-  if (view === globalThis.window) return mainQueue;
-  let queue = popoutQueues.get(view);
-  if (!queue) {
-    queue = createConfirmDialogQueue();
-    popoutQueues.set(view, queue);
-  }
-  return queue;
-}
-
-function workingWindow() {
-  const { popouts, workingKey } = useThreadPopoutStore.getState();
-  return popouts.find((popout) => popout.key === workingKey)?.window ?? globalThis.window;
-}
+/** Unmounting its host cancels its active and queued questions. */
+export const confirmDialogs = createConfirmDialogQueue();
 
 /** Undefined means no themed host is available. */
 export function requestConfirmDialog(
   message: string,
   options?: ConfirmDialogRequestOptions,
-  view = workingWindow(),
 ): Promise<boolean> | undefined {
-  if (view?.closed) return undefined;
-  return confirmDialogsFor(view).request(message, options);
+  return confirmDialogs.request(message, options);
 }
 
 export function isConfirmDialogActive(): boolean {
-  return confirmDialogsFor(workingWindow()).read().status !== "idle";
+  return confirmDialogs.read().status !== "idle";
 }
 
-export const resetConfirmDialogForTests = mainQueue.reset;
+export const resetConfirmDialogForTests = confirmDialogs.reset;

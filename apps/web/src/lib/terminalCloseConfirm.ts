@@ -49,7 +49,6 @@ export async function confirmTerminalClose(
               ),
             ].join("\n"),
         { variant: "destructive" },
-        view,
       )) ?? false
     );
   } catch {

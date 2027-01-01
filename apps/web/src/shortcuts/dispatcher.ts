@@ -170,20 +170,6 @@ export function registerCommands(
   return pushScope(scopes, { commands, options });
 }
 
-/**
- * Runs this page's handler for an app-wide command whose key was pressed in a thread pop-out.
- * The caller names the command, so a key never reaches a command of the main window's own thread.
- */
-export function runMainWindowCommand(command: KeybindingCommand, event: KeyboardEvent): boolean {
-  for (let index = globalScopes.length - 1; index >= 0; index -= 1) {
-    const scope = globalScopes[index];
-    const handler = scope?.options.view === undefined ? scope?.commands[command] : undefined;
-    if (!handler || (scope?.options.when && !scope.options.when(event))) continue;
-    if (handler(event) !== false) return true;
-  }
-  return false;
-}
-
 type MenuActionHandler = () => void;
 const menuActionHandlers = new Map<string, MenuActionHandler[]>();
 let menuActionInstalled = false;

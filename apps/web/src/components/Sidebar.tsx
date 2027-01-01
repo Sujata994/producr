@@ -202,8 +202,6 @@ import {
   isThreadTriageAction,
   threadActionRequiresOperate,
 } from "./threadActionMenu.logic";
-import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "../threadPopoutStore";
-import { popOutThread } from "../threadPopoutActions";
 import {
   applySidebarThreadDrop,
   groupSidebarThreadsByProject,
@@ -1008,7 +1006,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
-  const threadPopoutWindowsEnabled = useClientSettings((s) => s.threadPopoutWindowsEnabled);
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
     settleThread,
@@ -3204,8 +3201,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const canToggleUnread =
           !hasUnseenCompletion({ ...thread, lastVisitedAt }) &&
           (thread.lastVisitedAt === undefined || canOperate);
-        // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
-        const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             buildSidebarThreadMenuItems(
@@ -3231,8 +3226,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
                 canRename: !fromSearch,
                 // With Labs off, an open window still offers its way back.
-                canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
-                isPoppedOut: wasPoppedOut,
                 ...(threadKey === routeThreadKey
                   ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
                   : {}),
@@ -3276,10 +3269,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "new-thread-on-branch":
             if (isMobile) setOpenMobile(false);
             return newThreadOnBranch(thread, handleNewThread, messages);
-          case "popout":
-            if (wasPoppedOut) closeThreadPopout(threadRef);
-            else popOutThread(threadRef, messages);
-            return;
           case "settle":
             attemptSettle(threadRef);
             return;

@@ -28,9 +28,6 @@ import {
 import { titleRegenerationToast } from "../components/threadTitleRegenerationToast";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { copyThreadReference } from "../lib/copyThreadReference";
-import { popOutThread } from "../threadPopoutActions";
-import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "../threadPopoutStore";
-import { buildThreadRouteParams } from "../threadRoutes";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
@@ -128,7 +125,6 @@ export function useThreadActionMenu(input: {
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
-  const threadPopoutWindowsEnabled = useClientSettings((s) => s.threadPopoutWindowsEnabled);
   const { copyToClipboard: copyPathToClipboard } = useCopyToClipboard<{ path: string }>({
     onError: (error) => failureToast(m(msg("Failed to copy path")), error, m),
   });
@@ -169,16 +165,11 @@ export function useThreadActionMenu(input: {
     const canToggleUnread =
       !hasUnseenCompletion({ ...thread, lastVisitedAt }) &&
       (thread.lastVisitedAt === undefined || canOperate);
-    // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
-    const wasPoppedOut = isThreadPoppedOut(threadRef);
     const items = buildThreadActionMenuItems(
       {
         canOperate,
         canTriage: threadTriagePermitted(threadRef.environmentId),
         canFind: onFind !== undefined,
-        // With Labs off, an open window still offers its way back.
-        canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
-        isPoppedOut: wasPoppedOut,
         canRename: onStartRename !== undefined,
         branch: thread.branch ?? null,
         isPinned: thread.pinnedAt != null,
@@ -247,19 +238,6 @@ export function useThreadActionMenu(input: {
       switch (action) {
         case "find":
           onFind?.(threadRef);
-          return;
-        case "popout":
-          if (!wasPoppedOut) {
-            popOutThread(threadRef, m);
-            return;
-          }
-          closeThreadPopout(threadRef);
-          // The thread comes into view in the main window. Chosen in the pop-out, its router
-          // also brings that window to the front.
-          void router.navigate({
-            to: "/$environmentId/$threadId",
-            params: buildThreadRouteParams(threadRef),
-          });
           return;
         case "project-settings": {
           const projects = readProjects();

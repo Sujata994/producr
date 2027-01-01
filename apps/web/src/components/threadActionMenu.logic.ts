@@ -7,7 +7,6 @@ import type { MessageResolver } from "../i18n/messages";
 
 export type ThreadActionMenuId =
   | "find"
-  | "popout"
   | "new-thread-on-branch"
   | "turn-into-project"
   | "project-settings"
@@ -103,9 +102,6 @@ export interface ThreadActionMenuState {
   /** Settle, snooze and their undo stay available until the host denies the operate scope. */
   readonly canTriage?: boolean;
   readonly canFind?: boolean;
-  /** Labs pop-out windows are on, or the thread has a window to return from. */
-  readonly canPopout?: boolean;
-  readonly isPoppedOut?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
   readonly branch: string | null;
@@ -161,7 +157,6 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "find",
     "organize",
     "hand-off",
-    "popout",
     "new-thread-on-branch",
     "project-settings",
     "mark-unread",
@@ -202,7 +197,6 @@ export function isThreadTriageAction(action: string): boolean {
 
 /** Thread actions whose keyboard shortcut runs the same action on the open thread. */
 export const THREAD_ACTION_SHORTCUTS: Partial<Record<ThreadActionMenuId, KeybindingCommand>> = {
-  popout: "thread.popout",
   settle: "thread.settle",
   unsettle: "thread.settle",
   pin: "thread.pin",
@@ -435,16 +429,6 @@ export function buildSidebarThreadMenuItems(
     ],
     [
       ...(state.branch ? [newThreadOnBranchItem(state.branch, resolve)] : []),
-      ...(state.canPopout
-        ? [
-            {
-              id: "popout" as const,
-              label: state.isPoppedOut
-                ? resolve(msg("Return to main window"))
-                : resolve(msg("Pop out into window")),
-            },
-          ]
-        : []),
       ...submenuOrSingle(
         {
           id: "hand-off",
@@ -487,27 +471,8 @@ export function buildThreadActionMenuItems(
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   const menuItems: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
-    // The way back leads a popped-out thread's menu.
-    ...(state.canPopout && state.isPoppedOut
-      ? [
-          {
-            id: "popout" as const,
-            label: resolve(msg("Return to main window")),
-            icon: "square-arrow-down-left",
-          },
-        ]
-      : []),
     ...(state.canFind
       ? [{ id: "find" as const, label: resolve(msg("Find in thread")), icon: "text-search" }]
-      : []),
-    ...(state.canPopout && !state.isPoppedOut
-      ? [
-          {
-            id: "popout" as const,
-            label: resolve(msg("Pop out into window")),
-            icon: "square-arrow-out-up-right",
-          },
-        ]
       : []),
     ...(state.branch
       ? [{ ...newThreadOnBranchItem(state.branch, resolve), icon: "message-square-plus" }]

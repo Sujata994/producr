@@ -61,7 +61,6 @@ import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
-import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
 import { renderHtml } from "../DesktopHtml.ts";
 import connectingTemplate from "./connecting.html?raw";
 
@@ -109,9 +108,6 @@ const TITLEBAR_COLOR = "#01000000"; // #00000000 does not work correctly on Linu
 const TITLEBAR_LIGHT_SYMBOL_COLOR = "#1f2937";
 const TITLEBAR_DARK_SYMBOL_COLOR = "#f8fafc";
 const MAIN_WINDOW_BOUNDS_PERSIST_DEBOUNCE_MS = 500;
-// Wide enough for the right panel to sit beside the chat instead of opening as a sheet.
-const THREAD_POPOUT_SIZE = { width: 1080, height: 800 } as const;
-const THREAD_POPOUT_CASCADE_PX = 28;
 const DEVELOPMENT_LOAD_RETRY_DELAYS_MS = [100, 250, 500, 1_000, 2_000] as const;
 const RENDERER_RECOVERY_RELOAD_DELAY_MS = 500;
 const RENDERER_RECOVERY_MAX_ATTEMPTS = 3;
@@ -157,7 +153,7 @@ export class DesktopWindow extends Context.Service<
     readonly handleBackendNotReady: Effect.Effect<void>;
     readonly flushMainWindowBounds: Effect.Effect<void>;
     readonly prepareCaptureReveal: Effect.Effect<void>;
-    /** Brings forward the window a capture goes to: the working thread pop-out, or the main window. */
+    /** Brings forward the main window, which a capture goes to. */
     readonly activateForCapture: Effect.Effect<void, DesktopWindowError>;
     readonly dispatchMenuAction: (
       action: string,
@@ -168,13 +164,6 @@ export class DesktopWindow extends Context.Service<
     ) => Effect.Effect<void, DesktopWindowError>;
     // Electron zoom roles target focused guests; zoomMain must always target the app.
     readonly zoomMain: (direction: MainWindowZoomDirection) => Effect.Effect<void>;
-    /** Lets the app's next `window.open("about:blank", name)` become a thread pop-out window. */
-    readonly allowThreadPopout: (name: string) => Effect.Effect<void>;
-    readonly revealThreadPopout: (name: string) => Effect.Effect<void>;
-    /** The open thread pop-out window that was admitted under `name`. */
-    readonly threadPopout: (name: string) => Effect.Effect<Option.Option<Electron.BrowserWindow>>;
-    /** The thread pop-out the user last worked in, unless that was the main window. */
-    readonly workingThreadPopout: Effect.Effect<Option.Option<Electron.BrowserWindow>>;
     readonly runMainContentsCommand: (command: MainWindowContentsCommand) => Effect.Effect<void>;
     readonly syncAppearance: Effect.Effect<void>;
   }
@@ -259,38 +248,6 @@ function normalBoundsOnWindowDisplay(
     width,
     height,
   };
-}
-
-// Every pop-out opens at the same default place, where it would hide the one before it.
-// A step away from one pop-out must not fully cover a smaller one either.
-function cascadedPopoutBounds(
-  bounds: DisplayBounds,
-  openPopouts: readonly DisplayBounds[],
-  workArea: DisplayBounds,
-): DisplayBounds {
-  let { x, y } = bounds;
-  const coversPopout = () =>
-    openPopouts.some(
-      (open) =>
-        (Math.abs(open.x - x) < THREAD_POPOUT_CASCADE_PX &&
-          Math.abs(open.y - y) < THREAD_POPOUT_CASCADE_PX) ||
-        (open.x >= x &&
-          open.y >= y &&
-          open.x + open.width <= x + bounds.width &&
-          open.y + open.height <= y + bounds.height),
-    );
-  const tried = new Set<string>();
-  while (coversPopout()) {
-    const position = `${x},${y}`;
-    // Wrapped back to a place already tried, so no step finds a free one.
-    if (tried.has(position)) return bounds;
-    tried.add(position);
-    x += THREAD_POPOUT_CASCADE_PX;
-    y += THREAD_POPOUT_CASCADE_PX;
-    if (x + bounds.width > workArea.x + workArea.width) x = workArea.x;
-    if (y + bounds.height > workArea.y + workArea.height) y = workArea.y;
-  }
-  return { ...bounds, x, y };
 }
 
 function readDisplayBoundsOrEmpty(): readonly (DisplayBounds & Pick<Electron.Display, "id">)[] {
@@ -595,18 +552,6 @@ export const make = Effect.gen(function* () {
   );
   let flushMainWindowBounds: Effect.Effect<void> = Effect.void;
   let remoteRequestHeaderOwner: Electron.BrowserWindow | null = null;
-  // A thread pop-out is an empty window the main renderer draws into, so it shares that page's
-  // process and state. One IPC call from the app's top frame buys one window with that name.
-  const allowedThreadPopoutNames = new Set<string>();
-  const threadPopouts = new Map<string, Electron.BrowserWindow>();
-  // The same rule as `workingKey` in the page's threadPopoutStore, which picks a capture's thread.
-  let workingPopout: Electron.BrowserWindow | null = null;
-  const workingThreadPopout = Effect.sync(() =>
-    Option.filter(Option.fromNullishOr(workingPopout), (popout) => !popout.isDestroyed()),
-  );
-  // The theme as of the last sync, for the title bar of a pop-out opened after it.
-  let shouldUseDarkColors = false;
-
   const dismissConnectingSplash = Effect.gen(function* () {
     const splash = yield* Ref.getAndSet(splashWindowRef, Option.none());
     if (Option.isSome(splash) && !splash.value.isDestroyed()) {
@@ -635,10 +580,6 @@ export const make = Effect.gen(function* () {
       direction === "reset" ? 0 : webContents.getZoomLevel() + (direction === "in" ? 0.5 : -0.5),
     );
     if (environment.platform === "darwin") syncMacosWindowButtons(window);
-    for (const popout of threadPopouts.values()) {
-      popout.webContents.setZoomLevel(webContents.getZoomLevel());
-      if (environment.platform === "darwin") syncMacosWindowButtons(popout);
-    }
     // App zoom propagates to guests; restore each preview's own zoom.
     yield* previewManager.reapplyZoom();
   });
@@ -652,7 +593,7 @@ export const make = Effect.gen(function* () {
     const applicationUrl = getDesktopUrl(environment.isDevelopment);
     const iconPaths = yield* assets.iconPaths;
     const iconOption = getIconOption(iconPaths, environment.platform);
-    shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
+    const shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
     const persistedSettings = yield* desktopSettings.get;
     const persistedBounds = persistedSettings.mainWindowBounds;
     const displayBoundsResult = yield* Effect.sync(() => {
@@ -970,26 +911,7 @@ export const make = Effect.gen(function* () {
       }
       return { action: "deny" } as const;
     };
-    window.webContents.setWindowOpenHandler((details) => {
-      if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
-        return openWebLink(details);
-      }
-      const { workAreaSize } = Electron.screen.getDisplayMatching(window.getBounds());
-      return {
-        action: "allow",
-        overrideBrowserWindowOptions: {
-          width: Math.min(THREAD_POPOUT_SIZE.width, workAreaSize.width),
-          height: Math.min(THREAD_POPOUT_SIZE.height, workAreaSize.height),
-          minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
-          minHeight: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.height,
-          autoHideMenuBar: true,
-          backgroundColor: window.getBackgroundColor(),
-          ...iconOption,
-          // The chat draws its own header, like the main window.
-          ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
-        },
-      };
-    });
+    window.webContents.setWindowOpenHandler(openWebLink);
     // Chromium asks this before handing a navigation to an OS protocol handler, and grants it
     // when nothing answers. External links are opened through ElectronShell only.
     window.webContents.session.setPermissionRequestHandler((_contents, permission, callback) =>
@@ -1042,97 +964,11 @@ export const make = Effect.gen(function* () {
       // Hold focus until shortcut release so remaining repeats cannot reach the next app.
       concealWindow: () => {
         concealPendingQuitWindow(window);
-        for (const popout of threadPopouts.values()) {
-          concealPendingQuitWindow(popout);
-        }
       },
       quit: () => {
         void runPromise(electronApp.quit);
       },
     });
-    window.on("focus", () => {
-      workingPopout = null;
-    });
-    window.webContents.on("did-create-window", (popout, { frameName }) => {
-      if (threadPopouts.size > 0 && !popout.isFullScreen()) {
-        const bounds = popout.getBounds();
-        const cascaded = cascadedPopoutBounds(
-          bounds,
-          Array.from(threadPopouts.values(), (open) => open.getBounds()),
-          Electron.screen.getDisplayMatching(bounds).workArea,
-        );
-        if (!windowBoundsEqual(cascaded, bounds)) popout.setBounds(cascaded);
-      }
-      threadPopouts.set(frameName, popout);
-      if (popout.isFocused()) workingPopout = popout;
-      popout.on("focus", () => {
-        workingPopout = popout;
-      });
-      // The app runs in this window's page. A covered or minimized page stops its frames,
-      // timers and resize observers, which would freeze every pop-out it draws.
-      holdBackgroundThrottlingOff(window.webContents, "thread-popouts", true);
-      popout.webContents.setZoomLevel(window.webContents.getZoomLevel());
-      popout.webContents.on("zoom-changed", (_event, direction) => {
-        if (window.isDestroyed()) return;
-        runFork(zoomWindow(window, direction));
-      });
-      if (environment.platform === "darwin") {
-        syncMacosWindowButtons(popout);
-        // The page that draws the pop-out runs in this window, so it hears the pop-out's state here.
-        // A pop-out opened from a full screen window starts full screen without an enter event.
-        // The page subscribes in the same task as `window.open`, so this message cannot beat it.
-        if (popout.isFullScreen()) {
-          window.webContents.send(WINDOW_FULLSCREEN_STATE_CHANNEL, true, frameName);
-        }
-        popout.on("enter-full-screen", () => {
-          if (!window.isDestroyed()) {
-            window.webContents.send(WINDOW_FULLSCREEN_STATE_CHANNEL, true, frameName);
-          }
-        });
-        fitUnmaximizedWindowAfterDisplayRemoval(
-          popout,
-          () => Electron.screen.getDisplayMatching(popout.getBounds()).id,
-        );
-        popout.on("leave-full-screen", () => {
-          syncMacosWindowButtons(popout);
-          if (!window.isDestroyed()) {
-            window.webContents.send(WINDOW_FULLSCREEN_STATE_CHANNEL, false, frameName);
-          }
-        });
-      }
-      if (environment.platform === "win32") {
-        const readPopoutState = makeWindowStateReader(popout, null);
-        readPopoutState();
-        popout.on("resize", readPopoutState);
-        popout.on("move", readPopoutState);
-        popout.on("maximize", readPopoutState);
-        popout.on("unmaximize", readPopoutState);
-        returnToDisplayAfterRestore(popout, readPopoutState);
-      }
-      popout.webContents.setWindowOpenHandler(openWebLink);
-      installWindowInputHandlers(popout);
-      if (isWsl) WslImagePaste.trackWslImagePaste(popout.webContents);
-      // The document must stay the empty one the app draws into.
-      popout.webContents.on("will-navigate", (event, url) => {
-        event.preventDefault();
-        if (Option.isSome(ElectronShell.parseSafeExternalUrl(url))) {
-          void runPromise(electronShell.openExternal(url));
-        }
-      });
-      popout.once("closed", () => {
-        threadPopouts.delete(frameName);
-        if (workingPopout === popout) workingPopout = null;
-        if (threadPopouts.size === 0 && !window.isDestroyed()) {
-          holdBackgroundThrottlingOff(window.webContents, "thread-popouts", false);
-        }
-      });
-    });
-    // A pop-out is empty once the page that draws it reloads, crashes or closes.
-    const closeThreadPopouts = () => {
-      for (const popout of threadPopouts.values()) popout.destroy();
-    };
-    // A committed load replaces the page. A link that `will-navigate` cancels does not.
-    window.webContents.on("did-navigate", closeThreadPopouts);
     function installWindowInputHandlers(targetWindow: Electron.BrowserWindow) {
       const altMenuTap =
         environment.platform === "darwin"
@@ -1272,7 +1108,7 @@ export const make = Effect.gen(function* () {
         }),
       );
     });
-    // While a pop-out holds throttling off, this page reads as visible even when minimized or hidden.
+    // While a browser tab capture holds throttling off, this page reads as visible even when minimized or hidden.
     const sendHiddenState = () => {
       if (window.isDestroyed()) return;
       window.webContents.send(
@@ -1391,7 +1227,6 @@ export const make = Effect.gen(function* () {
       },
     );
     window.webContents.on("render-process-gone", (_event, details) => {
-      closeThreadPopouts();
       const recoverable =
         details.reason === "crashed" ||
         details.reason === "oom" ||
@@ -1487,7 +1322,6 @@ export const make = Effect.gen(function* () {
     }
 
     window.on("closed", () => {
-      closeThreadPopouts();
       if (!backendHasStarted) mainClosedDuringStartup = true;
       clearDevelopmentLoadRetry();
       clearBoundsPersist();
@@ -1677,21 +1511,13 @@ export const make = Effect.gen(function* () {
     ensureMain: ensureMain.pipe(Effect.flatMap(requireWindow)),
     revealOrCreateMain,
     prepareCaptureReveal: Effect.gen(function* () {
-      const popout = yield* workingThreadPopout;
-      if (Option.isSome(popout)) {
-        yield* electronWindow.prepareReveal(popout.value);
-        return;
-      }
       const existingWindow = yield* currentMainWindow;
       if (Option.isSome(existingWindow) && !pendingMainReveals.has(existingWindow.value)) {
         yield* electronWindow.prepareReveal(existingWindow.value);
       }
     }),
     activate,
-    activateForCapture: Effect.gen(function* () {
-      const popout = yield* workingThreadPopout;
-      yield* Option.isSome(popout) ? electronWindow.reveal(popout.value) : activate;
-    }).pipe(Effect.withSpan("desktop.window.activateForCapture")),
+    activateForCapture: activate.pipe(Effect.withSpan("desktop.window.activateForCapture")),
     createMainIfBackendReady,
     showConnectingSplash,
     handleBackendReady: Effect.fn("desktop.window.handleBackendReady")(function* (httpBaseUrl) {
@@ -1715,12 +1541,9 @@ export const make = Effect.gen(function* () {
         event: event.type,
         captureId: "id" in event ? (event.id ?? null) : null,
       });
-      const started = event.type === "started";
-      const popout = started ? yield* workingThreadPopout : Option.none();
       yield* dispatchRendererEvent(SNAP_SHOT_EVENT_CHANNEL, event, {
-        reveal: started && Option.isNone(popout),
+        reveal: event.type === "started",
       });
-      if (Option.isSome(popout)) yield* electronWindow.reveal(popout.value);
     }),
     zoomMain: Effect.fn("desktop.window.zoomMain")(function* (direction) {
       yield* Effect.annotateCurrentSpan({ direction });
@@ -1730,20 +1553,6 @@ export const make = Effect.gen(function* () {
       }
       yield* zoomWindow(window.value, direction);
     }),
-    allowThreadPopout: Effect.fn("desktop.window.allowThreadPopout")(function* (name) {
-      yield* Effect.sync(() => {
-        allowedThreadPopoutNames.add(name);
-      });
-    }),
-    revealThreadPopout: Effect.fn("desktop.window.revealThreadPopout")(function* (name) {
-      const popout = threadPopouts.get(name);
-      if (popout && !popout.isDestroyed()) yield* electronWindow.reveal(popout);
-    }),
-    threadPopout: Effect.fn("desktop.window.threadPopout")(function* (name) {
-      const popout = yield* Effect.sync(() => threadPopouts.get(name));
-      return Option.filter(Option.fromNullishOr(popout), (open) => !open.isDestroyed());
-    }),
-    workingThreadPopout,
     runMainContentsCommand: Effect.fn("desktop.window.runMainContentsCommand")(function* (command) {
       yield* Effect.annotateCurrentSpan({ command });
       // A focused OAuth popup must not receive the app's Reload command.
@@ -1755,14 +1564,10 @@ export const make = Effect.gen(function* () {
       else webContents.toggleDevTools();
     }),
     syncAppearance: Effect.gen(function* () {
-      shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
+      const shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
       yield* electronWindow.syncAllAppearance((window, { titleBarOverlay }) =>
         syncWindowAppearance(window, titleBarOverlay, shouldUseDarkColors, environment.platform),
       );
-      // Chromium makes a pop-out's window, so ElectronWindow does not know it has an overlay.
-      for (const popout of threadPopouts.values()) {
-        yield* syncWindowAppearance(popout, true, shouldUseDarkColors, environment.platform);
-      }
     }).pipe(Effect.withSpan("desktop.window.syncAppearance")),
   });
 });

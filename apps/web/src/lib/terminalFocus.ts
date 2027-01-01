@@ -1,9 +1,8 @@
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
-import { isThreadPoppedOut } from "../threadPopoutStore";
 
 export type TerminalFocusOwner = "drawer" | "right-panel";
 
@@ -161,11 +160,7 @@ export function restoreFocusOnThreadEnter(
   };
   const isActiveSideChat = (sideChatId: string | undefined) => {
     const surface = activePanelSurface();
-    return (
-      surface?.kind === "thread" &&
-      surface.threadId === sideChatId &&
-      !isThreadPoppedOut(scopeThreadRef(threadRef.environmentId, surface.threadId))
-    );
+    return surface?.kind === "thread" && surface.threadId === sideChatId;
   };
   const remember = () => {
     const element = content.root.ownerDocument.activeElement;

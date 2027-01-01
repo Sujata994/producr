@@ -24,8 +24,6 @@ export type TurnFoldReplyEntry =
   | { readonly kind: "steer" }
   /** A settled subagent wake run folded into this turn starts here. */
   | { readonly kind: "wake" }
-  /** A wake notice folded into this turn while brief background updates fold once replaced. */
-  | { readonly kind: "background-wake" }
   | { readonly kind: "question-answer" }
   | { readonly kind: "interactive-pause" }
   | { readonly kind: "reasoning" }
@@ -49,7 +47,6 @@ type AssistantReply = Extract<TurnFoldReplyEntry, { readonly kind: "assistant" }
 
 const RICH_STRUCTURE_RE = /(?:^#{1,6}\s+\S|^```|^\|.+\|\s*$)/m;
 const LIST_ITEM_RE = /^\s*(?:[-*+]|\d+\.)\s+\S/gm;
-const IMAGE_RE = /!\[[^\]]*\]/;
 
 const QUESTION_TOOL_RE = /(?:^|[\s._:/-])(?:askuserquestion|ask_question)$/i;
 const INTERACTIVE_PAUSE_TOOL_RE =
@@ -192,86 +189,22 @@ export function isSubstantiveReply(reply: { readonly text: string }): boolean {
   return text.length >= 120 && !isShortInterimNarration(text);
 }
 
-function isBriefUpdate(reply: AssistantReply): boolean {
-  const text = reply.text.trim();
-  return (
-    reply.hasAttachments !== true &&
-    text.length < TURN_FOLD_CLASSIFICATION_TEXT_MAX_CHARS &&
-    !IMAGE_RE.test(text)
-  );
-}
-
-/**
- * Brief replies from wake runs that a later run's reply replaced. The first reply after a prompt,
- * steer or answered question never counts, even when a wake had to deliver it. Progress notes replace nothing until
- * their run ends, so the update a user steered after reading stays.
- */
-export function selectSupersededTurnFoldUpdateIds(
-  entries: ReadonlyArray<TurnFoldReplyEntry>,
-): ReadonlySet<string> {
-  const superseded = new Set<string>();
-  let answered = false;
-  let inWakeRun = false;
-  let replied = false;
-  let runUpdates: string[] = [];
-  let earlierUpdates: string[] = [];
-  const endRun = () => {
-    if (!replied) return;
-    for (const id of earlierUpdates) superseded.add(id);
-    earlierUpdates = runUpdates;
-    runUpdates = [];
-    replied = false;
-  };
-  for (const entry of entries) {
-    if (entry.kind === "background-wake") {
-      endRun();
-      inWakeRun = answered;
-    } else if (entry.kind === "steer" || entry.kind === "question-answer") {
-      answered = inWakeRun = replied = false;
-      runUpdates = [];
-      earlierUpdates = [];
-    } else if (
-      entry.kind === "assistant" &&
-      !isAsyncAssistantReply(entry) &&
-      entry.phase !== "commentary"
-    ) {
-      answered = replied = true;
-      if (inWakeRun && isBriefUpdate(entry)) runUpdates.push(entry.id);
-    }
-  }
-  endRun();
-  return superseded;
-}
-
 /**
  * Replies a collapsed turn keeps visible besides its last one: mid-turn async
  * notifications, the reply before an answered question, the reply a steer
  * responded to, the answer a wake followed, and the answer a short sign-off
- * followed. `superseded` holds the background updates that may fold.
+ * followed.
  */
 export function selectRetainedTurnFoldAssistantIds(
   entries: ReadonlyArray<TurnFoldReplyEntry>,
   onUnread?: TurnFoldUnreadHandler,
-  superseded?: ReadonlySet<string>,
 ): ReadonlySet<string> {
   const retained = new Set<string>();
-  let runReplyIndex = -1;
-  let runNoteId: string | null = null;
-  let userReplied = false;
   for (const [index, entry] of entries.entries()) {
     if (isAsyncAssistantReply(entry)) {
       retained.add(entry.id);
       continue;
     }
-    if (entry.kind === "assistant") {
-      // A run can end on a progress note. A short one never takes the answer's place.
-      if (entry.phase !== "commentary") {
-        runReplyIndex = index;
-        userReplied = false;
-      }
-      runNoteId = entry.phase === "commentary" && !isBriefUpdate(entry) ? entry.id : null;
-    }
-    if (entry.kind === "steer" || entry.kind === "question-answer") userReplied = true;
     if (entry.kind === "question-answer") {
       const reply = replyBefore(
         entries,
@@ -306,21 +239,6 @@ export function selectRetainedTurnFoldAssistantIds(
         retained.add(reply.id);
       }
     }
-    if (entry.kind === "background-wake") {
-      const reply = entries[runReplyIndex];
-      const answer = answerBeforeSignOff(entries, runReplyIndex, onUnread);
-      if (answer !== null && !superseded?.has(answer.id)) retained.add(answer.id);
-      if (
-        reply?.kind === "assistant" &&
-        !superseded?.has(reply.id) &&
-        !(userReplied && isBriefUpdate(reply))
-      ) {
-        retained.add(reply.id);
-      }
-      if (runNoteId !== null) retained.add(runNoteId);
-      runReplyIndex = -1;
-      runNoteId = null;
-    }
   }
 
   const answer = answerBeforeSignOff(
@@ -328,7 +246,7 @@ export function selectRetainedTurnFoldAssistantIds(
     findTerminalTurnFoldAssistantIndex(entries),
     onUnread,
   );
-  if (answer !== null && !superseded?.has(answer.id)) retained.add(answer.id);
+  if (answer !== null) retained.add(answer.id);
   return retained;
 }
 
@@ -345,7 +263,7 @@ function answerBeforeSignOff(
   let housekeepingTools = 0;
   let workItems = 0;
   const reply = replyBefore(entries, signOffIndex, (skipped) => {
-    if (skipped.kind === "wake" || skipped.kind === "background-wake") return true;
+    if (skipped.kind === "wake") return true;
     if (skipped.kind === "assistant") {
       return isAsyncAssistantReply(skipped) || skipped.text.trim().length < MIN_ANSWER_LENGTH;
     }

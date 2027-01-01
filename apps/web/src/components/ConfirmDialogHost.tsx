@@ -1,8 +1,7 @@
 import { msg, T, useMessages } from "gt-react";
 import { useSyncExternalStore } from "react";
 
-import { confirmDialogsFor } from "../confirmDialog";
-import { useOwnerWindow } from "../lib/ownerWindow";
+import { confirmDialogs } from "../confirmDialog";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -60,7 +59,7 @@ export function resolveConfirmDialogCopy(
 
 export function ConfirmDialogHost() {
   const m = useMessages();
-  const queue = confirmDialogsFor(useOwnerWindow());
+  const queue = confirmDialogs;
   const state = useSyncExternalStore(queue.subscribe, queue.read, queue.read);
 
   const copy = resolveConfirmDialogCopy(state.status === "idle" ? "" : state.message, m);

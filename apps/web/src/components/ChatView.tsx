@@ -239,7 +239,6 @@ import { PopoverCreateHandle } from "./ui/popover";
 import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
-  withoutConversationSurfaces,
   useRightPanelStore,
 } from "../rightPanelStore";
 import { isPreviewSupportedInRuntime } from "../previewStateStore";
@@ -283,7 +282,6 @@ import {
   lockSelectionDuringTimelineDrag,
   TIMELINE_SELECTION_DRAG_LOCK_CLASS,
 } from "~/lib/timelineSelectionDragLock";
-import { useThreadPopoutStore } from "~/threadPopoutStore";
 import {
   NO_PROVIDER_MODEL_SELECTION,
   providerInstanceEntriesFor,
@@ -635,9 +633,6 @@ export default function ChatView(props: ChatViewProps) {
   } = props;
   const embedded = parentPanel !== undefined;
   const view = useOwnerWindow();
-  // A thread pop-out draws the whole workspace in its own window. It is pinned to its thread:
-  // only the main window's chat follows the app's route and takes app-wide actions.
-  const poppedOut = !embedded && view !== window;
   const panelHostWorktreePath = useQuietThreadShellSelector(
     parentPanel?.hostRef ?? null,
     selectShellWorktreePath,
@@ -855,16 +850,9 @@ export default function ChatView(props: ChatViewProps) {
   // thread once more before the route's params change.
   const routeCitationHref = useLocation({ select: selectAssistantCitationHref });
   const routeCitationKey = useLocation({ select: selectAssistantCitationKey });
-  // A pop-out's quote is its own: the URL belongs to the main window.
-  const popoutCitation = useThreadPopoutStore((state) =>
-    poppedOut ? state.citations[routeThreadKey] : undefined,
-  );
-  const routeCitation =
+  const locationCitation =
     routeCitationHref === null ? null : assistantCitationFromLocation(routeCitationHref);
-  const locationCitation = poppedOut ? (popoutCitation?.citation ?? null) : routeCitation;
-  const citationActivation = poppedOut
-    ? (popoutCitation?.activation ?? "")
-    : (routeCitationKey ?? routeCitationHref ?? "");
+  const citationActivation = routeCitationKey ?? routeCitationHref ?? "";
   const citationRequest = (
     locationCitation &&
     locationCitation.environmentId === environmentId &&
@@ -872,11 +860,7 @@ export default function ChatView(props: ChatViewProps) {
       ? { citation: locationCitation, key: citationActivation }
       : null
   ) as AssistantCitationRequest | null;
-  useSideChatCitationReveal(
-    embedded || poppedOut ? null : routeThreadRef,
-    locationCitation,
-    citationActivation,
-  );
+  useSideChatCitationReveal(embedded ? null : routeThreadRef, locationCitation, citationActivation);
   const citationHistory = useCitedHistory(citationRequest);
   const { resolvedTheme } = useTheme();
   const composerRuntimeMode = useComposerDraftStore(
@@ -1318,12 +1302,9 @@ export default function ChatView(props: ChatViewProps) {
   if (anchorRunSettled) {
     setTimelineAnchor({ threadKey: activeThreadKey, messageId: null });
   }
-  const storedRightPanelState = useRightPanelStore((state) =>
+  const rightPanelState = useRightPanelStore((state) =>
     selectThreadRightPanelState(state.byThreadKey, activeThreadRef),
   );
-  const rightPanelState = poppedOut
-    ? withoutConversationSurfaces(storedRightPanelState)
-    : storedRightPanelState;
   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
   const activeRightPanelSurface = rightPanelState.isOpen
     ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
@@ -1347,7 +1328,7 @@ export default function ChatView(props: ChatViewProps) {
   // store's own object. An object built in this render is new each time, and renders forever.
   const rightPanelPresence = usePanelPresence(
     rightPanelOpen && activeThreadRef !== null,
-    storedRightPanelState,
+    rightPanelState,
     panelAnimationsActive,
     activeThreadKey,
     panelAnimationDurationMs,
@@ -1357,10 +1338,7 @@ export default function ChatView(props: ChatViewProps) {
     shouldUsePlanSidebarSheet && rightPanelPresent && rightPanelOpen;
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
-  const renderedRightPanelState =
-    rightPanelPresence.value !== null && poppedOut
-      ? withoutConversationSurfaces(rightPanelPresence.value)
-      : rightPanelPresence.value;
+  const renderedRightPanelState = rightPanelPresence.value;
   const renderedRightPanelSurfaces = renderedRightPanelState?.surfaces ?? [];
   const renderedRightPanelSurface =
     renderedRightPanelSurfaces.find(
@@ -2492,7 +2470,6 @@ export default function ChatView(props: ChatViewProps) {
   useProactivePanels({
     threadRef: isServerThread && !embedded ? activeThreadRef : null,
     enabled: settings.proactivePanelsEnabled && !shouldUsePlanSidebarSheet && !embedded,
-    poppedOut,
     settingsHydrated: clientSettingsHydrated,
     threadDetailLoading,
     runningTurnId: activeRunningTurnId,
@@ -3364,7 +3341,6 @@ export default function ChatView(props: ChatViewProps) {
   }
 
   const getShortcutContext = (target?: EventTarget | null) => {
-    // Each window has its own focus: a thread pop-out's terminal and panel are in its window.
     const activeElement = ownerDocument.activeElement;
     const eventTarget = target === undefined ? activeElement : target;
     return {
@@ -3509,7 +3485,7 @@ export default function ChatView(props: ChatViewProps) {
   // main window, so they are the main chat's.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to desktop bridge menu actions that toggle or close the right panel
   useEffect(() => {
-    if (embedded || backgroundThread || poppedOut) return;
+    if (embedded || backgroundThread) return;
     return window.desktopBridge?.onMenuAction((action) => {
       if (action === "terminal.toggle") toggleTerminalVisibilityStable();
       else if (action === "rightPanel.toggle") toggleRightPanelStable();
@@ -3522,7 +3498,6 @@ export default function ChatView(props: ChatViewProps) {
   }, [
     embedded,
     backgroundThread,
-    poppedOut,
     toggleTerminalVisibilityStable,
     toggleRightPanelStable,
     toggleRightPanelMaximizedStable,
@@ -3537,8 +3512,6 @@ export default function ChatView(props: ChatViewProps) {
   // Side chats do not nest or start from subagents, and older servers would fork a listed thread.
   const sideChatsOffered =
     !embedded &&
-    // A pop-out shows one conversation.
-    !poppedOut &&
     canOperateThread &&
     activeThread?.lineage.sideChat !== true &&
     !isSubagentThread &&
@@ -3566,17 +3539,15 @@ export default function ChatView(props: ChatViewProps) {
           ? gt`Side chats are not ready yet. Try again in a moment.`
           : serverConfig.environment.capabilities.sideChats !== true
             ? gt`Update this environment's Producr server to use side chats.`
-            : poppedOut
-              ? gt`Return to the main window to start a side chat.`
-              : sideChatsOffered && !isServerThread
-                ? gt`Side chats start after the first message.`
-                : sideChat.available &&
-                    orchestrationV2WorktreePending(
-                      activeThread?.worktreePath ?? null,
-                      serverProjection?.runs ?? [],
-                    )
-                  ? gt`Available once the thread's worktree is set up.`
-                  : null;
+            : sideChatsOffered && !isServerThread
+              ? gt`Side chats start after the first message.`
+              : sideChat.available &&
+                  orchestrationV2WorktreePending(
+                    activeThread?.worktreePath ?? null,
+                    serverProjection?.runs ?? [],
+                  )
+                ? gt`Available once the thread's worktree is set up.`
+                : null;
   const openSideChatStable = useStableCallback(() => void sideChat.open());
   // The citation goes to the side chat's own draft, unsent; this thread's draft stays as it is.
   const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
@@ -4293,8 +4264,7 @@ export default function ChatView(props: ChatViewProps) {
               originThreadEnvironmentId={originRef?.environmentId}
               originThreadId={originRef?.threadId}
               rightPanelOpen={inlineRightPanelOwnsTitleBar}
-              // A pop-out is pinned to its thread, so its project is a label there.
-              {...(poppedOut ? {} : { onNewThreadInProject: handleNewThreadInActiveProjectStable })}
+              onNewThreadInProject={handleNewThreadInActiveProjectStable}
               {...(activeDraftLogicalProjectKey
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
@@ -5061,9 +5031,7 @@ export default function ChatView(props: ChatViewProps) {
           filesHead={filesHead}
         />
       )}
-      {embedded || backgroundThread || poppedOut ? null : (
-        <ThreadHandoffFollower shell={activeThreadShell} />
-      )}
+      {embedded || backgroundThread ? null : <ThreadHandoffFollower shell={activeThreadShell} />}
       <ThreadVisitWatermark threadRef={routeThreadRef} />
       <ExpandedImageDialogHost
         threadKey={routeThreadKey}

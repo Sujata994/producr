@@ -11,7 +11,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGuestShare } from "@t3tools/contracts/guestShare";
 import { msg, T, useGT, plural, part } from "gt-react";
 import { CheckIcon, CopyIcon, UserIcon } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import * as Atom from "effect/reactivity/Atom";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -22,7 +22,6 @@ import { environmentThreadDetails, threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { cn } from "~/lib/utils";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
-import { DialogWindow } from "../DialogWindow";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -58,9 +57,9 @@ export function GuestShareDialogHost() {
   if (request === null) return null;
   const close = () => guestShareDialog.close(request);
   return (
-    <DialogWindow key={request.id} onWindowClosed={close}>
+    <Fragment key={request.id}>
       <GuestShareDialog threadRef={request.threadRef} onClose={close} />
-    </DialogWindow>
+    </Fragment>
   );
 }
 
@@ -138,7 +137,6 @@ function GuestShareDialog({
           {state.status === "created" ? (
             <div className="flex items-center gap-2">
               <Input
-                data-broadcast-field
                 readOnly
                 aria-label={gt`Guest link`}
                 value={state.url}

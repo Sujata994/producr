@@ -3,12 +3,10 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { resolveConfirmDialogCopy } from "./components/ConfirmDialogHost";
 import {
-  confirmDialogsFor,
+  confirmDialogs as main,
   requestConfirmDialog,
   resetConfirmDialogForTests,
 } from "./confirmDialog";
-
-const main = confirmDialogsFor(globalThis.window);
 
 function requireConfirmation(confirmation: Promise<boolean> | undefined): Promise<boolean> {
   if (!confirmation) {
@@ -54,20 +52,12 @@ describe("confirm dialog coordinator", () => {
     unregister();
   });
 
-  it("cancels every unanswered request in a closed window and leaves main alone", async () => {
-    const view = {} as Window;
-    const popout = confirmDialogsFor(view);
-    const closeMain = main.subscribe(() => {});
-    const closePopout = popout.subscribe(() => {});
-    const keep = requireConfirmation(requestConfirmDialog("Continue?"));
-    const first = requireConfirmation(requestConfirmDialog("Close terminal?", undefined, view));
-    const second = requireConfirmation(requestConfirmDialog("Delete worktree?", undefined, view));
-    closePopout();
+  it("cancels every unanswered request when its host goes away", async () => {
+    const closeHost = main.subscribe(() => {});
+    const first = requireConfirmation(requestConfirmDialog("Close terminal?"));
+    const second = requireConfirmation(requestConfirmDialog("Delete worktree?"));
+    closeHost();
     await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
-    expect(main.read()).toMatchObject({ status: "confirming", message: "Continue?" });
-    main.respond(main.read(), true);
-    await expect(keep).resolves.toBe(true);
-    closeMain();
   });
 });
 

@@ -58,10 +58,7 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 import { titleRegenerationToast } from "../threadTitleRegenerationToast";
 import { newMessageId } from "~/lib/utils";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { getClientSettings } from "../../hooks/useSettings";
-import { eventDocument, useOwnerWindow } from "../../lib/ownerWindow";
-import { popOutThread, useReturnToMainWindow } from "../../threadPopoutActions";
-import { threadPopoutsSupported } from "../../threadPopoutStore";
+import { eventDocument } from "../../lib/ownerWindow";
 import { composerDraftHasUserContent, useComposerDraftStore } from "../../composerDraftStore";
 import { useEnvironmentScope, useEnvironmentScopeDenied } from "~/state/session";
 import { readLinkedThreadOpen } from "../../state/linkedThreadView";
@@ -212,10 +209,8 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const messages = useMessages();
   const locale = useFormattingLocale();
   const navigate = useNavigate();
-  const view = useOwnerWindow();
   const router = useRouter();
   const { settleThread, pinThread, confirmAndUnpinThread, markThreadUnread } = useThreadActions();
-  const returnToMainWindow = useReturnToMainWindow();
   const canWriteSourceControl = useEnvironmentScope(environmentId, AuthSourceControlWriteScope);
   const canTriageThread = !useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
   const switchGitRef = useAtomCommand(vcsEnvironment.switchRef, { reportFailure: false });
@@ -585,7 +580,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       });
       return;
     }
-    const routeRef = resolveThreadOpenRoute(threadRef, shell, view !== window);
+    const routeRef = resolveThreadOpenRoute(threadRef, shell);
     if (scopedThreadKey(routeRef) === routeThreadKey) return;
     void navigate({
       to: "/$environmentId/$threadId",
@@ -826,18 +821,6 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
             : messages(msg("Failed to pin thread")),
         ),
       );
-    },
-    // In the main window it opens the thread's own window; in that window it is the way back.
-    "thread.popout": ({ event }) => {
-      if (eventDocument(event).querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null)
-        return false;
-      // An unsent draft has no thread to move.
-      if (!threadPopoutsSupported || !activeThreadShell || !activeThreadRef) return false;
-      if (returnToMainWindow === null && !getClientSettings().threadPopoutWindowsEnabled)
-        return false;
-      if (event.repeat) return;
-      if (returnToMainWindow) returnToMainWindow();
-      else popOutThread(activeThreadRef, messages);
     },
     "thread.regenerateTitle": ({ event }) => {
       if (eventDocument(event).querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null)

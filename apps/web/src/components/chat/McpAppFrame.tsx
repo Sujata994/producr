@@ -37,7 +37,6 @@ import { Button } from "~/components/ui/button";
 import { isElectron } from "~/env";
 
 import { cn, randomUUID } from "~/lib/utils";
-import { useOwnerWindow } from "~/lib/ownerWindow";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
 import { readThreadShell } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
@@ -182,12 +181,10 @@ export function McpAppFrame(props: {
   });
 
   const navigate = useNavigate();
-  const view = useOwnerWindow();
   const openLink = useOpenLink(scopeThreadRef(props.environmentId, props.conversationThreadId));
   // Read live values without rebuilding the host and losing the app session.
   const readLive = useStableCallback(() => ({
     navigate,
-    fromPopout: view !== window,
     openLink,
     theme,
     width,
@@ -339,12 +336,10 @@ export function McpAppFrame(props: {
         if (link !== null && (link.environmentId ?? environmentId) === environmentId) {
           const candidates = threadLinkCandidates(link, environmentId);
           const ref = candidates.find((ref) => readThreadShell(ref) !== null) ?? candidates[0]!;
-          const { navigate, fromPopout } = readLive();
+          const { navigate } = readLive();
           void navigate({
             to: "/$environmentId/$threadId",
-            params: buildThreadRouteParams(
-              resolveThreadOpenRoute(ref, readThreadShell(ref), fromPopout),
-            ),
+            params: buildThreadRouteParams(resolveThreadOpenRoute(ref, readThreadShell(ref))),
           });
           return;
         }

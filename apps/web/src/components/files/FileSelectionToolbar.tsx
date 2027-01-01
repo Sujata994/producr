@@ -19,7 +19,7 @@ import {
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
 
-import { dismissChatOverlaysIn } from "../chat/dismissChatOverlaysIn";
+import { dismissChatOverlaysForComposer } from "../chat/dismissChatOverlaysForComposer";
 import { Button } from "../ui/button";
 import { usePortalContainer } from "../ui/portal-container";
 
@@ -237,7 +237,7 @@ export function FileSelectionToolbar({
     dismiss();
     if (!range) return;
     onQuote(range);
-    dismissChatOverlaysIn(view);
+    dismissChatOverlaysForComposer();
   };
 
   const handleComment = () => {

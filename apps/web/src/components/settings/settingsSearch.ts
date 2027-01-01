@@ -4,7 +4,6 @@ import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts/keybindings";
-import { hiddenSettingsTitle } from "@t3tools/client-runtime/hidden-settings";
 import { languageSearchTerms } from "@t3tools/client-runtime/locales";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
@@ -80,8 +79,6 @@ export interface SettingsSearchItem {
   readonly peerLinksOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
-  /** Listed only while the hidden Labs section shows. */
-  readonly hiddenOnly?: boolean;
   readonly textGeneratorsOnly?: boolean;
   readonly secondary?: boolean;
   readonly requiresThreadAutoSettlement?: boolean;
@@ -99,7 +96,6 @@ export interface SettingsSearchAvailability {
   readonly hasPeerLinkHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
-  readonly hiddenSettingsVisible?: boolean;
   /** An environment without a provider allow-list, which hides text generators. */
   readonly hasTextGeneratorsEnvironment?: boolean;
   readonly hasPrimaryEnvironment?: boolean;
@@ -569,26 +565,6 @@ const SETTINGS_ROWS = [
     // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
     targetId: "boring-sidebar",
     searchTerms: [msg("boring sidebar folder rows multiline branch pull request details")],
-  },
-  {
-    id: "broadcast-mode",
-    title: msg("Broadcast mode"),
-    to: "/settings/labs",
-    searchTerms: [msg("streaming screen sharing privacy secrets")],
-  },
-  {
-    id: "thread-popout-windows",
-    title: msg("Thread pop-out windows"),
-    to: "/settings/labs",
-    searchTerms: [msg("beta popout pop out detach floating standalone thread window")],
-    desktopOnly: true,
-  },
-  {
-    id: "fold-background-updates",
-    title: msg("Fold background updates"),
-    to: "/settings/labs",
-    hiddenOnly: true,
-    searchTerms: [msg("beta collapse hide subagent review pull request watch status replies chat")],
   },
 
   {
@@ -1953,8 +1929,6 @@ const SETTINGS_SUBSECTIONS = {
   beta: {
     title: msg("Beta"),
     rows: [
-      "broadcast-mode",
-      "thread-popout-windows",
       "guest-links",
       "workflows-beta",
       "background-compaction-beta",
@@ -1962,7 +1936,6 @@ const SETTINGS_SUBSECTIONS = {
       "delete-old-tool-calls",
     ],
   },
-  "hidden-settings": { title: hiddenSettingsTitle, rows: ["fold-background-updates"] },
   about: {
     title: msg("App"),
     rows: ["app-version", "update-track", "cli-command", "mobile-app", "welcome-page"],
@@ -2151,7 +2124,6 @@ export function filterAvailableSettingsSearchItems(
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
-      (!item.hiddenOnly || availability.hiddenSettingsVisible === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true),
   );

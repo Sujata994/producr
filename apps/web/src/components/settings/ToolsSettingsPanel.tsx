@@ -217,7 +217,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
                           void navigate({
                             to: "/$environmentId/$threadId",
                             params: buildThreadRouteParams(
-                              resolveThreadOpenRoute(ref, readThreadShell(ref), false),
+                              resolveThreadOpenRoute(ref, readThreadShell(ref)),
                             ),
                           });
                         }}

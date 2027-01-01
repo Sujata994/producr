@@ -280,9 +280,7 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
               tooltipText={gt`Link created at ${{ time: formatAccessTimestamp(pairingLink.createdAt, timestampFormat) }}`}
               dotClassName="bg-warning"
             />
-            <h3 data-broadcast-private className="text-sm font-medium text-foreground">
-              {primaryLabel}
-            </h3>
+            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
           </div>
           <p className="text-xs text-muted-foreground">
             <SharedTooltipTrigger render={<span />} label={expiresAbsolute}>
@@ -368,7 +366,6 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
               </DialogHeader>
               <DialogPanel>
                 <Textarea
-                  data-broadcast-field
                   readOnly
                   value={revealValue}
                   rows={isRevealValueUrl ? 4 : 3}
@@ -460,10 +457,7 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
             <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5">
               <SharedTooltipTrigger
                 render={
-                  <code
-                    data-broadcast-private
-                    className="min-w-0 flex-1 truncate font-mono text-2xs text-muted-foreground"
-                  >
+                  <code className="min-w-0 flex-1 truncate font-mono text-2xs text-muted-foreground">
                     {qrPairingUrl}
                   </code>
                 }
@@ -634,7 +628,6 @@ export const CreatePairingLink = memo(function CreatePairingLink({
                 <T>Client label (optional)</T>
               </span>
               <Input
-                data-broadcast-field
                 value={pairingLabel}
                 onChange={(event) => setPairingLabel(event.target.value)}
                 placeholder={gt`e.g. Living room iPad`}

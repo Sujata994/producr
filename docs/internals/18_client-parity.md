@@ -13,7 +13,7 @@ A new feature, or a change to something a user does or sees, ships on every clie
 
 Leaving a client out needs a reason in the PR's **Surfaces** section, and only these count:
 
-- Desktop and web: Electron windows and pop-outs, desktop install and update flows, hover.
+- Desktop and web: Electron windows, desktop install and update flows, hover.
 - Mobile (may skip web and desktop): haptics, widgets, Live Activities, camera, swipe gestures, native navigation.
 - Any client: it does not have the changed feature at all (a fix to a settings page that client never had). Name the feature and entry point it lacks; reviewers check it. A _new_ feature never uses this reason: it is built on every client.
 

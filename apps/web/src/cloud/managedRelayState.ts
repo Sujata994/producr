@@ -38,7 +38,6 @@ import { useSyncExternalStore } from "react";
 import { isElectron } from "../env";
 import { readLocalStorageValue, writeLocalStorageValue } from "../hooks/useLocalStorage";
 import { getDocumentActivity, subscribeDocumentActivity } from "../lib/documentActivity";
-import { useWorkingThreadPopout } from "../threadPopoutStore";
 import { runtime } from "../lib/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { relayEnvironmentDiscovery } from "../state/relay";
@@ -129,10 +128,9 @@ export function useHostRequestNotice(accountId: string) {
   const state = useAtomValue(noticeState(accountId));
   const list = managedRelayQueryManager.hostRequestListAtom(accountId);
   const requests = AsyncResult.getOrElse(useAtomValue(list), () => []);
-  const view = useWorkingThreadPopout()?.window;
   const { visible } = useSyncExternalStore(
-    (listener) => subscribeDocumentActivity(listener, view),
-    () => getDocumentActivity(view),
+    (listener) => subscribeDocumentActivity(listener),
+    () => getDocumentActivity(),
   );
   const now = secondTick.getSnapshot();
   const notice = hostRequestNotice(state, requests, now);

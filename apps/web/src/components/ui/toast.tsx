@@ -36,8 +36,6 @@ import {
   shouldRenderThreadScopedToast,
 } from "./toast.logic";
 import { useThreadRouteTarget } from "~/hooks/useThreadRouteTarget";
-import { useWorkingThreadPopout } from "~/threadPopoutStore";
-import { PortalContainerContext } from "./portal-container";
 import { SharedTooltipTrigger } from "./shared-tooltip";
 
 export type ThreadToastData = {
@@ -540,14 +538,12 @@ function ThreadToastVisibleAutoDismiss({
   toastId: ToastId;
   dismissAfterVisibleMs: number | undefined;
 }) {
-  // The window that shows the toast counts as visible time.
-  const workingWindow = useWorkingThreadPopout()?.window;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- dismiss timer that pauses on visibilitychange, focus and blur so it only counts visible time
   useEffect(() => {
     if (!dismissAfterVisibleMs || dismissAfterVisibleMs <= 0) return;
     if (typeof window === "undefined" || typeof document === "undefined") return;
-    const view = workingWindow ?? window;
-    const doc = view.document;
+    const view = window;
+    const doc = document;
 
     let remainingMs = threadToastVisibleTimeoutRemainingMs.get(toastId) ?? dismissAfterVisibleMs;
     let startedAtMs: number | null = null;
@@ -611,7 +607,7 @@ function ThreadToastVisibleAutoDismiss({
       pause();
       clearTimer();
     };
-  }, [dismissAfterVisibleMs, toastId, workingWindow]);
+  }, [dismissAfterVisibleMs, toastId]);
 
   return null;
 }
@@ -637,23 +633,9 @@ function ToastProvider({ children, position = "top-right", ...props }: ToastProv
   );
 }
 
-function ToastWindowPortal({
-  container,
-  ...props
-}: Omit<Toast.Portal.Props, "container"> & { container: HTMLElement | undefined }) {
-  return (
-    <PortalContainerContext value={container}>
-      <Toast.Portal container={container} {...props} />
-    </PortalContainerContext>
-  );
-}
-
 function Toasts({ position }: { position: ToastPosition }) {
   const { toasts } = Toast.useToastManager<ThreadToastData>();
-  // Toasts show in the window the user is working in, for the thread that window shows.
-  const workingPopout = useWorkingThreadPopout();
-  const routeThreadRef = useActiveThreadRefFromRoute();
-  const activeThreadRef = workingPopout?.threadRef ?? routeThreadRef;
+  const activeThreadRef = useActiveThreadRefFromRoute();
   const gt = useGT();
   const isTop = position.startsWith("top");
   const visibleToasts = toasts.filter((toast) =>
@@ -672,7 +654,7 @@ function Toasts({ position }: { position: ToastPosition }) {
   }, [toasts]);
 
   return (
-    <ToastWindowPortal data-slot="toast-portal" container={workingPopout?.popups}>
+    <Toast.Portal data-slot="toast-portal">
       <Toast.Viewport
         aria-label={gt({ context: "screen reader name of the toast area" })`Notifications`}
         className={cn(
@@ -799,7 +781,7 @@ function Toasts({ position }: { position: ToastPosition }) {
           );
         })}
       </Toast.Viewport>
-    </ToastWindowPortal>
+    </Toast.Portal>
   );
 }
 
@@ -814,25 +796,18 @@ function AnchoredToastProvider({ children, ...props }: Toast.Provider.Props) {
 
 function AnchoredToasts() {
   const { toasts } = Toast.useToastManager<ThreadToastData>();
-  const workingPopout = useWorkingThreadPopout();
-  const routeThreadRef = useActiveThreadRefFromRoute();
-  const activeThreadRef = workingPopout?.threadRef ?? routeThreadRef;
+  const activeThreadRef = useActiveThreadRefFromRoute();
   const gt = useGT();
-  const targetDocument = workingPopout?.window.document ?? document;
   const visibleToasts = toasts.filter(
     (toast) =>
       shouldRenderThreadScopedToast(toast.data, activeThreadRef) &&
-      toast.positionerProps?.anchor?.ownerDocument === targetDocument,
+      toast.positionerProps?.anchor?.ownerDocument === document,
   );
 
   return (
     // Chromium exposes clickable or focusable empty divs, which NVDA browse mode reads as blank lines.
     // React marks portal containers and onClick elements clickable; onClickCapture is delegated only.
-    <ToastWindowPortal
-      data-slot="toast-portal-anchored"
-      container={workingPopout?.popups}
-      role="none"
-    >
+    <Toast.Portal data-slot="toast-portal-anchored" role="none">
       <Toast.Viewport
         aria-label={undefined}
         className="outline-none"
@@ -913,7 +888,7 @@ function AnchoredToasts() {
           );
         })}
       </Toast.Viewport>
-    </ToastWindowPortal>
+    </Toast.Portal>
   );
 }
 

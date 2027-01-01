@@ -19,10 +19,8 @@ import { environmentThreadShells } from "~/state/threads";
 import { useDebouncedValue } from "~/state/queries";
 import { useEnvironmentQuery } from "~/state/query";
 import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
-import { useOwnerWindow } from "~/lib/ownerWindow";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { textDirection } from "~/textDirection";
-import { threadPopoutWindow } from "~/threadPopoutStore";
 import { registerChatOverlay } from "../chat/threadOverlayRetention";
 import * as Atom from "effect/reactivity/Atom";
 import { Button } from "../ui/button";
@@ -68,10 +66,7 @@ interface LinkPullRequestDialogProps {
 export function LinkPullRequestDialogHost() {
   const threadRef = useAtomValue(linkPullRequestDialogThreadAtom);
   const linking = usePullRequestLinking(threadRef?.environmentId);
-  const view = useOwnerWindow();
   if (threadRef === null || linking.mode === "unsupported") return null;
-  // Every chat view hosts this dialog; only the window that shows the thread opens it.
-  if ((threadPopoutWindow(threadRef) ?? window) !== view) return null;
   return (
     <LinkPullRequestDialog
       open

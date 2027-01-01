@@ -1,8 +1,6 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { dismissContextMenu } from "../contextMenuFallback";
 import { useRightPanelStore } from "../rightPanelStore";
-import { threadPopoutWindow } from "../threadPopoutStore";
 import {
   isElementOfAnyWindow,
   isHTMLElementOfAnyWindow,
@@ -515,10 +513,7 @@ export function startWorkspaceFocus(router: AnyRouter): () => void {
       const next = state.byThreadKey[threadKey];
       const before = previous.byThreadKey[threadKey];
       if (next?.isOpen && (!before?.isOpen || next.activeSurfaceId !== before.activeSurfaceId)) {
-        // The panel of a thread in its own window is in that window.
-        const threadRef = parseScopedThreadKey(threadKey);
-        const view = threadRef ? threadPopoutWindow(threadRef) : undefined;
-        requestWorkspaceFocus({ area: "panel" }, view?.document);
+        requestWorkspaceFocus({ area: "panel" });
       }
     }
   });

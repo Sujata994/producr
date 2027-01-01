@@ -20,7 +20,7 @@ import { part, plural, T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { dismissChatOverlaysIn } from "~/components/chat/dismissChatOverlaysIn";
+import { dismissChatOverlaysForComposer } from "~/components/chat/dismissChatOverlaysForComposer";
 import { Button } from "~/components/ui/button";
 import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
 import { toastManager } from "~/components/ui/toast";
@@ -358,7 +358,7 @@ export default function FileBrowserPanel({
             });
             return;
           }
-          dismissChatOverlaysIn(view);
+          dismissChatOverlaysForComposer();
         }
       }).then((result) => {
         if (!AsyncResult.isSuccess(result)) throw Cause.squash(result.cause);

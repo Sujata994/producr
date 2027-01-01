@@ -219,8 +219,6 @@ export type DesktopSnapShot = typeof DesktopSnapShot.Type;
 
 export const DesktopSnapShotAnimationDestination = Schema.Struct({
   id: DesktopSnapShotId,
-  /** The thread pop-out window `viewportFrame` is in; absent for the main window. */
-  popoutName: Schema.optional(Schema.String),
   viewportFrame: Schema.Struct({
     x: Schema.Number,
     y: Schema.Number,
@@ -1167,12 +1165,6 @@ export interface DesktopBridge {
    */
   revealWindow: () => Promise<void>;
   /**
-   * A thread pop-out is an empty window this page draws into. The main process refuses
-   * `window.open`, so this lets the next `window.open("about:blank", name)` through.
-   */
-  allowThreadPopout: (name: string) => Promise<void>;
-  revealThreadPopout: (name: string) => Promise<void>;
-  /**
    * The OS locale as a BCP-47 tag, which the renderer cannot read for itself:
    * the packaged app ships only the `en-US` Chromium locale pak, so
    * `navigator.language` and the default `Intl` locale are pinned to `en-US`
@@ -1262,22 +1254,18 @@ export interface DesktopBridge {
   checkSystemPermission: (pane: SystemSettingsPane) => Promise<boolean>;
   probeRemoteEditors: () => Promise<readonly EditorId[]>;
   /**
-   * Pastes the clipboard in the focused page of the main window, or of the thread pop-out
-   * `threadPopoutName`. Does nothing when another window has the keyboard by then.
+   * Pastes the clipboard in the focused page of the main window. Does nothing when another
+   * window has the keyboard by then.
    */
-  pasteAsText: (threadPopoutName?: string) => Promise<void>;
+  pasteAsText: () => Promise<void>;
   onMenuAction: (listener: (action: string) => void) => () => void;
   onSnapShotEvent: (listener: (event: DesktopSnapShotEvent) => void) => () => void;
   onQuitShortcut: (listener: (event: QuitShortcutHintEvent) => void) => () => void;
   getWindowFullscreenState: () => boolean;
-  /** Hears the main window, or only the thread pop-out `threadPopoutName`. */
-  onWindowFullscreenStateChange: (
-    listener: (fullscreen: boolean) => void,
-    threadPopoutName?: string,
-  ) => () => void;
+  onWindowFullscreenStateChange: (listener: (fullscreen: boolean) => void) => () => void;
   getWindowZoomFactor: () => number;
   /**
-   * Whether the main window is out of view, which its page cannot see while a pop-out is open or
+   * Whether the main window is out of view, which its page cannot see while
    * an agent captures a browser tab.
    */
   onWindowHiddenStateChange: (listener: (hidden: boolean) => void) => () => void;

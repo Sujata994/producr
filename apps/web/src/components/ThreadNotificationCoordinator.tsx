@@ -57,7 +57,6 @@ import {
   type ThreadNotificationKind,
   type ThreadNotificationObservation,
 } from "./ThreadNotificationCoordinator.logic";
-import { isThreadPoppedOut, isThreadPopoutFocused, revealThreadPopout } from "../threadPopoutStore";
 import { toastManager } from "./ui/toast";
 import { hasUnseenPermissionDenial } from "@t3tools/client-runtime/state/thread-settled";
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
@@ -162,7 +161,6 @@ export function startThreadNotifications(
     const { environmentId, threadId } = activeThread();
     if (environmentId === undefined || threadId === undefined) return null;
     const activeRef = { environmentId, threadId };
-    if (isThreadPoppedOut(activeRef)) return null;
     const surface = selectActiveRightPanelSurface(byThreadKey, activeRef);
     return surface?.kind === "thread" ? surface.threadId : null;
   };
@@ -209,11 +207,7 @@ export function startThreadNotifications(
     if (entry === undefined || !(visitedAtMs(thread) > entry.visitedAtMs)) return;
     // Refocusing the already-open thread also marks it visited.
     if (macDesktop) {
-      if (
-        (document.hasFocus() && isOnScreen(environmentId, thread)) ||
-        isThreadPopoutFocused(entry)
-      )
-        return;
+      if (document.hasFocus() && isOnScreen(environmentId, thread)) return;
     }
     entry.notification.close();
     forgetNotification(tag, entry.notification);
@@ -307,7 +301,6 @@ export function startThreadNotifications(
     focusBrowser: boolean,
   ) => {
     const threadRef = { environmentId, threadId };
-    if (revealThreadPopout(threadRef)) return;
     if (focusBrowser) window.focus();
     void window.desktopBridge?.revealWindow().catch(() => undefined);
     const entry = watched.get(environmentId);
@@ -318,7 +311,7 @@ export function startThreadNotifications(
       (sideChatParentId ? { lineage: { sideChat: true, parentThreadId: sideChatParentId } } : null);
     void router.navigate({
       to: "/$environmentId/$threadId",
-      params: resolveThreadOpenRoute(threadRef, thread, false),
+      params: resolveThreadOpenRoute(threadRef, thread),
     });
   };
   const presentBrowserNotification = (input: Omit<DesktopThreadNotification, "id">) => {
@@ -428,19 +421,16 @@ export function startThreadNotifications(
       );
     }
     const threadRef = { environmentId, threadId: thread.id };
-    // A thread watched in its own focused window needs no toast or OS notification.
-    if (isThreadPopoutFocused(threadRef)) return;
     const openThread = () =>
       void router.navigate({
         to: "/$environmentId/$threadId",
-        params: resolveThreadOpenRoute(threadRef, thread, false),
+        params: resolveThreadOpenRoute(threadRef, thread),
       });
     if (
       inAppNotificationsEnabled &&
       document.visibilityState === "visible" &&
       document.hasFocus() &&
-      // The main window has only a placeholder for a popped-out thread.
-      (!isOnScreen(environmentId, thread) || isThreadPoppedOut(threadRef))
+      !isOnScreen(environmentId, thread)
     ) {
       const toastKey = threadKey({ environmentId, threadId: thread.id });
       const toastId: ToastId = toastManager.add({
@@ -467,7 +457,6 @@ export function startThreadNotifications(
           children: m(msg("Open thread")),
           onClick: () => {
             toastManager.close(toastId);
-            if (revealThreadPopout(threadRef)) return;
             openThread();
           },
         },

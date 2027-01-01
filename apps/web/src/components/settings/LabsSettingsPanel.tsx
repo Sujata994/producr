@@ -4,7 +4,6 @@ import {
 } from "@t3tools/client-runtime/contract-labels";
 import { useAuth } from "@clerk/react";
 import { TriangleAlertIcon, XIcon } from "lucide-react";
-import { hiddenSettingInUse, hiddenSettingsVisible } from "@t3tools/client-runtime/hidden-settings";
 import { T, useGT, useMessages } from "gt-react";
 
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
@@ -26,7 +25,6 @@ import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings"
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { firstManagedDenial, usePrimaryManagedPolicy } from "~/state/managedPolicy";
 import { hasDesktopNotifications, hasNotificationSound } from "~/threadNotifications";
-import { threadPopoutsSupported } from "~/threadPopoutStore";
 import { useNotificationMode } from "./useNotificationMode";
 
 export function LabsSettingsPanel() {
@@ -34,8 +32,6 @@ export function LabsSettingsPanel() {
   return (
     <SettingsPageContainer banner={<LabsNotice />}>
       <SettingsSection {...subsection("beta")}>
-        <BroadcastModeRow />
-        {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         {/* Clerk is only mounted when this build has T3 Connect. */}
         {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
         <WorkflowsRow />
@@ -43,33 +39,7 @@ export function LabsSettingsPanel() {
         {isElectron && !isMacPlatform(navigator.platform) ? <KeepRunningInTrayRow /> : null}
         <DeleteOldToolCallsRow />
       </SettingsSection>
-      <HiddenSettingsSection />
     </SettingsPageContainer>
-  );
-}
-
-function HiddenSettingsSection() {
-  const subsection = useSettingsSubsection();
-  const visible = useClientSettings(hiddenSettingsVisible);
-  const canHide = useClientSettings((settings) => !hiddenSettingInUse(settings));
-  if (!visible) return null;
-  return (
-    <SettingsSection
-      {...subsection("hidden-settings")}
-      headerAction={
-        canHide ? (
-          <Button
-            size="xs"
-            variant="ghost-muted"
-            onClick={() => void updateClientSettings({ hiddenSettingsUnlocked: false })}
-          >
-            <T>Hide again</T>
-          </Button>
-        ) : null
-      }
-    >
-      <FoldBackgroundUpdatesRow />
-    </SettingsSection>
   );
 }
 
@@ -98,27 +68,6 @@ function LabsNotice() {
         </Button>
       </AlertAction>
     </Alert>
-  );
-}
-
-function BroadcastModeRow() {
-  const searchableSetting = useSearchableSetting();
-  const settings = useScopedSettings();
-  const updateSettings = useUpdateScopedSettings();
-  const gt = useGT();
-  return (
-    <SettingsRow
-      {...searchableSetting("broadcast-mode")}
-      devicePreference
-      description={gt`Mask emails, IP addresses, and API keys on screen.`}
-      control={
-        <Switch
-          checked={settings.broadcastMode}
-          onCheckedChange={(broadcastMode) => updateSettings({ broadcastMode })}
-          aria-label={searchableSetting("broadcast-mode").title}
-        />
-      }
-    />
   );
 }
 
@@ -160,50 +109,6 @@ function KeepRunningInTrayRow() {
             aria-label={gt`Keep running in tray`}
           />
         </>
-      }
-    />
-  );
-}
-
-function ThreadPopoutWindowsRow() {
-  const searchableSetting = useSearchableSetting();
-  const settings = useScopedSettings();
-  const updateSettings = useUpdateScopedSettings();
-  const gt = useGT();
-  return (
-    <SettingsRow
-      {...searchableSetting("thread-popout-windows")}
-      devicePreference
-      description={gt`Open any thread in its own window from the header or right-click menu.`}
-      control={
-        <Switch
-          checked={settings.threadPopoutWindowsEnabled}
-          onCheckedChange={(checked) =>
-            updateSettings({ threadPopoutWindowsEnabled: Boolean(checked) })
-          }
-          aria-label={gt`Thread pop-out windows`}
-        />
-      }
-    />
-  );
-}
-
-function FoldBackgroundUpdatesRow() {
-  const searchableSetting = useSearchableSetting();
-  const settings = useScopedSettings();
-  const updateSettings = useUpdateScopedSettings();
-  const gt = useGT();
-  return (
-    <SettingsRow
-      {...searchableSetting("fold-background-updates")}
-      devicePreference
-      description={gt`Collapse short subagent and PR updates once a newer reply arrives.`}
-      control={
-        <Switch
-          checked={settings.foldBackgroundUpdates}
-          onCheckedChange={(checked) => updateSettings({ foldBackgroundUpdates: Boolean(checked) })}
-          aria-label={gt`Fold background updates`}
-        />
       }
     />
   );

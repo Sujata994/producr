@@ -8,14 +8,13 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { useEnvironmentMachines } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
 import { threadHandoffDialog, threadHandoffEnvironment } from "~/state/threadHandoff";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { DialogWindow } from "../DialogWindow";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Button } from "../ui/button";
 import {
@@ -37,9 +36,9 @@ export function ThreadHandoffDialogHost() {
   if (request === null) return null;
   const close = () => threadHandoffDialog.close(request);
   return (
-    <DialogWindow key={request.id} onWindowClosed={close}>
+    <Fragment key={request.id}>
       <ThreadHandoffDialog threadRef={request.threadRef} onClose={close} />
-    </DialogWindow>
+    </Fragment>
   );
 }
 

@@ -2,7 +2,6 @@ import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
 import {
   selectRetainedTurnFoldAssistantIds,
-  selectSupersededTurnFoldUpdateIds,
   turnItemFoldReplyEntry,
   wakeFoldTargets,
   type TurnFoldReplyEntry,
@@ -16,7 +15,6 @@ import {
   isLiveSubagentTurnItem,
   countLiveSubagentTurnItems,
   createSubagentWakeMatcher,
-  isMonitorWake,
   waitingOnSubagentsLabel,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import * as Equal from "effect/Equal";
@@ -1252,7 +1250,6 @@ function groupTimelineEntriesByTurn(
     responseKey: RunId | null,
   ) => RunId | null = timelineEntryFoldRunId,
   separateWakeRunIds: ReadonlySet<RunId> = new Set(),
-  foldBackgroundUpdates = false,
   foldTargets?: ReadonlyMap<RunId, RunId>,
 ) {
   const promptIndexByRunId = new Map<RunId, number>();
@@ -1279,10 +1276,7 @@ function groupTimelineEntriesByTurn(
       wake?.runId != null &&
       wake.runId !== previousKey &&
       !separateWakeRunIds.has(wake.runId) &&
-      (wakes.matches(wake.projectedItem?.item, previousKey) ||
-        (foldBackgroundUpdates &&
-          groupsByRunId.has(previousKey) &&
-          isMonitorWake(wake.projectedItem?.item)))
+      wakes.matches(wake.projectedItem?.item, previousKey)
     ) {
       wakeTargetByRunId.set(wake.runId, previousKey);
       // Only a wake folded into earlier work duplicates the result on the launch card.
@@ -1307,10 +1301,7 @@ function groupTimelineEntriesByTurn(
       const boundaryRunId = responseBoundaryRunId(entry);
       runlessKey = boundaryRunId == null ? RunId.make(`runless:${entry.id}`) : null;
       responseKey = boundaryRunId ?? runlessKey;
-      previousKey =
-        (foldBackgroundUpdates && responseKey !== null
-          ? wakeTargetByRunId.get(responseKey)
-          : undefined) ?? responseKey;
+      previousKey = responseKey;
       continue;
     }
     if (entry.kind === "message" && timelineEntryIsSteer(entry)) {
@@ -1379,42 +1370,29 @@ function deriveFoldReplies(
   timelineEntries: ReadonlyArray<TimelineEntry>,
   separateWakeRunIds?: ReadonlySet<RunId>,
   answerIds?: ReadonlySet<string>,
-  foldBackgroundUpdates = false,
 ) {
   // Cards and events that never fold are still work in the response they sit in.
   const { groupsByRunId } = groupTimelineEntriesByTurn(
-    // The mobile feed drops delegate calls too, so both clients count the same work.
-    foldBackgroundUpdates ? withoutSubagentDelegationRows(timelineEntries) : timelineEntries,
+    timelineEntries,
     (entry, runlessKey, responseKey) =>
       timelineEntryFoldRunId(entry, runlessKey) ??
       (entry.kind === "work" || entry.kind === "message" ? null : responseKey),
     separateWakeRunIds,
-    foldBackgroundUpdates,
   );
   const retained = new Set(answerIds);
   for (const group of groupsByRunId.values()) {
     if (turnGroupIsStreaming(group)) continue;
     const steerIndexes = new Set(group.steerSegments.map((segment) => segment.startIndex));
-    const wakeIndexes = foldBackgroundUpdates
-      ? group.wakeNoticeIndexes
-      : new Set(group.wakeSegments.map((segment) => segment.startIndex));
+    const wakeIndexes = new Set(group.wakeSegments.map((segment) => segment.startIndex));
     const replies: TurnFoldReplyEntry[] = [];
     for (let index = 0; index <= group.entries.length; index += 1) {
       if (steerIndexes.has(index)) replies.push({ kind: "steer" });
-      if (wakeIndexes.has(index)) {
-        replies.push({ kind: foldBackgroundUpdates ? "background-wake" : "wake" });
-      }
+      if (wakeIndexes.has(index)) replies.push({ kind: "wake" });
       const entry = group.entries[index];
       const reply = entry === undefined ? null : timelineEntryToTurnFoldReplyEntry(entry);
       if (reply !== null) replies.push(reply);
     }
-    const superseded = foldBackgroundUpdates
-      ? selectSupersededTurnFoldUpdateIds(replies)
-      : undefined;
-    for (const id of superseded ?? []) retained.delete(id);
-    for (const id of selectRetainedTurnFoldAssistantIds(replies, undefined, superseded)) {
-      retained.add(id);
-    }
+    for (const id of selectRetainedTurnFoldAssistantIds(replies)) retained.add(id);
   }
   return {
     retained,
@@ -1475,7 +1453,6 @@ function deriveTurnFolds(input: {
   runlessWorkActive: boolean;
   liveSubagentEntryIds: ReadonlySet<string>;
   replies: ReturnType<typeof deriveFoldReplies>;
-  foldBackgroundUpdates: boolean;
   resolve: MessageResolver;
 }): ReadonlyMap<string, TurnFold> {
   const interruptedRunIds = new Set<RunId>();
@@ -1504,7 +1481,6 @@ function deriveTurnFolds(input: {
       input.timelineEntries,
       undefined,
       separateSubagentWakeRunIds(input.latestRun, input.unfoldedRunIds),
-      input.foldBackgroundUpdates,
       input.replies.foldTargets,
     );
 
@@ -1554,10 +1530,7 @@ function deriveTurnFolds(input: {
       if (
         entry.kind === "work" &&
         entry.entry.itemType === "notification" &&
-        (!group.wakeNoticeIndexes.has(index) ||
-          // A wake that ended without a reply is still the newest update.
-          (input.foldBackgroundUpdates &&
-            (terminalEntry === undefined || index > terminalEntryIndex)))
+        !group.wakeNoticeIndexes.has(index)
       ) {
         continue;
       }
@@ -1985,7 +1958,6 @@ function deriveTimelineTurnFolds(
     | "runlessWorkActive"
     | "runningRunId"
     | "toolCallVisibility"
-    | "foldBackgroundUpdates"
     | "revealedMessageId"
   >,
   m: M,
@@ -2009,9 +1981,7 @@ function deriveTimelineTurnFolds(
       input.timelineEntries,
       separateSubagentWakeRunIds(input.latestRun ?? null, activeVisualResponseRunIds),
       retainedAssistantReplyEntryIds(timelineEntries),
-      input.foldBackgroundUpdates,
     ),
-    foldBackgroundUpdates: input.foldBackgroundUpdates === true,
     resolve: m,
   });
 }
@@ -2039,8 +2009,6 @@ export function deriveMessagesTimelineRows(
     availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
     worktreeSetup?: WorktreeSetupSnapshot | null;
     toolCallVisibility?: ToolCallVisibility;
-    /** Labs: a brief background update folds once a newer reply replaces it. */
-    foldBackgroundUpdates?: boolean;
     revealedMessageId?: MessageId | null;
   },
   resolve: MessageResolver = mSource,
@@ -2114,12 +2082,7 @@ export function deriveMessagesTimelineRows(
   const replies =
     input.toolCallVisibility === "zen"
       ? null
-      : deriveFoldReplies(
-          input.timelineEntries,
-          separateWakeRunIds,
-          retainedAssistantReplyIds,
-          input.foldBackgroundUpdates,
-        );
+      : deriveFoldReplies(input.timelineEntries, separateWakeRunIds, retainedAssistantReplyIds);
   const turnGroups =
     replies === null
       ? null
@@ -2127,7 +2090,6 @@ export function deriveMessagesTimelineRows(
           timelineEntries,
           undefined,
           separateWakeRunIds,
-          input.foldBackgroundUpdates,
           replies.foldTargets,
         );
   const foldsByAnchorEntryId =
@@ -2143,7 +2105,6 @@ export function deriveMessagesTimelineRows(
           runlessWorkActive,
           liveSubagentEntryIds,
           replies,
-          foldBackgroundUpdates: input.foldBackgroundUpdates === true,
           resolve,
         });
   const standaloneTrailingWorkEntryIds =
@@ -3192,7 +3153,6 @@ export function timelineTurnFoldRunIdsByEntryId(
     | "runlessWorkActive"
     | "runningRunId"
     | "toolCallVisibility"
-    | "foldBackgroundUpdates"
     | "revealedMessageId"
   >,
   m: M,

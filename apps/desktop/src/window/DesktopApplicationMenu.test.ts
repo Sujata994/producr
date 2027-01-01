@@ -111,10 +111,6 @@ const layerDesktopWindow = (selectedAction: Deferred.Deferred<string>) =>
     activateForCapture: Effect.void,
     dispatchMenuAction: (action) => Deferred.succeed(selectedAction, action).pipe(Effect.asVoid),
     dispatchSnapShotEvent: () => Effect.void,
-    allowThreadPopout: () => Effect.void,
-    revealThreadPopout: () => Effect.void,
-    threadPopout: () => Effect.succeedNone,
-    workingThreadPopout: Effect.succeedNone,
     zoomMain: (direction) =>
       Deferred.succeed(selectedAction, `zoom-${direction}`).pipe(Effect.asVoid),
     runMainContentsCommand: (command) =>

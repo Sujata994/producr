@@ -10,11 +10,9 @@ import {
   isMessageWordStartAt,
   messageSearchTokens,
 } from "@t3tools/shared/paletteSearch";
-import { create, useStore } from "zustand";
-import { useOwnerWindow } from "~/lib/ownerWindow";
+import { create } from "zustand";
 import type { ThemeAppearance } from "@t3tools/shared/themePalettes";
 import { rightPanelHostRef } from "../../rightPanelStore";
-import { threadPopoutWindow } from "../../threadPopoutStore";
 import type { ThreadFindPositionReader, ThreadFindStart } from "./threadFind";
 
 export interface ThreadFindLocalSelection {
@@ -51,27 +49,7 @@ export const CLOSED_THREAD_FIND: ThreadFindState = {
   localSelection: null,
 };
 
-/** The main window's find. */
 export const useThreadFindStore = create<ThreadFindState>(() => CLOSED_THREAD_FIND);
-
-// Each thread pop-out has its own find, so a search in one window leaves the others alone.
-const popoutFindStores = new WeakMap<Window, typeof useThreadFindStore>();
-
-export function threadFindStoreOf(view: Window): typeof useThreadFindStore {
-  if (view === globalThis.window) return useThreadFindStore;
-  const existing = popoutFindStores.get(view);
-  if (existing) return existing;
-  const store = create<ThreadFindState>(() => CLOSED_THREAD_FIND);
-  popoutFindStores.set(view, store);
-  return store;
-}
-
-/** The find of the window that shows the thread. */
-function findStoreFor(threadKey: string): typeof useThreadFindStore {
-  const threadRef = parseScopedThreadKey(threadKey);
-  const view = threadRef ? threadPopoutWindow(threadRef) : undefined;
-  return view ? threadFindStoreOf(view) : useThreadFindStore;
-}
 
 /** What find needs from the timeline that shows a thread. */
 interface ThreadFindTimeline {
@@ -114,7 +92,7 @@ function announceOpening(previous: ThreadFindState, threadKey: string): void {
 
 /** Opens find, or refocuses it and restarts its search from the viewport when already open. */
 export function openThreadFind(threadKey: string): void {
-  const store = findStoreFor(threadKey);
+  const store = useThreadFindStore;
   const previous = store.getState();
   const current = previous.threadKey === threadKey ? previous : CLOSED_THREAD_FIND;
   const value = previous.seed?.threadKey === threadKey ? previous.seed.query : current.query;
@@ -152,7 +130,7 @@ export interface PendingThreadFind {
  * came from. The thread's view shows it once it is on screen.
  */
 export function openThreadFindOnQuery(threadKey: string, find: PendingThreadFind): void {
-  const store = findStoreFor(threadKey);
+  const store = useThreadFindStore;
   const previous = store.getState();
   announceOpening(previous, threadKey);
   store.setState({
@@ -171,14 +149,14 @@ export function openThreadFindOnQuery(threadKey: string, find: PendingThreadFind
 
 /** Cmd+E changes the query without opening or focusing Find. */
 export function setThreadFindSelection(threadKey: string, query: string): void {
-  const store = findStoreFor(threadKey);
+  const store = useThreadFindStore;
   if (store.getState().threadKey === threadKey) setThreadFindQuery(threadKey, query);
   else store.setState({ seed: { threadKey, query } });
 }
 
 export function setThreadFindQuery(threadKey: string, query: string): void {
   const start = readThreadFindPosition(threadKey, query.trim());
-  findStoreFor(threadKey).setState((previous) => ({
+  useThreadFindStore.setState((previous) => ({
     query,
     offset: 0,
     start,
@@ -195,7 +173,7 @@ export function closeThreadFind(): void {
 
 /** Closes find if it is open in `threadKey`, leaving another thread's find alone. */
 export function closeThreadFindIn(threadKey: string): void {
-  const store = findStoreFor(threadKey);
+  const store = useThreadFindStore;
   const state = store.getState();
   if (state.threadKey === threadKey) store.setState({ ...CLOSED_THREAD_FIND, seed: state.seed });
   else if (state.seed?.threadKey === threadKey) store.setState({ seed: null });
@@ -230,7 +208,7 @@ export function retainThreadFindForRoute(route: {
 
 /** Whether find is open in `thread`, as long as find is available there. */
 export function useThreadFindOpen(thread: ScopedThreadRef | null, enabled: boolean): boolean {
-  const openThreadKey = useStore(threadFindStoreOf(useOwnerWindow()), (state) => state.threadKey);
+  const openThreadKey = useThreadFindStore((state) => state.threadKey);
   return enabled && thread !== null && openThreadKey === scopedThreadKey(thread);
 }
 

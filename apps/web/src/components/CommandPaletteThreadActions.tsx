@@ -66,9 +66,7 @@ const SKIPPED: ReadonlySet<ThreadActionMenuId> = new Set([
   "copy-thread",
 ]);
 
-const SEARCH_TERMS: Partial<Record<ThreadActionMenuId, ReadonlyArray<string>>> = {
-  popout: ["popout", "pop out", "detach", "window", "new window", "main window"],
-};
+const SEARCH_TERMS: Partial<Record<ThreadActionMenuId, ReadonlyArray<string>>> = {};
 
 /** The open thread's menu actions (settle, pin, snooze, archive...) as palette rows. */
 export function useCommandPaletteThreadActions(input: {

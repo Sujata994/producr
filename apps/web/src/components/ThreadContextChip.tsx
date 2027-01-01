@@ -10,7 +10,6 @@ import { useGT } from "gt-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
 import { useProjectIconFallbacks } from "~/state/projects";
-import { useOwnerWindow } from "~/lib/ownerWindow";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
 import { textDirection } from "~/textDirection";
 import { buildThreadRouteParams } from "~/threadRoutes";
@@ -56,7 +55,6 @@ export function ThreadContextChip(props: {
   const iconFallbacks = useProjectIconFallbacks(project, groupingSettings);
   const title = shellTitle || metadata?.title.trim() || props.record.title;
   const navigate = useNavigate();
-  const view = useOwnerWindow();
   return (
     <Tooltip>
       <TooltipTrigger
@@ -76,9 +74,7 @@ export function ThreadContextChip(props: {
                   event.preventDefault();
                   void navigate({
                     to: "/$environmentId/$threadId",
-                    params: buildThreadRouteParams(
-                      resolveThreadOpenRoute(threadRef, shell, view !== window),
-                    ),
+                    params: buildThreadRouteParams(resolveThreadOpenRoute(threadRef, shell)),
                   });
                 }}
                 draggable={false}

@@ -75,7 +75,7 @@ import { isBrowserPreviewFile, openFileInPreview } from "~/browser/openFileInPre
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
 import { useOpenAssetUrlState } from "~/assets/openAssetUrl";
 import { clientHostEnvironmentAtom } from "~/state/clientHostEnvironment";
-import { dismissChatOverlaysIn } from "~/components/chat/dismissChatOverlaysIn";
+import { dismissChatOverlaysForComposer } from "~/components/chat/dismissChatOverlaysForComposer";
 import { OpenInPicker } from "~/components/chat/OpenInPicker";
 import { fileManagerActionForPath } from "~/components/chat/OpenInPicker.logic";
 import { MediaVideoPlayer } from "~/components/media/MediaVideoPlayer";
@@ -1439,7 +1439,7 @@ function EditableFileSurface({
       }),
     );
     if (entry) {
-      dismissChatOverlaysIn(view);
+      dismissChatOverlaysForComposer();
     }
   };
 

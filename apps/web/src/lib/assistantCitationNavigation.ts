@@ -23,11 +23,6 @@ import * as Result from "effect/Result";
 import { useEffect } from "react";
 
 import { useRightPanelStore } from "../rightPanelStore";
-import {
-  isThreadPoppedOut,
-  revealThreadPopout,
-  showThreadPopoutCitation,
-} from "../threadPopoutStore";
 import { environmentThreadShells } from "~/state/threads";
 import { randomUUID } from "./utils";
 
@@ -112,21 +107,17 @@ export function useSideChatParentId(ref: ScopedThreadRef | null): ThreadId | nul
 }
 
 /**
- * Side chat quotes open on their parent thread, where the side chat is a tab. A parent in a
- * thread pop-out shows no such tab, so there the side chat's own page shows the quote.
+ * Side chat quotes open on their parent thread, where the side chat is a tab.
  */
 export function assistantCitationRoute(
   citation: AssistantCitation,
   parentThreadId: ThreadId | null,
 ) {
-  const tabOnParent =
-    parentThreadId !== null &&
-    !isThreadPoppedOut(scopeThreadRef(citation.environmentId, parentThreadId));
   return {
     to: "/$environmentId/$threadId" as const,
     params: {
       environmentId: citation.environmentId,
-      threadId: tabOnParent ? parentThreadId : citation.threadId,
+      threadId: parentThreadId ?? citation.threadId,
     },
     hash: assistantCitationHash(citation),
     resetScroll: false,
@@ -144,28 +135,18 @@ export function assistantCitationNavigation(
   };
 }
 
-/**
- * Goes to a clicked quote's source. A thread in its own window takes the quote and comes forward,
- * and the window of the click stays where it is: the route of such a thread is a placeholder in
- * the main window, and its tab on a parent is one too.
- */
+/** Goes to a clicked quote's source. */
 export function openAssistantCitation(
   navigate: ReturnType<typeof useNavigate>,
   citation: AssistantCitation,
   parentThreadId: ThreadId | null,
 ) {
-  const threadRef = scopeThreadRef(citation.environmentId, citation.threadId);
-  if (revealThreadPopout(threadRef)) {
-    showThreadPopoutCitation(threadRef, { citation, activation: randomUUID() });
-    return;
-  }
   void navigate(assistantCitationNavigation(citation, parentThreadId));
 }
 
 /**
  * Reveals the location's side chat quote in its tab on `parentThreadId`, moving off the side
- * chat's own route. Links, reloads and late-loading shells all land here, not only clicks. The
- * quote stays on the side chat's own route while the parent is in a thread pop-out.
+ * chat's own route. Links, reloads and late-loading shells all land here, not only clicks.
  */
 export function revealSideChatCitation(
   router: Pick<AnyRouter, "navigate" | "state">,
@@ -185,7 +166,6 @@ export function revealSideChatCitation(
     return;
   }
   const parentRef = scopeThreadRef(citation.environmentId, parentThreadId);
-  if (isThreadPoppedOut(parentRef)) return;
   useRightPanelStore.getState().openThread(parentRef, citation.threadId);
   if (routeThreadRef.threadId === parentThreadId) return;
   return router.navigate({

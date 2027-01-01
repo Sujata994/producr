@@ -26,7 +26,6 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ClerkUserProfileRow } from "../clerk/ClerkUserProfilePage";
-import { DialogWindow } from "../DialogWindow";
 import {
   AlertDialog,
   AlertDialogDescription,
@@ -142,56 +141,54 @@ function HostRequestWatcher({ accountId }: { readonly accountId: string }) {
   if (notice?.kind !== "review") return null;
   const { request, code } = notice;
   return (
-    <DialogWindow onWindowClosed={() => review(null)}>
-      <AlertDialog
-        open
-        onOpenChange={(open) => {
-          if (!open && !busy) mute();
-        }}
-      >
-        <AlertDialogPopup>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{title}</AlertDialogTitle>
-            <AlertDialogDescription render={<div />}>
-              {code ? (
-                <>
-                  <p
-                    className="font-mono text-2xl font-semibold tracking-wider text-foreground"
-                    dir="ltr"
-                  >
-                    {code}
-                  </p>
-                  <p className="mt-1 text-foreground">
-                    <T>Add it only if the machine shows this code.</T>
-                  </p>
-                </>
-              ) : (
-                <p className="mt-4 text-destructive-foreground" role="alert">
-                  <T>This request's key does not match. Reject it.</T>
-                </p>
-              )}
-              <p className="mt-4">
-                {gt`Reported name`} · <bdi>{request.reported.hostName}</bdi>
-              </p>
-              <HostRequestDetails request={request} />
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <Button variant="ghost" disabled={busy} onClick={mute}>
-              <T>Not now</T>
-            </Button>
-            <Button variant="outline" disabled={busy} onClick={() => void run(request, "reject")}>
-              <T>Reject</T>
-            </Button>
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) mute();
+      }}
+    >
+      <AlertDialogPopup>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription render={<div />}>
             {code ? (
-              <Button disabled={busy} onClick={() => void run(request, "approve")}>
-                <T>Add machine</T>
-              </Button>
-            ) : null}
-          </AlertDialogFooter>
-        </AlertDialogPopup>
-      </AlertDialog>
-    </DialogWindow>
+              <>
+                <p
+                  className="font-mono text-2xl font-semibold tracking-wider text-foreground"
+                  dir="ltr"
+                >
+                  {code}
+                </p>
+                <p className="mt-1 text-foreground">
+                  <T>Add it only if the machine shows this code.</T>
+                </p>
+              </>
+            ) : (
+              <p className="mt-4 text-destructive-foreground" role="alert">
+                <T>This request's key does not match. Reject it.</T>
+              </p>
+            )}
+            <p className="mt-4">
+              {gt`Reported name`} · <bdi>{request.reported.hostName}</bdi>
+            </p>
+            <HostRequestDetails request={request} />
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <Button variant="ghost" disabled={busy} onClick={mute}>
+            <T>Not now</T>
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={() => void run(request, "reject")}>
+            <T>Reject</T>
+          </Button>
+          {code ? (
+            <Button disabled={busy} onClick={() => void run(request, "approve")}>
+              <T>Add machine</T>
+            </Button>
+          ) : null}
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }
 
