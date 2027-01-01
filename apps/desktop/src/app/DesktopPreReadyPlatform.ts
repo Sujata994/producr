@@ -309,6 +309,7 @@ export const configureAfterSingleInstanceLock = Effect.fn(
                   NodePath.posix.resolve(
                     resolveDesktopBaseDir({
                       homeDirectory,
+                      isDevelopment: linux?.isDevelopment ?? false,
                       joinPath: NodePath.posix.join,
                       t3Home: linuxDesktopEntryConfig.t3Home,
                     }),
