@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box breathing slowly with closed eyes">
+<title>Pax: Paused</title>
+<style>
+.pax-paused-light-breathe{transform-origin:80px 128px}
+.pax-paused-light-breathe{animation:pax-paused-light-breathe 4s ease-in-out 3}
+@keyframes pax-paused-light-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.96)}}
+@media (prefers-reduced-motion:reduce){.pax-paused-light-breathe{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 8)"><g class="pax-paused-light-breathe"><g><path d="M32 58 L46 32 H118 L128 58 Z" fill="#E6B783"/><path d="M32 58 H128 V128 H32 Z" fill="#CF8F52"/></g><path d="M58 92 Q67 102 76 92 M87 92 Q96 102 105 92" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g></g></g>
+</svg>

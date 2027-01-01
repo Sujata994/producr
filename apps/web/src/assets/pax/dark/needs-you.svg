@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box knocking its lid beside a yellow exclamation badge">
+<title>Pax: Needs you</title>
+<style>
+.pax-needs-you-blink,.pax-needs-you-pulse{transform-box:fill-box;transform-origin:center}
+.pax-needs-you-blink{animation:pax-needs-you-blink 4.5s 3}
+.pax-needs-you-knock{animation:pax-needs-you-knock 2.2s ease-in-out 5}
+.pax-needs-you-pulse{animation:pax-needs-you-pulse 2.2s ease-in-out 5}
+@keyframes pax-needs-you-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes pax-needs-you-knock{0%,50%,100%{transform:translateY(0)}10%,30%{transform:translateY(-7px)}20%,40%{transform:translateY(0)}}
+@keyframes pax-needs-you-pulse{0%,50%,100%{transform:scale(1)}15%,35%{transform:scale(1.18)}25%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pax-needs-you-blink,.pax-needs-you-knock,.pax-needs-you-pulse{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 8)"><mask id="pax-needs-you-ring" maskUnits="userSpaceOnUse" x="-20" y="-40" width="200" height="200"><rect x="-20" y="-40" width="200" height="200" fill="#FFF"/><circle cx="126" cy="36" r="22" fill="#000"/></mask><g mask="url(#pax-needs-you-ring)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g class="pax-needs-you-knock"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/></g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><g class="pax-needs-you-blink"><g transform="translate(0 -3)"><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g></g></g></g><g class="pax-needs-you-pulse"><circle cx="126" cy="36" r="19" fill="#FFD36E"/><path d="M126 27 V37 M126 45 V45.1" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g></g></g>
+</svg>

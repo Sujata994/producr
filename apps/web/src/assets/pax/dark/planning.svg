@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box looking up at three bouncing dots">
+<title>Pax: Planning</title>
+<style>
+.pax-planning-dot{transform-box:fill-box;transform-origin:center}
+.pax-planning-dot{animation:pax-planning-dot 1.3s ease-in-out 9}
+.pax-planning-look{animation:pax-planning-look 3s ease-in-out 4}
+.pax-planning-t2{animation-delay:-.9s}
+.pax-planning-t3{animation-delay:-.45s}
+@keyframes pax-planning-dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-7px);opacity:1}}
+@keyframes pax-planning-look{0%,100%{transform:translate(-3px,0)}50%{transform:translate(4px,0)}}
+@media (prefers-reduced-motion:reduce){.pax-planning-dot,.pax-planning-look,.pax-planning-t2,.pax-planning-t3{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 14)"><g><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/></g><g class="pax-planning-look"><g transform="translate(0 -9)"><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g></g></g><g fill="#F8DDBB"><circle class="pax-planning-dot" cx="62" cy="13" r="5.5"/><circle class="pax-planning-dot pax-planning-t2" cx="81" cy="13" r="5.5"/><circle class="pax-planning-dot pax-planning-t3" cx="100" cy="13" r="5.5"/></g></g></g>
+</svg>

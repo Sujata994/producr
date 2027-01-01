@@ -60,6 +60,7 @@ import { KeyboardInset } from "../../ui/KeyboardInset.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useIOSChromePosture } from "../../ui/chromePosture.ts";
+import { PaxGreeting } from "../../ui/Pax.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
@@ -582,6 +583,9 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
         }}
       >
         <View layout={{ flexGrow: 1 }} />
+        {editing || target === null ? null : (
+          <PaxGreeting state={hasText ? "listening" : "ready"} />
+        )}
         {target === null ? (
           <Text fontSize={17} color={theme.secondary} numberOfLines={0}>
             {m(msg("Connect an environment in Settings to start a thread."))}

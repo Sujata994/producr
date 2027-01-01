@@ -379,6 +379,7 @@ import {
 } from "./chat/composerPromptHistory";
 import { CardboardBuddy } from "./CardboardBuddy";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { PaxThreadLine } from "./Pax";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -4008,9 +4009,19 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
-  // The end of the timeline holds the thread's present and next turns: what it is doing now,
+  const awaitingUser =
+    activePendingApproval !== null
+      ? "approval"
+      : activePendingUserInput !== null ||
+          // A secret request has no runtime request; the shell carries it.
+          activeThreadShell?.hasPendingUserInput === true
+        ? "input"
+        : null;
+  const showsPax = !isProviderSubagent && (isWorking || (serverProjection?.runs.length ?? 0) > 0);
+  // The end of the timeline holds the thread's present and next turns: Pax, what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
+    !showsPax &&
     !mergeBackPending &&
     !hasThreadNow &&
     threadStatusLine === null &&
@@ -4018,6 +4029,13 @@ export default function ChatView(props: ChatViewProps) {
     !hasQueuedTurns &&
     missingWorkspace === null ? null : (
       <>
+        {showsPax ? (
+          <PaxThreadLine
+            threadRef={routeThreadDetailRef}
+            awaiting={awaitingUser}
+            working={isWorking}
+          />
+        ) : null}
         {mergeBackPending ? (
           <div className="chat-content-lane">
             <PendingMergeBackRow />
@@ -4373,15 +4391,7 @@ export default function ChatView(props: ChatViewProps) {
                   isWorking={isWorking}
                   runlessWorkActive={runlessWorkStartedAt !== null}
                   isCompacting={isCompacting}
-                  awaitingUser={
-                    activePendingApproval !== null
-                      ? "approval"
-                      : activePendingUserInput !== null ||
-                          // A secret request has no runtime request; the shell carries it.
-                          activeThreadShell?.hasPendingUserInput === true
-                        ? "input"
-                        : null
-                  }
+                  awaitingUser={awaitingUser}
                   awaitingRequestId={
                     activePendingApproval?.requestId ?? activePendingUserInput?.requestId ?? null
                   }

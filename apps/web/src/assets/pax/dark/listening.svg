@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box leaning towards sound waves">
+<title>Pax: Listening</title>
+<style>
+.pax-listening-blink{transform-box:fill-box;transform-origin:center}
+.pax-listening-tilt{transform-origin:80px 128px}
+.pax-listening-blink{animation:pax-listening-blink 4.5s 3}
+.pax-listening-tilt{animation:pax-listening-tilt 2.4s ease-in-out 5}
+.pax-listening-wave{animation:pax-listening-wave 1.4s ease-in-out 9}
+.pax-listening-t3{animation-delay:-.45s}
+@keyframes pax-listening-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes pax-listening-tilt{0%,100%{transform:rotate(5deg)}50%{transform:rotate(1deg)}}
+@keyframes pax-listening-wave{0%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pax-listening-blink,.pax-listening-t3,.pax-listening-tilt,.pax-listening-wave{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(-6 8)"><g class="pax-listening-tilt"><g><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/></g><g class="pax-listening-blink"><g transform="translate(6 -2)"><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g></g></g></g><g fill="none" stroke="#F8DDBB" stroke-width="6" stroke-linecap="round"><path class="pax-listening-wave" d="M143 82 Q149 93 143 104"/><path class="pax-listening-wave pax-listening-t3" d="M154 73 Q165 93 154 113"/></g></g></g>
+</svg>

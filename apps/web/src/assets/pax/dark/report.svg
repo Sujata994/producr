@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Power BI style report with bright blue columns, a navy trend line, a ring chart and yellow accents rising out of the open box">
+<title>Pax: Report ready</title>
+<style>
+.pax-report-ready-flip,.pax-report-ready-shut{transform-origin:80px 32px}
+.pax-report-ready-shut{transform:scaleY(0)}
+.pax-report-ready-shut{animation:pax-report-ready-shut 3.8s ease-in .78}
+.pax-report-ready-flip{animation:pax-report-ready-flip 3.8s ease-out .78}
+.pax-report-ready-rise{animation:pax-report-ready-rise 3.8s ease-out .78}
+.pax-report-ready-rays{animation:pax-report-ready-rays 3.8s ease-out .78}
+@keyframes pax-report-ready-shut{0%,10%{transform:scaleY(1)}17%,95%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes pax-report-ready-flip{0%,17%{transform:scaleY(0)}25%{transform:scaleY(1.08)}32%,90%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+@keyframes pax-report-ready-rise{0%,18%{transform:translateY(80px)}36%{transform:translateY(-5px)}44%,82%{transform:translateY(0)}92%,100%{transform:translateY(80px)}}
+@keyframes pax-report-ready-rays{0%,34%{opacity:0}44%,78%{opacity:1}86%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pax-report-ready-flip,.pax-report-ready-rays,.pax-report-ready-rise,.pax-report-ready-shut{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-report-ready-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 20)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g class="pax-report-ready-flip"><path d="M46 32 H118 L114 2 H50 Z" fill="#C98A4F"/></g><g class="pax-report-ready-shut"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/></g><g clip-path="url(#pax-report-ready-open)"><g class="pax-report-ready-rise"><rect x="33" y="-18" width="94" height="84" rx="6" fill="#D5DAE2"/><path d="M42 -10.5 H70" stroke="#252423" stroke-width="5" stroke-linecap="round"/><rect x="101" y="-14" width="20" height="7" rx="3.5" fill="#12239E"/><g fill="#FFFFFF"><rect x="39" y="-3" width="48" height="55" rx="4"/><rect x="91" y="-3" width="30" height="29" rx="4"/><rect x="91" y="30" width="30" height="22" rx="4"/></g><g fill="#118DFF"><rect x="45" y="32" width="6.6" height="14" rx="1.5"/><rect x="54.8" y="25" width="6.6" height="21" rx="1.5"/><rect x="64.6" y="28" width="6.6" height="18" rx="1.5"/><rect x="74.4" y="17" width="6.6" height="29" rx="1.5"/></g><path d="M48.3 22 L58.1 14 L67.9 17 L77.7 6" fill="none" stroke="#12239E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke-width="6"><circle cx="106" cy="11.5" r="8.5" stroke="#118DFF"/><path d="M106 3 A8.5 8.5 0 0 1 113.36 15.75" stroke="#12239E"/><path d="M113.36 15.75 A8.5 8.5 0 0 1 101.75 18.86" stroke="#F2C811"/></g><path d="M97.5 37.5 H108" stroke="#252423" stroke-width="5" stroke-linecap="round"/><path d="M97 46 H115" stroke="#D5DAE2" stroke-width="4" stroke-linecap="round"/><path d="M97 46 H109" stroke="#F2C811" stroke-width="4" stroke-linecap="round"/></g></g><g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><path d="M58 93 Q67 80 76 93 M87 93 Q96 80 105 93 M73 107 Q81 115 89 107" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g><g class="pax-report-ready-rays"><path d="M20 22 L8 17 M26 -1 L17 -9 M140 22 L152 17 M134 -1 L143 -9" stroke="#F8DDBB" stroke-width="6" stroke-linecap="round"/></g></g></g>
+</svg>

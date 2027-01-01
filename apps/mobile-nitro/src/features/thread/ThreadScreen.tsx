@@ -148,6 +148,7 @@ import { KeyboardInset } from "../../ui/KeyboardInset.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { useBottomInset } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
+import { PaxThreadLine } from "../../ui/Pax.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
 import {
   confirm,
@@ -290,6 +291,7 @@ type Rows = { [Type in EntryCellType]: TimelineRow } & {
   worktreeSetup: { readonly setup: WorktreeSetupCardProps | null; readonly chipCarried: boolean };
   pendingGuest: { readonly guestName: string; readonly message: ThreadGuestMessage };
   mergeBack: null;
+  pax: { readonly threadRef: ScopedThreadRef; readonly working: boolean };
   lifecycle: { readonly threadRef: ScopedThreadRef; readonly lifecycle: ThreadLifecycle };
 };
 
@@ -350,6 +352,9 @@ const renderers = {
     <PendingGuestMessageRow guestName={item.data.guestName} message={item.data.message} />
   ),
   mergeBack: () => <PendingMergeBackRow />,
+  pax: ({ item }: { readonly item: { readonly data: Rows["pax"] } }) => (
+    <PaxThreadLine {...item.data} />
+  ),
   lifecycle: ({ item }: { readonly item: { readonly data: Rows["lifecycle"] } }) => (
     <ThreadLifecycleRow {...item.data} />
   ),
@@ -1462,6 +1467,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
           openAgents={openAgents}
           contentSidesLeft={contentSides.left}
           contentSidesRight={contentSides.right}
+          showsPax={!isProviderSubagent}
         />
         {inspectorPreview === undefined && serverBrowserEnabled ? (
           <ThreadBrowserFloat
@@ -1558,6 +1564,8 @@ interface ThreadTimelinePaneProps {
   readonly openAgents: () => void;
   readonly contentSidesLeft: number;
   readonly contentSidesRight: number;
+  /** A provider's own subagent has no turns to speak of, so Pax stays out of it. */
+  readonly showsPax: boolean;
 }
 
 const NOT_CATCHING_UP_ATOM = Atom.make(false);
@@ -1584,6 +1592,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     openAgents,
     contentSidesLeft,
     contentSidesRight,
+    showsPax,
   } = props;
   const projection =
     useAtomValue(environmentThreadDetails.quietThreadAtom(threadRef))?.projection ?? null;
@@ -1684,6 +1693,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
           worktreeSetup: sameWorktreeSetupRow,
           pendingGuest: samePendingGuestRow,
           mergeBack: () => true,
+          pax: (left, right) => left.data.working === right.data.working,
           lifecycle: (left, right) => left.data.lifecycle === right.data.lifecycle,
         },
       }),
@@ -1922,6 +1932,10 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     if (mergeBackPending) {
       listed.push({ type: "mergeBack", key: `merge-back:${threadId}`, data: null });
     }
+    const working = activeWorkStartedAt !== null || runlessWorkActive;
+    if (showsPax && listed.length > 0 && (working || (projection?.runs.length ?? 0) > 0)) {
+      listed.push({ type: "pax", key: `pax:${threadId}`, data: { threadRef, working } });
+    }
     for (const pending of pendingGuestMessages) {
       listed.push({
         type: "pendingGuest",
@@ -2082,6 +2096,13 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
           );
         }
         if (previous.type === "mergeBack" || item.type === "mergeBack") return false;
+        if (previous.type === "pax" || item.type === "pax") {
+          return (
+            previous.type !== "pax" ||
+            item.type !== "pax" ||
+            previous.data.working !== item.data.working
+          );
+        }
         if (previous.type === "lifecycle" || item.type === "lifecycle") {
           return (
             previous.type !== "lifecycle" ||
@@ -2143,6 +2164,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     pendingEntry,
     pendingGuestMessages,
     preparingWorktree,
+    showsPax,
     projection,
     revealedMessageId,
     rows,
