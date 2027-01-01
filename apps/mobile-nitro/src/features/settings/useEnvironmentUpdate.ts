@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type EnvironmentUpdateCheck,
@@ -34,7 +35,7 @@ const failureText = (result: Extract<AtomCommandResult<unknown, unknown>, { _tag
   errorDisplayMessage(squashAtomCommandFailure(result), mNow) ??
   mNow(msg("The action could not be completed. Try again."));
 
-/** An environment's T3 Code version. Looks for a newer one once, when the page opens. */
+/** An environment's Producr version. Looks for a newer one once, when the page opens. */
 export function useEnvironmentUpdate(input: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -95,10 +96,10 @@ export function useEnvironmentUpdate(input: {
       message:
         desktop && !outdated
           ? m(
-              msg`Install ${{ product: "T3 Code" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`,
+              msg`Install ${{ product: "Producr" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`,
             )
           : m(
-              msg`Install ${{ product: "T3 Code" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
+              msg`Install ${{ product: "Producr" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
             ),
       confirmTitle: m(msg({ context: "verb, install an update" })`Update`),
     });
@@ -138,11 +139,12 @@ export function useEnvironmentUpdate(input: {
           )
         : m(msg("This connection does not have permission to manage the environment."));
   const mayCheck =
-    outdated ||
-    (connected &&
-      allowed &&
-      config !== null &&
-      managedUpdatesDenial(config.managedPolicy, m) === undefined);
+    releases.available &&
+    (outdated ||
+      (connected &&
+        allowed &&
+        config !== null &&
+        managedUpdatesDenial(config.managedPolicy, m) === undefined));
   const checkOnce = useEffectEvent(() => void runCheck());
   const checked = useRef(false);
   // Looks for an update once, as soon as the open page's connection allows it.

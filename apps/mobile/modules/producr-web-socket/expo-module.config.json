@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ProducrWebSocketModule"] },
+  "android": { "modules": ["expo.modules.producrwebsocket.ProducrWebSocketModule"] }
+}

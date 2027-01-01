@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "producruikit"],
+  "apple": {
+    "moduleName": "ProducrUIKit"
+  },
+  "android": {
+    "namespace": ["app", "producruikit"],
+    "cxxLibName": "ProducrUIKit"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

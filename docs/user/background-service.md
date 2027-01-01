@@ -1,4 +1,4 @@
-# Running T3 Code in the background
+# Running Producr in the background
 
 ## Manage the service
 
@@ -53,7 +53,7 @@ Run `t3 service status` on the host to see the log path and health checks:
 
 | Status                                 | Fix                                                                                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `linger-disabled`                      | Run `sudo loginctl enable-linger "$(id -un)"` (or `ssh -t your-server '...'`), then retry setup as your normal user. Never run T3 Code as root. |
+| `linger-disabled`                      | Run `sudo loginctl enable-linger "$(id -un)"` (or `ssh -t your-server '...'`), then retry setup as your normal user. Never run Producr as root. |
 | `linger-unavailable`                   | Check `loginctl show-user "$(id -un)" --property=Linger` and verify `systemd-logind`.                                                           |
 | `user-manager-unavailable`             | Run `systemctl --user status` in a login session to verify systemd user support.                                                                |
 | `service-disabled` / `service-stopped` | Check the log and `systemctl --user status t3code.service`, then run `t3 service install`.                                                      |

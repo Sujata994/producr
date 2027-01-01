@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "producrvoice"],
+  "apple": {
+    "moduleName": "ProducrVoice"
+  },
+  "android": {
+    "namespace": ["app", "producrvoice"],
+    "cxxLibName": "ProducrVoice"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

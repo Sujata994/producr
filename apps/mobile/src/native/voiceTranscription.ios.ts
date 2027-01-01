@@ -17,7 +17,7 @@ interface AppleSpeechModule {
   transcribeWithAppleSpeech: (uri: string, locale: string) => Promise<string>;
 }
 
-const native = requireOptionalNativeModule<AppleSpeechModule>("T3VoiceTranscription");
+const native = requireOptionalNativeModule<AppleSpeechModule>("ProducrVoiceTranscription");
 const isVoiceTranscriptionError = Schema.is(VoiceTranscriptionError);
 
 function wrapError(

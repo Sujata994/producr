@@ -33,7 +33,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useWrapped } from "../../state/wrapped";
 import { markWrappedOpened } from "../../state/wrapped-notice";
 import { UsageAccessCard } from "../usage/UsageAccessCard";
-import { T3Reflection } from "./WrappedHorizonVisuals";
+import { ProducrReflection } from "./WrappedHorizonVisuals";
 import wrappedBundle from "./wrappedWebBundle.generated.json";
 
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
@@ -261,7 +261,7 @@ export function WrappedRouteScreen() {
     ready: null,
     loading: gt`reading…`,
     offline: gt`offline`,
-    outdated: gt`update T3 Code there`,
+    outdated: gt`update Producr there`,
     denied: gt`no access to its history`,
     failed: gt`could not be read`,
   };
@@ -338,11 +338,11 @@ export function WrappedRouteScreen() {
           paddingHorizontal: 24,
         }}
       >
-        {isTooFew ? <T>Not enough prompts.</T> : <T>Your year in T3 Code.</T>}
+        {isTooFew ? <T>Not enough prompts.</T> : <T>Your year in Producr.</T>}
       </Text>
 
       <Animated.View entering={FadeIn.duration(650).easing(EASE)}>
-        <T3Reflection width={width} />
+        <ProducrReflection width={width} />
 
         <View style={{ paddingHorizontal: 24, marginTop: 16, gap: 4, alignItems: "flex-start" }}>
           {machines.map((machine) => (

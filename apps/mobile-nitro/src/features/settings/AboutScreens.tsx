@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { useAtomValue } from "@effect/atom-react";
 import { storeReviewUrl } from "@t3tools/client-runtime/app-store";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -47,10 +48,10 @@ export function AboutScreen() {
         footer={
           isAndroid
             ? m(
-                msg`${{ product: "T3 Code" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Producr" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
               )
             : m(
-                msg`${{ product: "T3 Code" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Producr" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
               )
         }
       >
@@ -67,12 +68,14 @@ export function AboutScreen() {
             onPress={openStorePage}
           />
         )}
-        <GroupedRow
-          icon="star.fill"
-          title={m(msg("Rate T3 Code"))}
-          chevron
-          onPress={() => openUrl(storeReviewUrl(storePlatform))}
-        />
+        {releases.available ? (
+          <GroupedRow
+            icon="star.fill"
+            title={m(msg("Rate Producr"))}
+            chevron
+            onPress={() => openUrl(storeReviewUrl(storePlatform))}
+          />
+        ) : null}
         <GroupedRow
           icon="atom"
           title={m(msg("Renderer"))}
@@ -124,7 +127,7 @@ export function AboutScreen() {
                   ? { subtitle: m(msg`Last known host version ${{ version }}`) }
                   : {
                       detail:
-                        version === undefined ? m(msg("Not connected")) : `T3 Code ${version}`,
+                        version === undefined ? m(msg("Not connected")) : `Producr ${version}`,
                     })}
               />
             );

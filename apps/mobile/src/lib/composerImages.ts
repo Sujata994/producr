@@ -200,7 +200,7 @@ export async function persistComposerAttachmentFile(
     const { requireNativeModule } = await import("expo");
     const fits = await requireNativeModule<{
       copyContentWithinLimit(uri: string, target: string, maxBytes: number): Promise<boolean>;
-    }>("T3NativeControls").copyContentWithinLimit(uri, destination.uri, maxBytes);
+    }>("ProducrNativeControls").copyContentWithinLimit(uri, destination.uri, maxBytes);
     if (!fits) {
       throw new ComposerFileValidationError({
         message: fileAttachmentTooLargeMessage(name, maxBytes, m),

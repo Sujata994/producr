@@ -97,14 +97,14 @@ export function pendingCloudVoiceChoice(
 
 const native = requireOptionalNativeModule<{
   decodeRecording?: (uri: string) => Promise<Uint8Array>;
-}>("T3VoiceTranscription");
+}>("ProducrVoiceTranscription");
 export const hasEnvironmentVoiceCapture = typeof native?.decodeRecording === "function";
 
 export function decodeRecording(uri: string) {
   if (!native?.decodeRecording)
     throw new VoiceTranscriptionError({
       code: "unavailable",
-      ...translatableMessage(msg("Update T3 Code to transcribe on an environment.")),
+      ...translatableMessage(msg("Update Producr to transcribe on an environment.")),
     });
   return native.decodeRecording(uri);
 }

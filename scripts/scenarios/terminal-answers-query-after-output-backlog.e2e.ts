@@ -8,7 +8,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Stream from "effect/Stream";
 
 import { T3_HOME } from "../e2e.config.ts";
-import { rpcClient, runPromise, test, WEB } from "./t3.ts";
+import { rpcClient, runPromise, test, WEB } from "./producr.ts";
 
 const PROBE = String.raw`import { writeFileSync } from "node:fs";
 const block = "Build output ".padEnd(72, ".").concat("\n").repeat(2048);

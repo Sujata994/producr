@@ -4,7 +4,7 @@ import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
 import { cachedTestTasks } from "./scripts/lib/cached-tests.ts";
 import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 import packageConfig from "./vite.package.config.ts";
-import legacyMockSoupAllowlist from "./oxlint-plugin-t3code/legacy-mock-soup-allowlist.json" with { type: "json" };
+import legacyMockSoupAllowlist from "./oxlint-plugin-producr/legacy-mock-soup-allowlist.json" with { type: "json" };
 
 // Directories whose tests belong to a package's own test config. desktop also
 // owns the kde-snap-shot tests through its `include`.
@@ -366,11 +366,11 @@ export default defineConfig({
       "apps/mobile/ios/**",
       "apps/mobile/uniwind-types.d.ts",
       // Vendored and generated C.
-      "apps/mobile/modules/t3-highlights/Vendor/**",
-      "apps/mobile/modules/t3-highlights/cpp/generated/**",
-      "apps/mobile/modules/t3-highlights/nitrogen/generated/**",
-      "apps/mobile-nitro/Modules/T3Highlights/lexer/Vendor/**",
-      "apps/mobile-nitro/Modules/T3Highlights/lexer/generated/**",
+      "apps/mobile/modules/producr-highlights/Vendor/**",
+      "apps/mobile/modules/producr-highlights/cpp/generated/**",
+      "apps/mobile/modules/producr-highlights/nitrogen/generated/**",
+      "apps/mobile-nitro/Modules/ProducrHighlights/lexer/Vendor/**",
+      "apps/mobile-nitro/Modules/ProducrHighlights/lexer/generated/**",
       "*.icon/**",
     ],
     sortPackageJson: {},
@@ -402,7 +402,7 @@ export default defineConfig({
       // Only the Effect build of Oxlint knows this plugin, so lint runs through `effect-tsgo vp`.
       "effecttsgo" as never,
     ],
-    jsPlugins: ["./oxlint-plugin-t3code/index.ts", "@shadcn/lint"],
+    jsPlugins: ["./oxlint-plugin-producr/index.ts", "@shadcn/lint"],
     settings: {
       shadcn: { ui: "~/components/ui" },
     },
@@ -908,8 +908,8 @@ export default defineConfig({
           "apps/mobile/src/features/threads/thread-list-items.tsx",
           "apps/mobile/src/components/ui/SecretTextInput.android.tsx",
           "apps/mobile/src/lib/useMobileNavigationTheme.ts",
-          "apps/mobile/src/native/T3ComposerEditor.ios.tsx",
-          "apps/mobile/src/native/T3ComposerEditor.native.tsx",
+          "apps/mobile/src/native/ProducrComposerEditor.ios.tsx",
+          "apps/mobile/src/native/ProducrComposerEditor.native.tsx",
           "apps/mobile/src/native/SelectableMarkdownText.tsx",
           "apps/mobile/src/native/useEnrichedLinkVariants.ts",
         ],

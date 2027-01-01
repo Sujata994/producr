@@ -166,7 +166,7 @@ describe("MuseAdapter", () => {
           runtimePolicy: harness.defaultRuntimePolicy,
         });
         const turnInputJson = JSON.stringify((yield* fake.takeCall("turn/start")).params.input);
-        assert.equal(turnInputJson.includes("## T3 Code browser"), browser);
+        assert.equal(turnInputJson.includes("## Producr browser"), browser);
       }
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );

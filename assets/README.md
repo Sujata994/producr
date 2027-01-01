@@ -6,7 +6,7 @@ The three Icon Composer projects are the source of truth for full application ic
 - `nightly/app-icon.icon`
 - `prod/app-icon.icon`
 
-Each project uses `text.svg` for the T3 mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
+Each project has one layer, `box.svg`, on a solid background: near-black for production, blue for development and purple for nightly. `prod/mark.svg` is the same box in one color, for places that tint the mark.
 
 Run `vp run icons:export` from the repository root to regenerate the tracked iOS, Linux, Windows, and web assets. The development web exports are also copied to `apps/web/public` for the browser favicon, web app manifest icons, and splash screen. Run `vp run icons:check` to verify that the generated assets and public copies match their sources without changing files.
 
@@ -49,26 +49,21 @@ Verify every result is 1024×1024 and has the classic macOS safe area: an 824×8
 
 Do not edit the generated PNG or ICO files directly.
 
-The desktop app also ships `nightly/Assets.car` or `prod/Assets.car`, which macOS 26 and newer use instead of the `.icns`. After changing an Icon Composer project, recompile its catalog with Xcode 26 or newer (shown for `nightly`):
+The desktop app does not ship a compiled `Assets.car`, so macOS 26 and newer may draw some sizes of the `.icns` on a grey tile. Compiling one needs Xcode 26:
 
 ```sh
-xcrun actool assets/nightly/app-icon.icon --compile assets/nightly --app-icon app-icon \
+xcrun actool assets/prod/app-icon.icon --compile assets/prod --app-icon app-icon \
   --output-partial-info-plist /dev/null --target-device mac --platform macosx \
   --minimum-deployment-target 26.0
-rm assets/nightly/app-icon.icns
 ```
+
+Then add it to `extraResources` and set `CFBundleIconName: "app-icon"` in `scripts/build-desktop-artifact.ts`.
 
 ## Android launcher artwork
 
 Android masks the central 72dp of a 108dp adaptive canvas, so the Icon Composer exports cannot be
-used directly: their rounded-square silhouette gets framed again and the wordmark is cropped. The
-Android artwork is instead rendered from the same Icon Composer SVG sources by
-`vp run icons:export:android`:
+used directly: their rounded-square silhouette gets framed again. `vp run icons:export:android`
+renders the launcher foreground from `box.svg`, and the themed and notification icons from
+`mark.svg`. The solid background colors are in `apps/mobile/app.config.ts`.
 
-- `apps/mobile/assets/android-icon-foreground.png` and `android-icon-mark.png`: the shared
-  transparent wordmark, sized to stay inside the safe zone for both the adaptive foreground and
-  Android's monochrome themed icon
-- `apps/mobile/assets/android-icon-background-dev.png` and `-nightly.png`: full-bleed variant
-  artwork (blueprint grid and annotations; night sky and clouds). Production uses a solid color.
-
-Rerun the export after changing a layer SVG.
+Rerun the export after changing either SVG.

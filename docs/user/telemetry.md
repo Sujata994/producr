@@ -4,7 +4,7 @@ This build sends no usage events, crash reports, connection traces or agent feed
 
 These still use the network because they do a job you asked for:
 
-- Agents send your prompts and context to their own providers. Each provider's CLI has its own telemetry settings. T3 Code passes `DO_NOT_TRACK` from your login shell on to them.
+- Agents send your prompts and context to their own providers. Each provider's CLI has its own telemetry settings. Producr passes `DO_NOT_TRACK` from your login shell on to them.
 - T3 Connect routes remote sessions through the relay when you turn it on. The relay keeps its own server logs.
 - **Settings → Sharing & access → Publish agent activity** shares project and thread titles, models and status with the relay for [phone alerts](./remote-access.md#mobile-notifications).
 - Update checks download version information.

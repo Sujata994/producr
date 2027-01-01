@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -218,6 +219,7 @@ function AboutVersionSection() {
     (appOffTrack ? 1 : 0) +
     environments.filter(
       (environment, index) =>
+        releases.available &&
         environment.connection.phase === "connected" &&
         canUpdateServer(sessionStates[index]!) &&
         awaitsTrackSwitch(
@@ -2767,7 +2769,7 @@ export function AboutSettingsPanel() {
             />
           </>
         )}
-        <MobileAppSettingsRow />
+        {releases.available ? <MobileAppSettingsRow /> : null}
         {primaryEnvironmentId === null ? null : (
           <SettingsRow
             {...setting("welcome-page")}
@@ -2802,7 +2804,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt`Notices for dependencies, assets, and optional tools used by T3 Code.`}
+          description={gt`Notices for dependencies, assets, and optional tools used by Producr.`}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

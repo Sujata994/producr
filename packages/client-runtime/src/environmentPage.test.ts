@@ -1,7 +1,11 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import { expect, it } from "vite-plus/test";
 
 import { environmentUpdateView } from "./environmentPage.ts";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const view = (over: Partial<Parameters<typeof environmentUpdateView>[0]>, refused = false) =>
   environmentUpdateView({

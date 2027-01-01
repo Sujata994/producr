@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ProducrComposerEditorModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.producrcomposereditor.ProducrComposerEditorModule"]
+  }
+}

@@ -24,7 +24,7 @@ import {
   workEntryViewedImageDimensions,
   workEntryViewedImagePath,
 } from "@t3tools/client-runtime/work-log/presentation";
-import { t3ToolResultIndicatesFailure } from "@t3tools/client-runtime/t3ToolSummary";
+import { t3ToolResultIndicatesFailure } from "@t3tools/client-runtime/producrToolSummary";
 import {
   threadActionReference,
   threadReadTarget,

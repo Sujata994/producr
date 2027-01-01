@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Function from "effect/Function";
 import {
@@ -20,7 +21,7 @@ import {
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { usePrepareTriage } from "./usePrepareTriage";
 
-const CLI_COMMAND = "npx t3 triage";
+const CLI_COMMAND = releases.available ? "npx t3 triage" : "t3 triage";
 
 /**
  * In-app `t3 triage`, as on web: the server writes the session files and

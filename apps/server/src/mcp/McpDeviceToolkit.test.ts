@@ -302,7 +302,7 @@ it.effect("registers the device tools and returns the screenshot as image conten
         agentDevice: { command: string; targetArgs: ReadonlyArray<string>; session: string };
         quickStart: string;
       };
-      // Callers that pass the target flags, like test-t3-mobile's pair-client.sh, keep working.
+      // Callers that pass the target flags, like test-producr-mobile's pair-client.sh, keep working.
       expect(openedContent.agentDevice).toMatchObject({
         targetArgs: [
           "--platform",
@@ -643,12 +643,12 @@ describe("device targeting across hosts", () => {
           const result = yield* call("device_open", { platform: "android", hostId: "local" });
           const { quickStart } = result.structuredContent as { quickStart: string };
           expect(quickStart).toContain(
-            "  & 'C:\\Users\\O''Neil\\T3 Code\\O’’Brien\\agent-device.cmd' snapshot -i  #",
+            "  & 'C:\\Users\\O''Neil\\Producr\\O’’Brien\\agent-device.cmd' snapshot -i  #",
           );
         }),
       {
         agentLauncher: () =>
-          Effect.succeedSome("C:\\Users\\O'Neil\\T3 Code\\O’Brien\\agent-device.cmd"),
+          Effect.succeedSome("C:\\Users\\O'Neil\\Producr\\O’Brien\\agent-device.cmd"),
       },
     ).pipe(Effect.provideService(HostProcess.Platform, "win32")),
   );

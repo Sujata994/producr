@@ -3,7 +3,7 @@ import type { NetworkPath } from "app-t3platform";
 import { t3Platform } from "./native.ts";
 import { markPerf } from "./startupTrace.ts";
 
-// T3Platform takes one native listener per signal; these fan each out to every subscriber.
+// ProducrPlatform takes one native listener per signal; these fan each out to every subscriber.
 
 type Listener<A> = (value: A) => void;
 

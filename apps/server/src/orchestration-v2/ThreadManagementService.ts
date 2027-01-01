@@ -126,7 +126,7 @@ function withOwnLostWork(
       };
 }
 
-/** A wake for the provider's own background work, not one of T3 Code's notices. */
+/** A wake for the provider's own background work, not one of Producr's notices. */
 function reportsBackgroundWork(
   message: Pick<OrchestrationV2ConversationMessage, "creationSource" | "notification">,
 ): boolean {

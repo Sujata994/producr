@@ -2,10 +2,10 @@
 import { expect } from "e2e";
 
 import { run } from "./shell.ts";
-import { runPromise, test, WEB } from "./t3.ts";
+import { runPromise, test, WEB } from "./producr.ts";
 
 test(
-  "Reopening the branch picker drops a branch deleted outside T3 Code",
+  "Reopening the branch picker drops a branch deleted outside Producr",
   WEB,
   async ({ t3, app, browser, screen }) => {
     const project = await t3.project("demo");

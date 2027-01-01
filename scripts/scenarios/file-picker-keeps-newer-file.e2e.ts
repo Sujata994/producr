@@ -6,7 +6,7 @@ import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import type * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-import { test, WEB } from "./t3.ts";
+import { test, WEB } from "./producr.ts";
 
 const CITED = "cited-note.txt";
 const PICKED = "picker-note.txt";

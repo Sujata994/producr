@@ -1,17 +1,16 @@
-import { T3_WORDMARK_PATH, WRAPPED_START as START } from "@t3tools/client-runtime/state/wrapped";
+import { BRAND_MARK_PATH, WRAPPED_START as START } from "@t3tools/client-runtime/state/wrapped";
 import { View } from "react-native";
 import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop } from "react-native-svg";
 
-/** The T3 on its own reflection. */
-export function T3Reflection({ width }: { readonly width: number }) {
-  const mark = Math.min(300, Math.round(width * 0.74));
-  const height = Math.round((mark * 56.96) / 94.3941);
-  const depth = Math.round(height * 0.86);
+/** The brand mark on its own reflection. */
+export function ProducrReflection({ width }: { readonly width: number }) {
+  const mark = Math.min(181, Math.round(width * 0.4465));
+  const depth = Math.round(mark * 0.86);
   return (
     <View>
       <View style={{ paddingHorizontal: 24 }}>
-        <Svg width={mark} height={height} viewBox="15.5309 37 94.3941 56.96">
-          <Path d={T3_WORDMARK_PATH} fill={START.accent} />
+        <Svg width={mark} height={mark} viewBox="15.5309 37 56.96 56.96">
+          <Path d={BRAND_MARK_PATH} fill={START.accent} />
         </Svg>
       </View>
       <View
@@ -24,7 +23,7 @@ export function T3Reflection({ width }: { readonly width: number }) {
           overflow: "hidden",
         }}
       >
-        <Svg width={mark} height={height} viewBox="15.5309 37 94.3941 56.96">
+        <Svg width={mark} height={mark} viewBox="15.5309 37 56.96 56.96">
           <Defs>
             <LinearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor="#fff" stopOpacity="0.42" />
@@ -36,7 +35,7 @@ export function T3Reflection({ width }: { readonly width: number }) {
           </Defs>
           <G mask="url(#fade)">
             <Path
-              d={T3_WORDMARK_PATH}
+              d={BRAND_MARK_PATH}
               fill={START.accent}
               transform="translate(0, 130.96) scale(1, -1)"
             />

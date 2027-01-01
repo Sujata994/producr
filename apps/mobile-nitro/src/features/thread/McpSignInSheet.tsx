@@ -17,7 +17,7 @@ import type {
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
-import { T3UIKit } from "app-t3uikit";
+import { ProducrUIKit } from "app-t3uikit";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-i18n";
 import * as Atom from "effect/reactivity/Atom";
@@ -89,9 +89,9 @@ const sheetTargetAtom = Atom.make<(SheetTarget & { readonly session: number }) |
   Atom.keepAlive,
 );
 let sheet: ViewController | undefined;
-let native: T3UIKit | undefined;
+let native: ProducrUIKit | undefined;
 let sessions = 0;
-const uikit = () => (native ??= new T3UIKit());
+const uikit = () => (native ??= new ProducrUIKit());
 
 export function openMcpSignInSheet(target: SheetTarget) {
   const session = ++sessions;

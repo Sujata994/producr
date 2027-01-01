@@ -60,9 +60,9 @@ import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import {
   resolveT3McpToolDefinition,
   type T3McpToolLogo,
-  type T3McpToolPresentation,
-} from "@t3tools/shared/t3McpToolPresentation";
-import { resolveT3McpToolPresentation } from "@t3tools/shared/t3McpToolPresentationCopy";
+  type ProducrMcpToolPresentation,
+} from "@t3tools/shared/producrMcpToolPresentation";
+import { resolveProducrMcpToolPresentation } from "@t3tools/shared/producrMcpToolPresentationCopy";
 import {
   type EnvironmentId,
   type MessageId,
@@ -743,19 +743,19 @@ function itemIcon(item: OrchestrationV2TurnItem): ThreadFeedActivity["icon"] {
 function itemToolPresentation(
   item: OrchestrationV2TurnItem,
   resolve: M,
-): T3McpToolPresentation | null {
+): ProducrMcpToolPresentation | null {
   if (item.type !== "dynamic_tool") {
     return null;
   }
   return (
-    resolveT3McpToolPresentation(item.toolName, item.input, resolve) ??
-    resolveT3McpToolPresentation(item.title, item.input, resolve)
+    resolveProducrMcpToolPresentation(item.toolName, item.input, resolve) ??
+    resolveProducrMcpToolPresentation(item.title, item.input, resolve)
   );
 }
 
 function itemSummary(
   item: OrchestrationV2TurnItem,
-  toolPresentation: T3McpToolPresentation | null,
+  toolPresentation: ProducrMcpToolPresentation | null,
   resolve: M,
   locale?: string,
 ): string {

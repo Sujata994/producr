@@ -2,6 +2,7 @@
  * Translatable copies of the English labels in `@t3tools/contracts` helpers. Same ids, same
  * English; apps call these instead of the contracts helpers so the text follows the UI language.
  */
+import { releases } from "@t3tools/shared/releasesAvailable";
 import type { BrowserImportFailureReason } from "@t3tools/contracts/browserImport";
 import {
   managedCapabilityDenial as contractsManagedCapabilityDenial,
@@ -90,13 +91,13 @@ export function projectCloneProgressSummary(
 
 /** @public */
 export function managedUpdatesMessage(organization: string, resolve: M = mSource): string {
-  return resolve(msg`${{ organization }} manages T3 Code updates.`);
+  return resolve(msg`${{ organization }} manages Producr updates.`);
 }
 
 /** @public */
 export function managedNightlyDeniedMessage(organization: string, resolve: M = mSource): string {
   return resolve(
-    msg`${{ organization }} manages T3 Code updates. Only stable releases can be installed.`,
+    msg`${{ organization }} manages Producr updates. Only stable releases can be installed.`,
   );
 }
 
@@ -105,6 +106,9 @@ export function managedUpdatesDenial(
   summary: ManagedPolicySummary | undefined,
   resolve: M = mSource,
 ): string | undefined {
+  if (!releases.available) {
+    return resolve(msg("Producr has no downloads of its own yet, so updates are turned off."));
+  }
   return summary !== undefined && contractsManagedUpdatesDenial(summary) !== undefined
     ? managedUpdatesMessage(summary.organization, resolve)
     : undefined;
@@ -232,7 +236,7 @@ const BROWSER_IMPORT_FAILURE_MESSAGES: Record<BrowserImportFailureReason, string
     "No encryption key in your Keychain. Sign in to that browser once, then retry.",
   ),
   needsFullDiskAccess: msg(
-    "Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+    "Give Producr Full Disk Access in System Settings → Privacy & Security, then retry.",
   ),
   browserRunning: msg("Quit the browser first so its cookie database can be read."),
   unsupportedPlatform: msg("Importing from this browser isn't possible on this platform."),

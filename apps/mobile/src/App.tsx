@@ -427,7 +427,7 @@ function AppContent() {
   useEffect(() => {
     if (Platform.OS !== "android" || !isReady) return;
     void requireNativeModule<{ setApplicationNightMode(mode: string): Promise<void> }>(
-      "T3NativeControls",
+      "ProducrNativeControls",
     ).setApplicationNightMode(themeMode);
   }, [isReady, themeMode]);
 
@@ -437,7 +437,7 @@ function AppContent() {
     const backgroundColor = processColor(navigationTheme.colors.background);
     void requireNativeModule<{
       setNavigationBarStyle(light: boolean, backgroundColor: number | null): Promise<void>;
-    }>("T3NativeControls").setNavigationBarStyle(
+    }>("ProducrNativeControls").setNavigationBarStyle(
       themeAppearance === "light",
       typeof backgroundColor === "number" ? backgroundColor : null,
     );

@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
@@ -17,6 +18,9 @@ import {
   type UpdateEverythingMachine,
   type UpdateRunMachine,
 } from "./updateEverything.logic";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 function machine(
   id: string,
@@ -134,7 +138,7 @@ describe("collectServerUpdateTargets", () => {
       ["no-scope", "no permission"],
       ["busy", "already updating"],
       ["manual", "needs a manual update"],
-      ["wsl-backend", "update T3 Code on that machine"],
+      ["wsl-backend", "update Producr on that machine"],
       ["refused", "old launcher"],
     ]);
   });
@@ -246,10 +250,10 @@ describe("collectChannelSwitchTargets", () => {
         `its database has changes ${NIGHTLY} does not support yet; stay on Stable until Nightly has them`,
       ],
       ["old-desktop", "change the update track on that machine"],
-      ["behind-desktop", "update T3 Code on that machine"],
+      ["behind-desktop", "update Producr on that machine"],
       [
         "no-nightly",
-        "Example Corp manages T3 Code updates. Only stable releases can be installed.",
+        "Example Corp manages Producr updates. Only stable releases can be installed.",
       ],
     ]);
   });

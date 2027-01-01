@@ -4,7 +4,7 @@
 
 Install the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`) on the host. Sign in there by turning on **Settings → Developer → Integrate with 1Password CLI** in the 1Password app, or configure headless access below. In **Settings → Secrets → Add provider** enter a name and account ID or sign-in address without `https://`.
 
-Choose that provider in a credential field and enter `op://vault/item/field`. To get one, open the item in the 1Password app, click the icon beside the field and choose **Copy Secret Reference**. Use item IDs for titles with special characters. Click the check button to verify. If locked, unlock on the server and refresh the provider. Removing a provider clears references in T3 Code.
+Choose that provider in a credential field and enter `op://vault/item/field`. To get one, open the item in the 1Password app, click the icon beside the field and choose **Copy Secret Reference**. Use item IDs for titles with special characters. Click the check button to verify. If locked, unlock on the server and refresh the provider. Removing a provider clears references in Producr.
 
 ## Headless 1Password
 

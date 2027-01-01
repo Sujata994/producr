@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { managedUpdatesDenial } from "@t3tools/client-runtime/contract-labels";
 import { environmentUpdateView } from "@t3tools/client-runtime/environment-page";
@@ -29,7 +30,7 @@ import {
   releaseCheckValue,
 } from "./environmentUpdateCheck";
 
-/** An environment's T3 Code version. Looks for a newer one once, when the page opens. */
+/** An environment's Producr version. Looks for a newer one once, when the page opens. */
 export function useEnvironmentUpdate(input: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -95,8 +96,8 @@ export function useEnvironmentUpdate(input: {
       title: gt`Update ${{ environment: label }}?`,
       message:
         !outdated && config?.environment.capabilities.serverSelfUpdate === "desktop-managed"
-          ? gt`Install ${{ product: "T3 Code" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
-          : gt`Install ${{ product: "T3 Code" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
+          ? gt`Install ${{ product: "Producr" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
+          : gt`Install ${{ product: "Producr" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
       confirmText: gt({ context: "verb, install an update" })`Update`,
       onConfirm: () => void run(targetVersion),
     });
@@ -111,8 +112,9 @@ export function useEnvironmentUpdate(input: {
           )
         : gt`This connection does not have permission to manage the environment.`;
   const mayCheck =
-    outdated ||
-    (allowed && config !== null && managedUpdatesDenial(config.managedPolicy, m) === undefined);
+    releases.available &&
+    (outdated ||
+      (allowed && config !== null && managedUpdatesDenial(config.managedPolicy, m) === undefined));
   const checkOnce = useEffectEvent(runCheck);
   const checked = useRef(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- looks for an update once, as soon as the open page's connection allows it

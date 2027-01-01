@@ -92,11 +92,11 @@ runs:
         task-cache-read-token: ${{ inputs.task-cache-read-token }}
         install-args: --filter=@t3tools/mobile-nitro...
 
-    - name: Cache T3Markdown vendor
+    - name: Cache ProducrMarkdown vendor
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: apps/mobile-nitro/Modules/T3Markdown/vendor
-        key: nitro-t3markdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/T3Markdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
+        path: apps/mobile-nitro/Modules/ProducrMarkdown/vendor
+        key: nitro-producrmarkdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/ProducrMarkdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
 
     - name: Prepare native Android project
       shell: bash

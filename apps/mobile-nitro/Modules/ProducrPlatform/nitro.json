@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "producrplatform"],
+  "apple": {
+    "moduleName": "ProducrPlatform"
+  },
+  "android": {
+    "namespace": ["app", "producrplatform"],
+    "cxxLibName": "ProducrPlatform"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

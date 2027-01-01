@@ -263,7 +263,7 @@ export async function openAttachmentInViewer(input: {
     const endHandoff = beginForegroundHandoff();
     try {
       await requireNativeModule<{ openFile(uri: string, mimeType: string): Promise<void> }>(
-        "T3NativeControls",
+        "ProducrNativeControls",
       ).openFile(
         cached.file.uri,
         input.attachment.mimeType.split(";", 1)[0]?.trim() || "application/octet-stream",
@@ -354,7 +354,7 @@ async function beginBackgroundDownload(name: string): Promise<() => void> {
     const downloads = requireNativeModule<{
       begin(name: string): Promise<number>;
       end(id: number): Promise<void>;
-    }>("T3BackgroundDownloads");
+    }>("ProducrBackgroundDownloads");
     const id = await downloads.begin(name);
     return id === 0 ? () => {} : () => void downloads.end(id).catch(() => {});
   } catch (error) {

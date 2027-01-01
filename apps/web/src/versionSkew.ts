@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   ServerInstallation,
@@ -51,6 +52,8 @@ export function resolveVersionMismatch(
   clientVersion: string = APP_VERSION,
   resolve: MessageResolver = mSource,
 ): VersionMismatch | null {
+  // A mismatch only leads to offering an update.
+  if (!releases.available) return null;
   const normalizedClientVersion = normalizeVersion(clientVersion);
   const normalizedServerVersion = normalizeVersion(serverVersion);
   if (!normalizedClientVersion || !normalizedServerVersion) {
@@ -77,7 +80,7 @@ export function resolveVersionMismatch(
     clientVersion: normalizedClientVersion,
     serverVersion: normalizedServerVersion,
     hint: resolve(
-      msg("Version mismatch. Try syncing the client and server to the same T3 Code version."),
+      msg("Version mismatch. Try syncing the client and server to the same Producr version."),
     ),
   };
 }

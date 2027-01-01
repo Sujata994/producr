@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["producrhighlights"],
+  "ios": {
+    "iosModuleName": "ProducrHighlightsNative"
+  },
+  "android": {
+    "androidNamespace": ["producrhighlights"],
+    "androidCxxLibName": "producrhighlights"
+  },
+  "autolinking": {
+    "ProducrHighlights": {
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridProducrHighlights"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "Vendor"]
+}

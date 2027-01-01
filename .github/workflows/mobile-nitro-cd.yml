@@ -21,10 +21,10 @@ on:
       - apps/mobile/deps/**
       - apps/mobile/src/features/browser/preview-stream.browser.ts
       - apps/mobile/src/features/devices/device-stream.browser.ts
-      - apps/mobile/modules/t3-highlights/**
-      - apps/mobile/modules/t3-terminal/**
-      - apps/mobile/modules/t3-preview-tunnel/ios/T3SocksListener.swift
-      - apps/mobile/modules/t3-native-controls/android/src/main/java/com/t3tools/media/**
+      - apps/mobile/modules/producr-highlights/**
+      - apps/mobile/modules/producr-terminal/**
+      - apps/mobile/modules/producr-preview-tunnel/ios/ProducrSocksListener.swift
+      - apps/mobile/modules/producr-native-controls/android/src/main/java/com/t3tools/media/**
       - native/libghostty-vt/**
       - .github/workflows/mobile-nitro-cd.yml
       - .github/actions/build-nitro-android/**
@@ -82,7 +82,7 @@ jobs:
             exit 1
           fi
 
-      # Full checkout: Modules/T3Terminal/Vendor symlinks to apps/mobile/modules/t3-terminal/Vendor/*.a.
+      # Full checkout: Modules/ProducrTerminal/Vendor symlinks to apps/mobile/modules/producr-terminal/Vendor/*.a.
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
@@ -113,11 +113,11 @@ jobs:
           # On a Mac a hit saves about 3s of install and each save takes about 17s.
           save-pnpm-store: false
 
-      - name: Cache T3Markdown vendor
+      - name: Cache ProducrMarkdown vendor
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: apps/mobile-nitro/Modules/T3Markdown/vendor
-          key: nitro-t3markdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/T3Markdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
+          path: apps/mobile-nitro/Modules/ProducrMarkdown/vendor
+          key: nitro-producrmarkdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/ProducrMarkdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
 
       - name: Cache SwiftPM SourcePackages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

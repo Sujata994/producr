@@ -1,0 +1,22 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ProducrNativeControlsModule", "ProducrKeyboardCommandsModule"],
+    "appDelegateSubscribers": [
+      "ProducrWorkspaceOrientationSubscriber",
+      "ProducrMenuDismissTouchGateSubscriber",
+      "ProducrBackgroundGraceSubscriber"
+    ]
+  },
+  "android": {
+    "modules": [
+      "expo.modules.producrnativecontrols.ProducrNativeControlsModule",
+      "expo.modules.producrnativecontrols.ProducrWorkspaceNavigationModule",
+      "expo.modules.producrnativecontrols.ProducrKeyboardCommandsModule",
+      "expo.modules.producrnativecontrols.ProducrFoldPostureModule",
+      "expo.modules.producrnativecontrols.ProducrSecretInputModule",
+      "expo.modules.producrnativecontrols.ProducrStoreUpdateModule",
+      "expo.modules.producrnativecontrols.ProducrBackgroundDownloadsModule"
+    ]
+  }
+}
