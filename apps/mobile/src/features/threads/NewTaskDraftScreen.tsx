@@ -54,6 +54,7 @@ import {
 } from "../../state/composer-attachment-uploads";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { PaxGreeting } from "../../components/Pax";
 import { AppText as Text } from "../../components/ui/AppText";
 import { threadContextsOutsideEnvironment } from "@t3tools/shared/composerContextReferences";
 
@@ -874,8 +875,10 @@ export function NewTaskDraftScreen(props: {
       sendsToGroup={selectedEnvironmentServerConfig?.settings.threadGroupsEnabled === true}
     />
   );
+  const paxGreeting = <PaxGreeting state={flow.prompt.trim() === "" ? "ready" : "listening"} />;
   const hero = flow.isScratchDraft ? (
     <View className="items-center gap-2 px-6" testID="new-task-hero">
+      {paxGreeting}
       <Text className="text-center text-2xl font-t3-medium tracking-tight text-foreground">
         <T>What should we work on?</T>
       </Text>
@@ -897,6 +900,7 @@ export function NewTaskDraftScreen(props: {
   ) : (
     <View className="items-center gap-6 px-6" testID="new-task-hero">
       <View className="w-full items-center gap-1.5">
+        {paxGreeting}
         <Text className="text-center text-2xl font-t3-medium tracking-tight text-foreground">
           {headingFirstLine}
         </Text>

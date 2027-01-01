@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="App with a teal side menu and coloured cards rising out of the open box">
+<title>Pax: App ready</title>
+<style>
+.pax-app-ready-flip,.pax-app-ready-shut{transform-origin:80px 32px}
+.pax-app-ready-shut{transform:scaleY(0)}
+.pax-app-ready-shut{animation:pax-app-ready-shut 3.8s ease-in .78}
+.pax-app-ready-flip{animation:pax-app-ready-flip 3.8s ease-out .78}
+.pax-app-ready-rise{animation:pax-app-ready-rise 3.8s ease-out .78}
+.pax-app-ready-rays{animation:pax-app-ready-rays 3.8s ease-out .78}
+@keyframes pax-app-ready-shut{0%,10%{transform:scaleY(1)}17%,95%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes pax-app-ready-flip{0%,17%{transform:scaleY(0)}25%{transform:scaleY(1.08)}32%,90%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+@keyframes pax-app-ready-rise{0%,18%{transform:translateY(80px)}36%{transform:translateY(-5px)}44%,82%{transform:translateY(0)}92%,100%{transform:translateY(80px)}}
+@keyframes pax-app-ready-rays{0%,34%{opacity:0}44%,78%{opacity:1}86%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pax-app-ready-flip,.pax-app-ready-rays,.pax-app-ready-rise,.pax-app-ready-shut{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-app-ready-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 20)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g class="pax-app-ready-flip"><path d="M46 32 H118 L114 2 H50 Z" fill="#C98A4F"/></g><g class="pax-app-ready-shut"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/></g><g clip-path="url(#pax-app-ready-open)"><g class="pax-app-ready-rise"><rect x="34" y="-16" width="92" height="82" rx="8" fill="#FFFFFF"/><path d="M34 66 V-8 A8 8 0 0 1 42 -16 H59 V66 Z" fill="#149C86"/><rect x="41" y="-8" width="11" height="11" rx="3" fill="#FFFFFF"/><rect x="41" y="11" width="11" height="11" rx="3" fill="#0C4549"/><rect x="41" y="30" width="11" height="11" rx="3" fill="#0C4549"/><path d="M70 -4 H98" stroke="#15171E" stroke-width="6" stroke-linecap="round"/><rect x="67" y="7" width="51" height="18" rx="4" fill="#8FF0C8"/><rect x="67" y="31" width="23" height="18" rx="4" fill="#BFCBD6"/><rect x="95" y="31" width="23" height="18" rx="4" fill="#FFD36E"/></g></g><g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><path d="M58 93 Q67 80 76 93 M87 93 Q96 80 105 93 M73 107 Q81 115 89 107" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g><g class="pax-app-ready-rays"><path d="M20 22 L8 17 M26 -1 L17 -9 M140 22 L152 17 M134 -1 L143 -9" stroke="#F8DDBB" stroke-width="6" stroke-linecap="round"/></g></g></g>
+</svg>

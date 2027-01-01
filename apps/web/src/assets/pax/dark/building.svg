@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Open box with coloured pieces dropping in">
+<title>Pax: Building</title>
+<style>
+.pax-building-blink{transform-box:fill-box;transform-origin:center}
+.pax-building-thud{transform-origin:80px 128px}
+.pax-building-blink{animation:pax-building-blink 4.5s 3}
+.pax-building-drop{animation:pax-building-drop 1.8s ease-in 7}
+.pax-building-thud{animation:pax-building-thud .9s ease-in-out 13}
+.pax-building-t2{animation-delay:-.9s}
+@keyframes pax-building-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes pax-building-drop{0%{transform:translateY(-22px);opacity:0}25%{opacity:1}75%,100%{transform:translateY(68px);opacity:1}}
+@keyframes pax-building-thud{0%,62%,100%{transform:scale(1,1)}74%{transform:scale(1.03,.95)}}
+@media (prefers-reduced-motion:reduce){.pax-building-blink,.pax-building-drop,.pax-building-t2,.pax-building-thud{animation:none}}
+</style>
+<g transform="translate(8 8)"><clipPath id="pax-building-open"><rect x="-10" y="-50" width="180" height="108"/></clipPath><g transform="translate(0 16)"><g class="pax-building-thud"><path d="M46 32 H118 L114 2 H50 Z" fill="#C98A4F"/><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g clip-path="url(#pax-building-open)"><rect class="pax-building-drop" x="54" y="-6" width="20" height="20" fill="#8FF0C8"/><circle class="pax-building-drop pax-building-t2" cx="97" cy="20" r="11" fill="#FFD36E"/></g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><g class="pax-building-blink"><g transform="translate(0 -5)"><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g></g></g></g></g></g>
+</svg>

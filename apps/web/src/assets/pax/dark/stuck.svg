@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Worried box shaking with its lid askew and an orange cross">
+<title>Pax: Stuck</title>
+<style>
+.pax-stuck-shake{animation:pax-stuck-shake 2s ease-in-out 6}
+@keyframes pax-stuck-shake{0%,60%,100%{transform:translateX(0)}10%{transform:translateX(-4px)}20%{transform:translateX(4px)}30%{transform:translateX(-3px)}40%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.pax-stuck-shake{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 8)"><g class="pax-stuck-shake"><mask id="pax-stuck-ring" maskUnits="userSpaceOnUse" x="-20" y="-40" width="200" height="200"><rect x="-20" y="-40" width="200" height="200" fill="#FFF"/><circle cx="126" cy="36" r="22" fill="#000"/></mask><g mask="url(#pax-stuck-ring)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#6B3A1A"/><g transform="rotate(8 128 58)"><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/></g><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/><ellipse cx="67" cy="88" rx="7" ry="9" fill="#2A1608"/><ellipse cx="96" cy="87" rx="8" ry="12" fill="#2A1608"/><path d="M73 114 Q81 106 89 114" fill="none" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/></g><circle cx="126" cy="36" r="19" fill="#E8663F"/><path d="M120 30 L132 42 M132 30 L120 42" stroke="#17120F" stroke-width="5.5" stroke-linecap="round"/></g></g></g>
+</svg>

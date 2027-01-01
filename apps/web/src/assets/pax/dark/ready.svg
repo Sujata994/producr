@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box floating gently and blinking">
+<title>Pax: Ready</title>
+<style>
+.pax-ready-blink{transform-box:fill-box;transform-origin:center}
+.pax-ready-bob{animation:pax-ready-bob 3.2s ease-in-out 4}
+.pax-ready-blink{animation:pax-ready-blink 4.5s 3}
+@keyframes pax-ready-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pax-ready-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.pax-ready-blink,.pax-ready-bob{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 8)"><g class="pax-ready-bob"><g><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/></g><g class="pax-ready-blink"><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g></g></g></g></g>
+</svg>

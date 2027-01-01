@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="352" height="352" role="img" aria-label="Box with a magnifying glass moving across its eyes">
+<title>Pax: Checking</title>
+<style>
+.pax-checking-scan{animation:pax-checking-scan 3s ease-in-out 4}
+@keyframes pax-checking-scan{0%,15%,100%{transform:translateX(0)}50%,65%{transform:translateX(-29px)}}
+@media (prefers-reduced-motion:reduce){.pax-checking-scan{animation:none}}
+</style>
+<g transform="translate(8 8)"><g transform="translate(0 8)"><g><path d="M32 58 L46 32 H118 L128 58 Z" fill="#F8DDBB"/><path d="M32 58 H128 V128 H32 Z" fill="#E0A468"/></g><g fill="#2A1608"><ellipse cx="67" cy="93" rx="7.8" ry="12"/><ellipse cx="96" cy="93" rx="7.8" ry="12"/></g><g class="pax-checking-scan" fill="none" stroke="#FFFFFF" stroke-linecap="round"><circle cx="96" cy="93" r="18" stroke-width="6"/><path d="M110 107 L120 117" stroke-width="9"/></g></g></g>
+</svg>

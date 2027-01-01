@@ -25,6 +25,7 @@ import {
   useEnvironmentServerConfig,
   useThreadReportedModelSelection,
 } from "../../state/entities";
+import { PaxThreadLine } from "../../components/Pax";
 import { MissingWorkspaceCard } from "./ThreadWorkspaceSheet";
 import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
@@ -987,6 +988,8 @@ function ThreadDetailBody(
       },
     };
   })();
+  const working = props.activeWorkStartedAt !== null || props.runlessWorkActive === true;
+  const showsPax = !isProviderSubagent && (working || props.activityRun !== null);
   const statusLines = [userActionLine, lifecycleLine].filter((line) => line !== null);
   const goalPresentation =
     props.selectedThread.goal !== null && contentPresentationKind === "ready"
@@ -1866,9 +1869,30 @@ function ThreadDetailBody(
         }
       : undefined,
     statusLines,
-    footer: props.missingWorkspace ? (
-      <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
-    ) : null,
+    footer:
+      showsPax || props.missingWorkspace ? (
+        <>
+          {showsPax ? (
+            <PaxThreadLine
+              threadRef={props.selectedThreadDetailRef}
+              awaiting={
+                props.activePendingApproval !== null
+                  ? "approval"
+                  : props.activePendingUserInput !== null
+                    ? "input"
+                    : null
+              }
+              working={working}
+            />
+          ) : null}
+          {props.missingWorkspace ? (
+            <MissingWorkspaceCard
+              thread={props.selectedThread}
+              workspace={props.missingWorkspace}
+            />
+          ) : null}
+        </>
+      ) : null,
     worktreeSetup: props.worktreeSetup,
     preparingWorktree:
       props.creationState?.kind === "preparing" &&
