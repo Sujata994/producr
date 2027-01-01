@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { getMessages, msg, T, useGT, useLocale, useMessages, Var } from "gt-react-native";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
@@ -761,6 +762,7 @@ function TaskForm({
     shownSelection !== null,
   );
   // Existing webhook tasks keep the option so they can still switch to a timer.
+  const advancedTools = useAdvancedTools();
   const webhookDenial = managedCapabilityDenial(config?.managedPolicy, "webhookTasks", m);
   const canOperate = useAtomValue(
     serverEnvironment.upsertScheduledTask.permissionAtom(environmentId),
@@ -1199,7 +1201,8 @@ function TaskForm({
                     ]
                   : []),
                 { value: "interval", label: gt`Interval` },
-                ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
+                ...((advancedTools && webhookDenial === undefined) ||
+                draft.schedule.mode === "webhook"
                   ? [{ value: "webhook" as const, label: gt`On webhook` }]
                   : []),
               ]}

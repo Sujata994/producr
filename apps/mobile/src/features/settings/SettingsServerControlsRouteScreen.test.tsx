@@ -49,6 +49,7 @@ vi.mock("../../state/preferences", () => ({
   mobilePreferencesAtom: {},
   saveMobilePreferences: {},
 }));
+vi.mock("../../state/advancedTools", () => ({ useAdvancedTools: () => true }));
 vi.mock("./components/AutoSettleDaysField", () => ({ AutoSettleDaysField: () => null }));
 vi.mock("./components/IssueTrackerList", () => ({ IssueTrackerList: () => null }));
 vi.mock("./components/SourceControlAccounts", () => ({ ProjectAccountSection: () => null }));
@@ -77,6 +78,7 @@ vi.mock("../../state/use-atom-command", () => ({
 }));
 vi.mock("../threads/thread-settings-options", () => ({
   RUNTIME_MODE_CHOICES: [],
+  offeredRuntimeModeChoices: (choices: readonly unknown[]) => choices,
   withManagedRuntimeModeLimits: (choices: readonly unknown[]) => choices,
 }));
 vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: Children }));

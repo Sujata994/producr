@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
@@ -256,6 +257,7 @@ export function CommandPalette(props: {
   const activeThread = useQuietThreadShell(activeThreadRef);
   const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
   const savePreferences = useAtomCommand(saveMobilePreferences);
+  const advancedTools = useAdvancedTools();
   const boringSidebarEnabled = useAtomValue(mobilePreferencesAtom, (prefs) =>
     AsyncResult.isSuccess(prefs) ? prefs.value.boringSidebarEnabled === true : null,
   );
@@ -453,13 +455,15 @@ export function CommandPalette(props: {
         ["copyThreadReference", gt`Copy PR link or thread`, ["mr", "reference", "clipboard"]],
       ] as const;
       actions.push(
-        ...threadActions.map(([command, title, searchTerms]) => ({
-          key: command,
-          kind: "action" as const,
-          title,
-          searchTerms,
-          run: () => runCommand(command),
-        })),
+        ...threadActions
+          .filter(([command]) => advancedTools || (command !== "terminal" && command !== "review"))
+          .map(([command, title, searchTerms]) => ({
+            key: command,
+            kind: "action" as const,
+            title,
+            searchTerms,
+            run: () => runCommand(command),
+          })),
       );
       if (canShareWithGuest) {
         actions.push({
@@ -566,6 +570,7 @@ export function CommandPalette(props: {
     selectTab,
     activeThread,
     activeThreadRef,
+    advancedTools,
     boringSidebarEnabled,
     savePreferences,
     environments.length,

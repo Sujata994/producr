@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -378,23 +379,28 @@ function RightPanelEmptyState(props: {
   const [highlight, setHighlight] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLElement>());
 
+  const advancedTools = useAdvancedTools();
   const actions = [
     {
-      label: msg("Browser"),
+      label: advancedTools ? msg("Browser") : msg("Preview"),
       icon: Globe2,
       shortcut: "B",
       available: props.browserAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.browser),
       onClick: props.onAddBrowser,
     },
-    {
-      label: msg("Terminal"),
-      icon: TerminalSquare,
-      shortcut: "T",
-      available: props.terminalAvailable,
-      disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.terminal),
-      onClick: props.onAddTerminal,
-    },
+    ...(advancedTools
+      ? [
+          {
+            label: msg("Terminal"),
+            icon: TerminalSquare,
+            shortcut: "T",
+            available: props.terminalAvailable,
+            disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.terminal),
+            onClick: props.onAddTerminal,
+          },
+        ]
+      : []),
     {
       label: msg("Files"),
       icon: Files,
@@ -403,14 +409,18 @@ function RightPanelEmptyState(props: {
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.files),
       onClick: props.onAddFiles,
     },
-    {
-      label: msg("Diff"),
-      icon: FileDiff,
-      shortcut: "D",
-      available: props.diffAvailable,
-      disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.diff),
-      onClick: props.onAddDiff,
-    },
+    ...(advancedTools
+      ? [
+          {
+            label: msg("Diff"),
+            icon: FileDiff,
+            shortcut: "D",
+            available: props.diffAvailable,
+            disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.diff),
+            onClick: props.onAddDiff,
+          },
+        ]
+      : []),
     {
       label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
@@ -429,7 +439,7 @@ function RightPanelEmptyState(props: {
       onPreload: preloadThreadPullRequestsPanel,
       onClick: props.onAddPullRequests,
     },
-    ...(props.onAddSubagents
+    ...(advancedTools && props.onAddSubagents
       ? [
           {
             label: msg("Subagents"),
@@ -442,7 +452,7 @@ function RightPanelEmptyState(props: {
           },
         ]
       : []),
-    ...(props.onAddSideChat
+    ...(advancedTools && props.onAddSideChat
       ? [
           {
             label: msg("Side chat"),
@@ -577,14 +587,14 @@ function RightPanelEmptyState(props: {
                   <span
                     className={cn(
                       "min-w-0 flex-1 truncate",
-                      action.label === "Browser" && props.browserProfiles.length > 1 && "pr-7",
+                      action.shortcut === "B" && props.browserProfiles.length > 1 && "pr-7",
                     )}
                   >
                     {messages(action.label)}
                   </span>
                   <Kbd>{action.shortcut}</Kbd>
                 </button>
-                {action.label === "Browser" && props.browserProfiles.length > 1 ? (
+                {action.shortcut === "B" && props.browserProfiles.length > 1 ? (
                   <Menu>
                     <MenuTrigger
                       render={
@@ -1298,23 +1308,28 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     });
   };
 
+  const advancedTools = useAdvancedTools();
   const addSurfaceActions = [
     {
-      label: msg("Browser"),
+      label: advancedTools ? msg("Browser") : msg("Preview"),
       icon: Globe2,
       shortcut: "B",
       available: props.browserAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.browser),
       onClick: props.onAddBrowser,
     },
-    {
-      label: msg("Terminal"),
-      icon: TerminalSquare,
-      shortcut: "T",
-      available: props.terminalAvailable,
-      disabledReason: messages(SURFACE_DISABLED_REASONS.terminal),
-      onClick: props.onAddTerminal,
-    },
+    ...(advancedTools
+      ? [
+          {
+            label: msg("Terminal"),
+            icon: TerminalSquare,
+            shortcut: "T",
+            available: props.terminalAvailable,
+            disabledReason: messages(SURFACE_DISABLED_REASONS.terminal),
+            onClick: props.onAddTerminal,
+          },
+        ]
+      : []),
     {
       label: msg("Files"),
       icon: Files,
@@ -1323,14 +1338,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       disabledReason: messages(SURFACE_DISABLED_REASONS.files),
       onClick: props.onAddFiles,
     },
-    {
-      label: msg("Diff"),
-      icon: FileDiff,
-      shortcut: "D",
-      available: props.diffAvailable,
-      disabledReason: messages(SURFACE_DISABLED_REASONS.diff),
-      onClick: props.onAddDiff,
-    },
+    ...(advancedTools
+      ? [
+          {
+            label: msg("Diff"),
+            icon: FileDiff,
+            shortcut: "D",
+            available: props.diffAvailable,
+            disabledReason: messages(SURFACE_DISABLED_REASONS.diff),
+            onClick: props.onAddDiff,
+          },
+        ]
+      : []),
     {
       label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
@@ -1349,7 +1368,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onPreload: preloadThreadPullRequestsPanel,
       onClick: props.onAddPullRequests,
     },
-    ...(props.onAddSubagents
+    ...(advancedTools && props.onAddSubagents
       ? [
           {
             label: msg("Subagents"),
@@ -1361,7 +1380,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           },
         ]
       : []),
-    ...(props.onAddSideChat
+    ...(advancedTools && props.onAddSideChat
       ? [
           {
             label: msg("Side chat"),
@@ -1781,7 +1800,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                   >
                     {addSurfaceActions.map((action) => {
                       const Icon = action.icon;
-                      if (action.label === "Browser" && action.available) {
+                      if (action.shortcut === "B" && action.available) {
                         return (
                           <MenuSub key={action.label}>
                             <MenuSubTrigger

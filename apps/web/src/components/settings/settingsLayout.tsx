@@ -1,3 +1,12 @@
+import {
+  SIMPLE_SETTINGS_LABELS,
+  simpleSettingsChildren,
+  useHasOtherComputers,
+  useSettingVisible,
+} from "./simpleSettings";
+import { useRenderedSettingsPathname } from "./useRenderedSettingsPathname";
+import { SETTINGS_SECTION_LABELS } from "./settingsSearch";
+import { useAdvancedTools } from "../../state/advancedTools";
 import { scopedSettingsAreMixed } from "@t3tools/client-runtime/scoped-settings";
 import { SETTINGS_ROW_DIVIDERS, SettingsGroup } from "./SettingsGroup";
 import { textDirection } from "../../textDirection";
@@ -7,9 +16,9 @@ import type { ServerSettings } from "@t3tools/contracts/settings";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
-import { InfoIcon, Undo2Icon } from "lucide-react";
-import { T, useGT } from "gt-react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { ChevronRightIcon, InfoIcon, Undo2Icon } from "lucide-react";
+import { T, useGT, useMessages } from "gt-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   createContext,
   type ComponentPropsWithoutRef,
@@ -187,6 +196,7 @@ export function SettingsSearchTarget({
   ...targetProps
 }: ComponentPropsWithoutRef<"div">) {
   const targetRef = useSettingsSearchTarget<HTMLDivElement>(targetProps.id);
+  if (!useSettingVisible(targetProps.id)) return null;
   return (
     <div {...targetProps} ref={targetRef} tabIndex={targetProps.id ? -1 : targetProps.tabIndex}>
       {children}
@@ -248,7 +258,12 @@ export function SettingsSection({
       {...sectionProps}
       ref={targetRef}
       tabIndex={sectionProps.id ? -1 : sectionProps.tabIndex}
-      className={cn(!hideTitle && "space-y-2.5", className)}
+      className={cn(
+        // A section whose rows all wait under Advanced tools leaves no empty box behind.
+        "has-[>[data-slot=settings-group]:empty]:hidden",
+        !hideTitle && "space-y-2.5",
+        className,
+      )}
     >
       {hideTitle ? (
         <h2 className="sr-only">{title}</h2>
@@ -330,24 +345,7 @@ function projectOverrides(
   });
 }
 
-export function SettingsRow({
-  title,
-  description,
-  status,
-  resetAction,
-  onResetOverride,
-  control,
-  serverScoped = false,
-  devicePreference = false,
-  settingKeys = EMPTY_SETTING_KEYS,
-  managedPaths = EMPTY_MANAGED_PATHS,
-  settingField,
-  mixed: mixedOverride,
-  managed,
-  children,
-  className,
-  ...rowProps
-}: Omit<ComponentPropsWithoutRef<"div">, "title"> & {
+type SettingsRowProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
   title: ReactNode;
   description?: ReactNode;
   status?: ReactNode;
@@ -366,7 +364,30 @@ export function SettingsRow({
   /** Why an administrator's policy turns this row's control off, from the contract's denial helpers. */
   managed?: string | undefined;
   children?: ReactNode;
-}) {
+};
+
+export function SettingsRow(props: SettingsRowProps) {
+  return useSettingVisible(props.id) ? <VisibleSettingsRow {...props} /> : null;
+}
+
+function VisibleSettingsRow({
+  title,
+  description,
+  status,
+  resetAction,
+  onResetOverride,
+  control,
+  serverScoped = false,
+  devicePreference = false,
+  settingKeys = EMPTY_SETTING_KEYS,
+  managedPaths = EMPTY_MANAGED_PATHS,
+  settingField,
+  mixed: mixedOverride,
+  managed,
+  children,
+  className,
+  ...rowProps
+}: SettingsRowProps) {
   const gt = useGT();
   const targetRef = useSettingsSearchTarget<HTMLDivElement>(rowProps.id);
   const titleId = useId();
@@ -754,6 +775,31 @@ export function SettingsLoadingNotice() {
   );
 }
 
+/** While Advanced tools is off, pages without a sidebar entry are linked from their parent page. */
+function MoreSettingsLinks() {
+  const gt = useGT();
+  const m = useMessages();
+  const pathname = useRenderedSettingsPathname();
+  const advancedTools = useAdvancedTools();
+  const hasOtherComputers = useHasOtherComputers();
+  const paths = advancedTools ? [] : simpleSettingsChildren(pathname, hasOtherComputers);
+  if (paths.length === 0) return null;
+  return (
+    <SettingsSection title={gt`More`}>
+      {paths.map((path) => (
+        <Link
+          key={path}
+          to={path}
+          className="flex min-h-11 items-center justify-between gap-3 px-3 text-sm font-medium text-foreground outline-none transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4"
+        >
+          {m(SIMPLE_SETTINGS_LABELS[path] ?? SETTINGS_SECTION_LABELS[path])}
+          <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground rtl:rotate-180" />
+        </Link>
+      ))}
+    </SettingsSection>
+  );
+}
+
 export function SettingsPageContainer({
   banner,
   children,
@@ -798,6 +844,7 @@ export function SettingsPageContainer({
           {banner}
           <SettingsScopeSentence />
           {children}
+          <MoreSettingsLinks />
         </WorkspacePageContainer>
       </div>
     </SettingsSearchTargetProvider>

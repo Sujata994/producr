@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { snoozeRemainingLabel } from "@t3tools/client-runtime/state/thread-settled";
 import { useGT, useMessages } from "gt-react";
 import { AlarmClockIcon, CheckCircle2Icon } from "lucide-react";
@@ -62,6 +63,7 @@ export function SettledThreadStatusLine(props: {
   readonly actionDisabled: boolean;
   readonly onAction: () => void;
 }) {
+  const advancedTools = useAdvancedTools();
   const gt = useGT();
   const messages = useMessages();
   const nowMinute = useNowMinute();
@@ -70,12 +72,16 @@ export function SettledThreadStatusLine(props: {
     <ThreadStatusLine
       icon={<CheckCircle2Icon />}
       label={
-        props.settledAt
-          ? gt`Settled ${{ time: formatRelativeTimeLabel(props.settledAt, messages, nowMs) }}`
-          : gt({ context: "thread status" })`Settled`
+        !advancedTools
+          ? gt({ context: "thread status, finished" })`Done`
+          : props.settledAt
+            ? gt`Settled ${{ time: formatRelativeTimeLabel(props.settledAt, messages, nowMs) }}`
+            : gt({ context: "thread status" })`Settled`
       }
       clockMinute={nowMinute}
-      actionLabel={props.isUnsettling ? gt`Un-settling...` : gt`Un-settle`}
+      actionLabel={
+        !advancedTools ? gt`Not done` : props.isUnsettling ? gt`Un-settling...` : gt`Un-settle`
+      }
       actionDisabled={props.actionDisabled}
       onAction={props.onAction}
     />

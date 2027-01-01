@@ -30,10 +30,6 @@ export const retainChatOverlays: Retainer = (shown) => {
   for (const retain of chatRetainers) retain(shown);
 };
 
-export function dismissChatOverlays(threadKey: string) {
-  retainChatOverlays((key) => key !== threadKey);
-}
-
 /** Drops every overlay opened for a thread other than `threadKey`, the one on screen. */
 export function retainThreadOverlaysForThread(threadKey: string | null): void {
   const shown = (candidate: string) => candidate === threadKey;

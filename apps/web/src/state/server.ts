@@ -1,3 +1,5 @@
+import { isAdvancedCommand } from "@t3tools/client-runtime/advanced-tools";
+import { advancedToolsAtom } from "./advancedTools";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   ServerConfig,
@@ -167,11 +169,19 @@ const environmentConnectionsAtom = Atom.make((get) => {
   return environments;
 });
 
-export const primaryServerKeybindingsAtom = createShortcutKeybindingsAtom({
+const allPrimaryServerKeybindingsAtom = createShortcutKeybindingsAtom({
   primaryEnvironmentIdAtom,
   localEnvironmentIdAtom,
   primaryConfigAtom: primaryServerConfigAtom,
   environmentsAtom: environmentConnectionsAtom,
+}).pipe(Atom.withLabel("web-all-primary-server-keybindings"));
+
+/** Shortcuts for the tools on screen, so a hidden tool is not opened by a stray key. */
+export const primaryServerKeybindingsAtom = Atom.make((get) => {
+  const keybindings = get(allPrimaryServerKeybindingsAtom);
+  return get(advancedToolsAtom)
+    ? keybindings
+    : keybindings.filter((binding) => !isAdvancedCommand(binding.command));
 }).pipe(Atom.withLabel("web-primary-server-keybindings"));
 
 const themeServerConfigAtom = Atom.make((get): ServerConfig | null => {

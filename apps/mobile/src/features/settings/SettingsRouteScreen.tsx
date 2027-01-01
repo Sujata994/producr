@@ -1,3 +1,7 @@
+import { saveMobilePreferences } from "../../state/preferences";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
+import { useAdvancedTools } from "../../state/advancedTools";
 import { overflowNavigationTabs } from "../layout/workspace/navigation-tab-order";
 import {
   NAVIGATION_TAB_ICONS,
@@ -117,6 +121,7 @@ interface SettingsListSection {
 
 function ConfiguredSettingsRouteScreen() {
   const gt = useGT();
+  const advancedTools = useAdvancedTools();
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   const { user } = useUser();
   const { savedConnectionsById } = useSavedRemoteConnections();
@@ -138,7 +143,9 @@ function ConfiguredSettingsRouteScreen() {
           onPress: openAccount,
         },
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
-        accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        ...(advancedTools
+          ? [accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length)]
+          : []),
         {
           id: "SettingsNotifications",
           icon: "bell.badge",
@@ -152,12 +159,15 @@ function ConfiguredSettingsRouteScreen() {
 
 function LocalSettingsRouteScreen() {
   const gt = useGT();
+  const advancedTools = useAdvancedTools();
   const { savedConnectionsById } = useSavedRemoteConnections();
   return (
     <SettingsList
       connections={[
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
-        accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        ...(advancedTools
+          ? [accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length)]
+          : []),
       ]}
     />
   );
@@ -198,6 +208,11 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
   const query = useWorkspaceTabsSelector((state) => state.tabs.settings.query) ?? "";
   const overflowRows = useOverflowRows();
   const indexSections = useSettingsIndexSections();
+  const advancedTools = useAdvancedTools();
+  const savePreferences = useAtomCommand(saveMobilePreferences);
+  const showsAdvancedTools =
+    query.trim() === "" ||
+    gt`Advanced tools`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const sections = filterSettingsSections(
     [{ rows: overflowRows }, { title: gt`Connections`, rows: props.connections }, ...indexSections],
     query,
@@ -229,13 +244,24 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
               ))}
             </SettingsSection>
           ))
-        ) : (
+        ) : showsAdvancedTools ? null : (
           <EmptyState
             variant="plain"
             title={gt`No results`}
             detail={gt`No settings match “${{ query: query.trim() }}”.`}
           />
         )}
+        {showsAdvancedTools ? (
+          <SettingsSection>
+            <SettingsSwitchRow
+              icon="wrench.and.screwdriver"
+              label={gt`Advanced tools`}
+              subtitle={gt`Show the terminal, code changes, branches, more agents and every other setting. Turning this off only hides them.`}
+              value={advancedTools}
+              onValueChange={(on) => void savePreferences({ advancedTools: on })}
+            />
+          </SettingsSection>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -243,6 +269,7 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
 
 function useSettingsIndexSections(): SettingsListSection[] {
   const gt = useGT();
+  const advancedTools = useAdvancedTools();
   const { selectedTargets, projectGroups, selectedProjectKey } = useSettingsEnvironmentFilter();
   const noServerTargets = selectedTargets.length === 0;
   const selectedProject = projectGroups.find((group) => group.key === selectedProjectKey);
@@ -268,6 +295,41 @@ function useSettingsIndexSections(): SettingsListSection[] {
   ): SettingsListRow => ({ id: target, icon, label, target, ...extra });
   const serverPage = (target: SettingsPageTarget, icon: SettingsListRow["icon"], label: string) =>
     page(target, icon, label, { disabled: noServerTargets });
+  const projects = page(
+    "SettingsProjectOverview",
+    "folder",
+    gt`Projects`,
+    selectedProjectKey !== null ? { value: projectLabel } : undefined,
+  );
+  if (!advancedTools) {
+    return [
+      {
+        rows: [
+          page("SettingsOrganization", "gearshape", gt`General`),
+          page("SettingsAppearance", "paintbrush", gt`Appearance`),
+          serverPage("SettingsProviderAccounts", "person.crop.circle", gt`Agents`),
+          serverPage("SettingsTools", "wrench.and.screwdriver", gt`Connections`),
+          page("SettingsScheduledTasks", "clock", gt`Schedules`),
+          projects,
+          page("SettingsAbout", "info.circle", gt`About`),
+        ],
+      },
+      {
+        title: gt`More`,
+        rows: [
+          page("SettingsFollowUp", "bubble.left.and.bubble.right", gt`Chat`),
+          page("SettingsVoice", "mic", gt`Voice`),
+          serverPage("SettingsThreads", "text.bubble", gt`New threads`),
+          serverPage(
+            "SettingsEnvironmentSourceControl",
+            "arrow.triangle.branch",
+            gt`Code hosts & issues`,
+          ),
+          page("SettingsArchive", "archivebox", gt`Archive`),
+        ],
+      },
+    ];
+  }
   // The same pages and groups as Settings on web, minus what mobile has no setting for.
   return [
     {
@@ -293,12 +355,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
     {
       title: gt`Code`,
       rows: [
-        page(
-          "SettingsProjectOverview",
-          "folder",
-          gt`Projects`,
-          selectedProjectKey !== null ? { value: projectLabel } : undefined,
-        ),
+        projects,
         serverPage(
           "SettingsEnvironmentSourceControl",
           "arrow.triangle.branch",

@@ -1,3 +1,5 @@
+import { SIMPLE_SETTINGS_LABELS, simpleSettingsParent } from "./simpleSettings";
+import { useAdvancedTools } from "~/state/advancedTools";
 import {
   lazy,
   Suspense,
@@ -147,8 +149,10 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const navArea = workspaceAreaProps("settings-nav", 0, gt`Settings sections`);
   const navigate = useNavigate();
   const preloadSection = useSettingsSectionPrefetch();
+  const advancedTools = useAdvancedTools();
   const currentHash = useLocation({ select: (location) => location.hash });
-  const activePath = SETTINGS_DETAIL_PAGE_PARENTS[pathname] ?? pathname;
+  const detailParent = SETTINGS_DETAIL_PAGE_PARENTS[pathname] ?? pathname;
+  const activePath = (advancedTools ? undefined : simpleSettingsParent(pathname)) ?? detailParent;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const compactSearchButtonRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
@@ -159,7 +163,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const [scrollActiveResult, setScrollActiveResult] = useState(true);
   const mcpIssues = useAtomValue(mcpFailuresByEnvironmentAtom);
   const searchableItems = useAvailableSettingsSearchItems();
-  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment());
+  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment(), advancedTools);
   const results = searchSettings(query, searchableItems, m);
   const isSearching = query.trim().length > 0;
   const hasResults = results.length > 0;
@@ -438,7 +442,10 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                         }
                         description={
                           <span className="truncate text-2xs text-sidebar-muted-foreground/75">
-                            {m(SETTINGS_SECTION_LABELS[item.to])}
+                            {m(
+                              (advancedTools ? undefined : SIMPLE_SETTINGS_LABELS[item.to]) ??
+                                SETTINGS_SECTION_LABELS[item.to],
+                            )}
                           </span>
                         }
                       />
@@ -550,7 +557,10 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                                       !compactSearchOpen && "max-md:sr-only",
                                     )}
                                   >
-                                    {m(SETTINGS_NAV_LABELS[to])}
+                                    {m(
+                                      (advancedTools ? undefined : SIMPLE_SETTINGS_LABELS[to]) ??
+                                        SETTINGS_NAV_LABELS[to],
+                                    )}
                                   </span>
                                 </SidebarMenuButton>
                               </SidebarMenuItem>
@@ -567,9 +577,11 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="max-md:hidden">
-        <Suspense fallback={null}>
-          <T3ConnectSidebarSignIn />
-        </Suspense>
+        {advancedTools ? (
+          <Suspense fallback={null}>
+            <T3ConnectSidebarSignIn />
+          </Suspense>
+        ) : null}
         <Suspense fallback={null}>
           <T3ConnectSidebarAvatar />
         </Suspense>

@@ -45,6 +45,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { type M, useMessages, msg } from "gt-react";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { advancedToolsAtom } from "~/state/advancedTools";
 
 const CLIENT_SETTINGS_PERSISTENCE_ERROR_SCOPE = "[CLIENT_SETTINGS]";
 
@@ -79,6 +80,7 @@ function getClientSettingsSnapshot(): ClientSettings {
 
 function replaceClientSettingsSnapshot(settings: ClientSettings): void {
   clientSettingsSnapshot = settings;
+  appAtomRegistry.set(advancedToolsAtom, settings.advancedTools);
   emitClientSettingsChange();
 }
 
@@ -661,6 +663,7 @@ export function updateClientSettings(patch: ClientSettingsPatch): Promise<void> 
 export function __resetClientSettingsPersistenceForTests(): void {
   clientSettingsHydrationGeneration += 1;
   clientSettingsSnapshot = DEFAULT_CLIENT_SETTINGS;
+  appAtomRegistry.set(advancedToolsAtom, DEFAULT_CLIENT_SETTINGS.advancedTools);
   clientSettingsHydrationStatus = "pending";
   clientSettingsHydrationPromise = null;
   clientSettingsPersistenceQueue = Promise.resolve();
@@ -674,6 +677,7 @@ export function __resetClientSettingsPersistenceForTests(): void {
 export function __setClientSettingsForTests(settings: ClientSettings): void {
   clientSettingsHydrationGeneration += 1;
   clientSettingsSnapshot = settings;
+  appAtomRegistry.set(advancedToolsAtom, settings.advancedTools);
   clientSettingsHydrationStatus = "ready";
   clientSettingsHydrationPromise = null;
 }

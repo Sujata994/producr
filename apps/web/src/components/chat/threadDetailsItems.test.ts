@@ -26,6 +26,7 @@ describe("thread details items", () => {
     },
   ])("resolves Usage and Context from overrides and the retired Labs flag: %o", (row) => {
     const visibility = resolveThreadDetailsVisibility({
+      advancedTools: true,
       threadDetailsItems: row.items,
       threadDetailsUsageEnabled: row.legacy,
     });
@@ -41,7 +42,11 @@ describe("thread details items", () => {
   it.each([{}, { gitActions: false }, { gitActions: true, repositories: false }])(
     "keeps Repositories where it was when Git actions changes: %o",
     (items) => {
-      const settings = { threadDetailsItems: items, threadDetailsUsageEnabled: false };
+      const settings = {
+        advancedTools: true,
+        threadDetailsItems: items,
+        threadDetailsUsageEnabled: false,
+      };
       const before = resolveThreadDetailsVisibility(settings);
       const gitActions = THREAD_DETAILS_ITEMS.find((item) => item.id === "gitActions")!;
       const after = resolveThreadDetailsVisibility({

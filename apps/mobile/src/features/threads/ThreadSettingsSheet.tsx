@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import {
   getPromptControlledTraits,
   getTraitSelectChange,
@@ -110,6 +111,7 @@ import type { AppBarSearch } from "../../components/ui/AppBar";
 import { ModelRow } from "./ThreadSettingsRows";
 import {
   compatibleRuntimeModeForChoices,
+  offeredRuntimeModeChoices,
   runtimeModeChoicesForSupportedModes,
   withManagedRuntimeModeLimits,
   withProviderRuntimeModeLimits,
@@ -531,11 +533,16 @@ function ThreadSettingsSessionProvider(
           input: { instanceId: model.selection.instanceId, cwd: props.cwd },
         })
       : null;
+  const advancedTools = useAdvancedTools();
   const appliedRuntimeModeLimits = useEnvironmentQuery(runtimeModeLimitsFor(appliedModel)).data
     ?.limits;
   const runtimeModeChoices = withProviderRuntimeModeLimits(
     withManagedRuntimeModeLimits(
-      runtimeModeChoicesForSupportedModes(appliedModel?.supportedRuntimeModes),
+      offeredRuntimeModeChoices(
+        runtimeModeChoicesForSupportedModes(appliedModel?.supportedRuntimeModes),
+        props.runtimeMode,
+        advancedTools,
+      ),
       [config?.managedPolicy],
       messages,
     ),

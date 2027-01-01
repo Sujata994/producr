@@ -47,6 +47,16 @@ type ThreadDetailsItemSettings = Pick<
   "threadDetailsItems" | "threadDetailsUsageEnabled"
 >;
 
+// Developer details the simple layout leaves out whatever was chosen for them.
+const ADVANCED_ITEMS: ReadonlySet<ThreadDetailsItemId> = new Set([
+  "workspace",
+  "openIn",
+  "scripts",
+  "repositories",
+  "changes",
+  "machineLoad",
+]);
+
 // Items split out of an older one start as that one was set, until changed here.
 const SPLIT_FROM = { repositories: "gitActions", workspace: "environment" } as const;
 
@@ -58,13 +68,20 @@ function defaultVisible(item: ThreadDetailsItem, settings: ThreadDetailsItemSett
   return item.defaultVisible;
 }
 
+export function offeredThreadDetailsItems(advancedTools: boolean) {
+  return advancedTools
+    ? THREAD_DETAILS_ITEMS
+    : THREAD_DETAILS_ITEMS.filter((item) => !ADVANCED_ITEMS.has(item.id));
+}
+
 export function resolveThreadDetailsVisibility(
-  settings: ThreadDetailsItemSettings,
+  settings: ThreadDetailsItemSettings & Pick<ClientSettings, "advancedTools">,
 ): ThreadDetailsVisibility {
   return Object.fromEntries(
     THREAD_DETAILS_ITEMS.map((item) => [
       item.id,
-      settings.threadDetailsItems[item.id] ?? defaultVisible(item, settings),
+      (settings.advancedTools || !ADVANCED_ITEMS.has(item.id)) &&
+        (settings.threadDetailsItems[item.id] ?? defaultVisible(item, settings)),
     ]),
   ) as Record<ThreadDetailsItemId, boolean>;
 }
@@ -84,8 +101,13 @@ export function setThreadDetailsItem(
     : next;
 }
 
-export function isDefaultThreadDetailsVisibility(visibility: ThreadDetailsVisibility) {
-  return THREAD_DETAILS_ITEMS.every((item) => visibility[item.id] === item.defaultVisible);
+export function isDefaultThreadDetailsVisibility(
+  visibility: ThreadDetailsVisibility,
+  advancedTools: boolean,
+) {
+  return offeredThreadDetailsItems(advancedTools).every(
+    (item) => visibility[item.id] === item.defaultVisible,
+  );
 }
 
 // The card's movable blocks. A block in a group shares one section with group neighbors next to it.

@@ -1,3 +1,4 @@
+import { advancedToolsAtom } from "../state/advancedTools";
 import { appLinkIcon } from "@t3tools/client-runtime/app-links";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
@@ -1244,6 +1245,7 @@ function useChatMarkdownState(
   // The diff panel shows the route thread, so a guest thread (side chat) or another folder's link
   // offers no diff.
   const resolveOpenInDiff = (fileLinkMeta: MarkdownFileLinkMeta) => {
+    if (!appAtomRegistry.get(advancedToolsAtom)) return null;
     const linkPath = fileLinkMeta.workspaceRelativePath;
     if (!threadRef || linkPath === null || !cwd || cwd !== threadPanelRoot(threadRef)) return null;
     if (scopedThreadKey(rightPanelHostRef(threadRef)) !== scopedThreadKey(threadRef)) return null;

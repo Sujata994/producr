@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -492,6 +493,7 @@ function OpenCommandPaletteDialog(props: {
     if (value === "action:open-thread-pull-requests") preloadThreadPullRequestsPanel();
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
+  const advancedTools = useAdvancedTools();
   const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
@@ -1575,7 +1577,11 @@ function OpenCommandPaletteDialog(props: {
   }
 
   const desktopBridge = window.desktopBridge;
-  if (desktopBridge?.chooseCustomFrontend && desktopBridge.restoreBundledFrontend) {
+  if (
+    advancedTools &&
+    desktopBridge?.chooseCustomFrontend &&
+    desktopBridge.restoreBundledFrontend
+  ) {
     const { chooseCustomFrontend, restoreBundledFrontend } = desktopBridge;
     actionItems.push({
       kind: "submenu",
@@ -1641,7 +1647,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (portForwardItem) actionItems.push(portForwardItem);
+  if (portForwardItem && advancedTools) actionItems.push(portForwardItem);
 
   if (activeThreadReferenceCopyTarget !== null) {
     actionItems.push({
@@ -1702,7 +1708,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (activeThread != null) {
+  if (advancedTools && activeThread != null) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
     const hasSubagents =
       activeThread.pendingBackgroundTasks.some((task) => task.kind === "subagent") ||
@@ -1924,33 +1930,35 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  actionItems.push({
-    kind: "action",
-    value: "action:use-in-another-app",
-    searchTerms: [
-      "mcp",
-      "connector",
-      "another app",
-      "poke",
-      "claude",
-      "chatgpt",
-      "grok",
-      "muse",
-      "instinct",
-      "openclaw",
-      "hermes",
-    ],
-    title: gt`Use Producr in another app (MCP)`,
-    icon: <PlugIcon className={ITEM_ICON_CLASS} />,
-    run: async () => {
-      openUseInAnotherApp(
-        currentProjectEnvironmentId ??
-          (paletteRouteTarget?.kind === "server"
-            ? paletteRouteTarget.threadRef.environmentId
-            : null),
-      );
-    },
-  });
+  if (advancedTools) {
+    actionItems.push({
+      kind: "action",
+      value: "action:use-in-another-app",
+      searchTerms: [
+        "mcp",
+        "connector",
+        "another app",
+        "poke",
+        "claude",
+        "chatgpt",
+        "grok",
+        "muse",
+        "instinct",
+        "openclaw",
+        "hermes",
+      ],
+      title: gt`Use Producr in another app (MCP)`,
+      icon: <PlugIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openUseInAnotherApp(
+          currentProjectEnvironmentId ??
+            (paletteRouteTarget?.kind === "server"
+              ? paletteRouteTarget.threadRef.environmentId
+              : null),
+        );
+      },
+    });
+  }
 
   if (workflowsReachable) {
     actionItems.push({

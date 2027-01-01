@@ -133,6 +133,8 @@ const ThreadProject = Schema.Struct({
 const isThreadProject = Schema.is(ThreadProject);
 
 export interface Preferences {
+  /** Shows the developer tools and every settings page. Unset means off. */
+  readonly advancedTools?: boolean;
   readonly readAloud?: ReadAloudSettings;
   readonly navigationTabOrder?: readonly string[];
   readonly hiddenNavigationTabs?: readonly string[];
@@ -196,7 +198,6 @@ export interface Preferences {
   readonly boringSidebarEnabled?: boolean;
   /** Set once the Labs page's experimental-features notice is dismissed. */
   readonly labsWarningAccepted?: boolean;
-  /** Shows the hidden Labs section. Typing its phrase into settings search sets this. */
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
   readonly workflowQuestionKind?: string;
   readonly useLastProjectForNewThreads?: boolean;
@@ -310,6 +311,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
     threadRowLayoutSetAt?: string;
     workingShelfEnabled?: boolean;
+    advancedTools?: boolean;
     boringSidebarEnabled?: boolean;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
@@ -498,6 +500,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.workingShelfEnabled === "boolean") {
     preferences.workingShelfEnabled = parsed.workingShelfEnabled;
+  }
+  if (typeof parsed.advancedTools === "boolean") {
+    preferences.advancedTools = parsed.advancedTools;
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;

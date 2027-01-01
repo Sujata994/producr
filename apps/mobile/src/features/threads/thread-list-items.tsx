@@ -1,3 +1,5 @@
+import { useSettleLabels } from "./useSettleLabels";
+import { useAdvancedTools } from "../../state/advancedTools";
 import { useAtomValue } from "@effect/atom-react";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ThreadRowProviderInstance } from "./thread-provider-instance";
@@ -1397,10 +1399,12 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // The window is inclusive, so wake just past it.
   const snoozeGateNowMs = useNowAfter(snoozeGateExpiryMs === null ? null : snoozeGateExpiryMs + 1);
   const snoozeGateNow = new Date(snoozeGateNowMs).toISOString();
+  const advancedTools = useAdvancedTools();
+  const { settle: settleLabel, unsettle: unsettleLabel } = useSettleLabels();
   const swipeActions = resolveThreadListSwipeActions({
     variant,
     settlementSupported: props.settlementSupported,
-    snoozeSupported: props.snoozeSupported,
+    snoozeSupported: props.snoozeSupported && (advancedTools || snoozedRow),
     snoozable: canSnooze(thread, { now: snoozeGateNow }),
     snoozed: snoozedRow,
   });
@@ -1486,7 +1490,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   );
   const autoSettleMenuItems = useMemo<MenuAction[]>(
     () =>
-      props.autoSettleOptOutSupported
+      advancedTools && props.autoSettleOptOutSupported
         ? [
             {
               id: "auto-settle",
@@ -1507,7 +1511,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             } satisfies MenuAction,
           ]
         : [],
-    [gt, props.autoSettleOptOutSupported, thread.autoSettleDisabledAt],
+    [advancedTools, gt, props.autoSettleOptOutSupported, thread.autoSettleDisabledAt],
   );
   const canTurnIntoProject = canTurnThreadIntoProject(thread);
   const canMarkUnread = canMarkThreadUnread(thread);
@@ -1568,7 +1572,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             } satisfies MenuAction,
           ]
         : []),
-      ...(thread.branch
+      ...(advancedTools && thread.branch
         ? [
             {
               id: "new-thread-on-branch",
@@ -1641,7 +1645,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       return layoutThreadListRowMenuActions(
         {
           ...shared,
-          direct: [localized(SLIM_MENU_ACTIONS[0]!), ...pinMenuItems, ...quickTail],
+          direct: [
+            { ...localized(SLIM_MENU_ACTIONS[0]!), title: unsettleLabel },
+            ...pinMenuItems,
+            ...quickTail,
+          ],
           organize: [
             ...organizeBase,
             ...reorderMenuItems.filter(
@@ -1658,7 +1666,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       {
         ...shared,
         direct: [
-          localized(CARD_MENU_ACTIONS[0]!),
+          { ...localized(CARD_MENU_ACTIONS[0]!), title: settleLabel },
           ...(swipeActions.secondary === "snooze"
             ? [
                 {
@@ -1679,6 +1687,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       m,
     );
   }, [
+    advancedTools,
+    settleLabel,
+    unsettleLabel,
     autoSettleMenuItems,
     canShareWithGuest,
     canContinueElsewhere,
@@ -1838,13 +1849,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ? {
           accessibilityLabel: gt`Un-settle ${{ title: thread.title }}`,
           icon: "arrow.uturn.backward" as const,
-          label: gt({ context: "verb, thread action" })`Un-settle`,
+          label: unsettleLabel,
           onPress: handleUnsettle,
         }
       : {
           accessibilityLabel: gt`Settle ${{ title: thread.title }}`,
           icon: "checkmark" as const,
-          label: gt({ context: "verb, thread action" })`Settle`,
+          label: settleLabel,
           onPress: handleSettle,
         };
   }, [
@@ -1853,6 +1864,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     handleSettle,
     handleUnsettle,
     handleUnsnooze,
+    settleLabel,
+    unsettleLabel,
     swipeActions.primary,
     thread.title,
   ]);

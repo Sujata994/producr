@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
@@ -118,6 +119,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     props.activeProjectScripts && visible.scripts ? props.gitCwd : null,
   );
   const activeThreadRef = { environmentId: props.environmentId, threadId: props.threadId };
+  const advancedTools = useAdvancedTools();
   const project = useProject(scopeProjectRef(props.environmentId, props.projectId));
   const scratchWorkspaceRoot = useAtomValue(scratchWorkspaceRootAtomFamily(props.environmentId));
   const tracksFolders = (project?.trackedFolders?.length ?? 0) > 0;
@@ -203,14 +205,17 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     >
       {(density) => {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
+        const showBranch = advancedTools && offersGit && folderIsRepo && visible.branch;
         const show = {
-          environment: visible.environment,
+          environment:
+            visible.environment &&
+            (advancedTools || (props.availableEnvironments?.length ?? 0) > 1),
           workspace: visible.workspace,
           openIn: visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
-          branch: offersGit && folderIsRepo && visible.branch,
+          branch: showBranch,
           // Without a branch selector, linked pull requests and issues still need somewhere to show.
-          pullRequests: !(offersGit && folderIsRepo) && visible.branch,
+          pullRequests: !showBranch && visible.branch,
           // A plain folder that tracks repositories is not asked to become one itself.
           git:
             offersGit &&

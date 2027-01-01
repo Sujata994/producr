@@ -74,6 +74,7 @@ vi.mock("./components/ScheduledTaskPromptField", () => ({ ScheduledTaskPromptFie
 vi.mock("../layout/workspace/useSelectWorkspaceDetail", () => ({
   useSelectWorkspaceDetail: () => vi.fn(),
 }));
+vi.mock("../../state/advancedTools", () => ({ useAdvancedTools: () => true }));
 vi.mock("../../state/threads", () => ({ threadFamilies: {} }));
 vi.mock("../../lib/copyTextWithHaptic", () => ({ tryCopyTextWithHaptic: vi.fn() }));
 vi.mock("../voice-input/useVoiceInputController", () => ({

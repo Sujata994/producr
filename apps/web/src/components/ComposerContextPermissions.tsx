@@ -1,3 +1,5 @@
+import { offeredRuntimeModes } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "~/state/advancedTools";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
@@ -21,7 +23,7 @@ import { useComposerMenuState } from "./chat/useComposerMenuState";
 import {
   resolveCompatibleRuntimeMode,
   resolveRuntimeModeOptions,
-  runtimeModeConfig,
+  runtimeModePresentation,
 } from "./chat/runtimeModeConfig";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { Menu, MenuPopup, MenuTrigger } from "./ui/menu";
@@ -46,17 +48,19 @@ export function ComposerContextPermissions(props: {
     props.runtimeMode,
     props.supportedRuntimeModes,
   );
+  const advancedTools = useAdvancedTools();
   const limitsFor = runtimeModeLimitsTarget(props.environmentId, props.instanceId, props.cwd);
   const options = resolveRuntimeModeOptions(
-    modes,
+    offeredRuntimeModes(modes, mode, advancedTools),
     useManagedPolicy(props.environmentId),
     messages,
     useProviderRuntimeModeLimits(limitsFor),
+    advancedTools,
   );
   const composerMenuProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(use(HiddenThreadContext));
-  const { icon: Icon } = runtimeModeConfig[mode];
-  const label = messages(runtimeModeConfig[mode].label);
+  const { icon: Icon, label: modeLabel } = runtimeModePresentation(mode, advancedTools);
+  const label = messages(modeLabel);
   return (
     <Menu open={open} onOpenChange={setOpen}>
       <SharedTooltipTrigger

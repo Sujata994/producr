@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import * as Schema from "effect/Schema";
 import * as Atom from "effect/reactivity/Atom";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -241,6 +242,7 @@ export function WorkflowInbox({
   readonly onOpenThread: (runId: string, thread: WorkflowThreadTarget) => void;
   readonly onOpenDefinitions: () => void;
 }) {
+  const advancedTools = useAdvancedTools();
   const gt = useGT();
   const wide = useMediaQuery("md");
   const live = useEnvironmentQuery(serverEnvironment.workflowsLive({ environmentId, input: {} }));
@@ -1070,26 +1072,33 @@ export function WorkflowInbox({
         <WorkflowsEmpty
           title={gt`No workflow runs yet`}
           description={
-            <T>
-              A workflow ties agents, code, schedules and questions to you into one run that
-              survives restarts. Write one under{" "}
-              <button
-                type="button"
-                className="underline underline-offset-2 hover:text-foreground"
-                onClick={onOpenDefinitions}
-              >
-                Definitions
-              </button>
-              , or ask an agent to.{" "}
-              <a
-                href={WORKFLOWS_GUIDE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                Read the guide
-              </a>
-            </T>
+            !advancedTools ? (
+              <T>
+                A workflow ties agents, schedules and questions to you into one run that survives
+                restarts. Ask an agent to make one.
+              </T>
+            ) : (
+              <T>
+                A workflow ties agents, code, schedules and questions to you into one run that
+                survives restarts. Write one under{" "}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  onClick={onOpenDefinitions}
+                >
+                  Definitions
+                </button>
+                , or ask an agent to.{" "}
+                <a
+                  href={WORKFLOWS_GUIDE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  Read the guide
+                </a>
+              </T>
+            )
           }
         />
       </div>

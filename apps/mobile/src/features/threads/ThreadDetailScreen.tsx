@@ -1,3 +1,4 @@
+import { useSettleLabels } from "./useSettleLabels";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
@@ -581,6 +582,7 @@ function ThreadDetailBody(
   },
 ) {
   const gt = useGT();
+  const settleLabels = useSettleLabels();
   const messages = useMessages();
   const formattingLocale = useFormattingLocale();
   const usesNativeWorkspaceColumns = useNativeWorkspaceColumnsSupported();
@@ -934,7 +936,7 @@ function ThreadDetailBody(
     const actionLabel = lifecycleSnoozed
       ? gt`Wake now`
       : settled
-        ? gt({ context: "verb, thread action" })`Un-settle`
+        ? settleLabels.unsettle
         : gt`Dismiss`;
     return {
       key: "lifecycle",

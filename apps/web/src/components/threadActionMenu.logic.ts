@@ -134,6 +134,8 @@ export interface ThreadActionMenuState {
   readonly canTurnIntoProject?: boolean;
   /** Only for the open thread's menu: elsewhere these shortcuts would act on another thread. */
   readonly shortcutLabel?: (command: KeybindingCommand) => string | null;
+  /** Off leaves two ways to clear a thread, Pin and Done, and drops the developer actions. */
+  readonly advancedTools?: boolean;
 }
 
 /**
@@ -317,6 +319,32 @@ function newThreadOnBranchItem(branch: string, resolve: MessageResolver) {
   };
 }
 
+const ADVANCED_MENU_ACTIONS: ReadonlySet<ThreadActionMenuId> = new Set([
+  "snooze",
+  "auto-settle",
+  "new-thread-on-branch",
+  "copy-branch",
+  "share-guest",
+]);
+
+function forLayout(
+  items: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>>,
+  advancedTools: boolean | undefined,
+  resolve: MessageResolver,
+): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
+  if (advancedTools !== false) return items;
+  return items.flatMap((item) => {
+    if (ADVANCED_MENU_ACTIONS.has(item.id)) return [];
+    if (item.id === "settle") {
+      return [{ ...item, label: resolve(msg({ context: "verb, clear a finished thread" })`Done`) }];
+    }
+    if (item.id === "unsettle") return [{ ...item, label: resolve(msg("Not done")) }];
+    return item.children
+      ? [{ ...item, children: forLayout(item.children, advancedTools, resolve) }]
+      : [item];
+  });
+}
+
 /** The sidebar row menu uses text only. Project settings and filters live in the project controls. */
 export function buildSidebarThreadMenuItems(
   state: SidebarThreadMenuState,
@@ -459,7 +487,7 @@ export function buildSidebarThreadMenuItems(
     ],
   ]);
   const items = withShortcutDetails(
-    groupedItems,
+    forLayout(groupedItems, state.advancedTools, resolve),
     state.shortcutLabel,
     state.canToggleUnread !== false,
   );
@@ -613,7 +641,7 @@ export function buildThreadActionMenuItems(
     },
   ];
   const items = withShortcutDetails(
-    menuItems,
+    forLayout(menuItems, state.advancedTools, resolve),
     state.shortcutLabel,
     state.canToggleUnread !== false,
   );

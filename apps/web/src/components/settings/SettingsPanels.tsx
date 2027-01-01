@@ -479,6 +479,9 @@ export function useSettingsRestore(onRestored?: () => void) {
 
   const changedSettingLabels = [
     ...(hiddenNavigationEntries.length > 0 ? [gt`Navigation entries`] : []),
+    ...(settings.advancedTools !== DEFAULT_UNIFIED_SETTINGS.advancedTools
+      ? [gt`Advanced tools`]
+      : []),
     ...(theme !== "system" ? [gt`Theme`] : []),
     ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
       ? [gt`Contrast`]
@@ -568,8 +571,10 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(!isDefaultSidebarRowLayout(resolveSidebarRowLayout(settings.sidebarRowLayout))
       ? [gt`Sidebar thread rows`]
       : []),
-    ...(!isDefaultThreadDetailsVisibility(resolveThreadDetailsVisibility(settings)) ||
-    !isDefaultThreadDetailsOrder(resolveThreadDetailsOrder(settings))
+    ...(!isDefaultThreadDetailsVisibility(
+      resolveThreadDetailsVisibility(settings),
+      settings.advancedTools,
+    ) || !isDefaultThreadDetailsOrder(resolveThreadDetailsOrder(settings))
       ? [gt`Thread details`]
       : []),
     ...(settings.diffFilesCollapsed !== DEFAULT_UNIFIED_SETTINGS.diffFilesCollapsed
@@ -747,6 +752,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       confirmTerminalClose: DEFAULT_UNIFIED_SETTINGS.confirmTerminalClose,
       confirmThreadDelete: DEFAULT_UNIFIED_SETTINGS.confirmThreadDelete,
       confirmThreadUnpin: DEFAULT_UNIFIED_SETTINGS.confirmThreadUnpin,
+      advancedTools: DEFAULT_UNIFIED_SETTINGS.advancedTools,
       confirmQuit: DEFAULT_UNIFIED_SETTINGS.confirmQuit,
       textGenerationModelSelection: DEFAULT_UNIFIED_SETTINGS.textGenerationModelSelection,
       threadTitleInstructions: DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions,
@@ -1286,6 +1292,20 @@ export function GeneralSettingsPanel() {
                 </SelectItem>
               </SelectPopup>
             </Select>
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection id="advanced" title={gt`Advanced`}>
+        <SettingsRow
+          {...setting("advanced-tools")}
+          description={gt`Show the terminal, code changes, branches, scripts, remote access, more agents and every other setting. Turning this off only hides them.`}
+          control={
+            <Switch
+              aria-label={gt`Advanced tools`}
+              checked={settings.advancedTools}
+              onCheckedChange={(checked) => updateSettings({ advancedTools: checked === true })}
+            />
           }
         />
       </SettingsSection>

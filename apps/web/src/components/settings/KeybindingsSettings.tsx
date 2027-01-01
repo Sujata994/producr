@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useEnvironmentScope } from "../../state/session";
@@ -1624,7 +1625,66 @@ function useKeybindingCatalog() {
   };
 }
 
+/** The shortcuts worth learning first, in the order the page lists them. */
+const SIMPLE_SHORTCUTS: ReadonlyArray<KeybindingCommand> = [
+  "chat.new",
+  "commandPalette.toggle",
+  "sidebar.toggle",
+  "rightPanel.toggle",
+  "preview.toggle",
+  "chat.find",
+  "composer.dictation",
+  "modelPicker.toggle",
+  "thread.stop",
+  "thread.previous",
+  "thread.next",
+  "thread.pin",
+  "thread.settle",
+];
+
+function ShortcutList() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const m = useMessages();
+  const { allRows } = useKeybindingCatalog();
+  const rows = SIMPLE_SHORTCUTS.flatMap((command) => {
+    const row = allRows.find(
+      (candidate) => candidate.command === command && !candidate.isUnassigned,
+    );
+    return row?.binding ? [{ command, shortcut: row.binding.shortcut }] : [];
+  });
+  return (
+    <SettingsPageContainer>
+      <SettingsSection
+        {...searchableSetting("keybindings")}
+        title={gt`Shortcuts`}
+        description={gt`To change a shortcut, turn on Advanced tools in General settings.`}
+      >
+        {rows.map(({ command, shortcut }) => (
+          <SettingsRow
+            key={command}
+            title={
+              command === "thread.settle"
+                ? gt`Mark thread as done`
+                : command === "rightPanel.toggle"
+                  ? gt`Show or hide the side panel`
+                  : command === "commandPalette.toggle"
+                    ? gt`Search everything`
+                    : commandLabel(command, m)
+            }
+            control={<KeybindingPill shortcut={shortcut} />}
+          />
+        ))}
+      </SettingsSection>
+    </SettingsPageContainer>
+  );
+}
+
 export function KeybindingsSettingsPanel() {
+  return useAdvancedTools() ? <KeybindingsEditor /> : <ShortcutList />;
+}
+
+function KeybindingsEditor() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const m = useMessages();

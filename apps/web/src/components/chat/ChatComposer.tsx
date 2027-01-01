@@ -1,3 +1,5 @@
+import { offeredRuntimeModes } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "~/state/advancedTools";
 import { createStore } from "zustand";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
@@ -1392,6 +1394,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // Same gate as Settings: a policy that allows no provider leaves nothing to add.
   const canAddProvider =
     canManageProviders && managedPolicy?.limits?.providers?.allowedDrivers?.length !== 0;
+  const advancedTools = useAdvancedTools();
   const runtimeModeLimitsFor = runtimeModeLimitsTarget(
     environmentId,
     draftRuntimeModeLimitsInstance(selectedProviderEntry?.instanceId, multipleModelSelections),
@@ -1410,10 +1413,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // Modes above an administrator's ceiling, or that the provider cannot run in this folder,
   // stay listed, disabled with the reason.
   const compatibleRuntimeModeOptions = resolveRuntimeModeOptions(
-    compatibleRuntimeModes,
+    offeredRuntimeModes(compatibleRuntimeModes, compatibleRuntimeMode, advancedTools),
     managedPolicy,
     m,
     runtimeModeLimits,
+    advancedTools,
   );
   // A thread or draft already above the ceiling would be refused; offer the broadest mode left.
   const runtimeModeCeilingDenial = runtimeModeDenial(managedPolicy, compatibleRuntimeMode, m);

@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 
 import {
@@ -5,7 +6,8 @@ import {
   WorkspaceBreadcrumbItem,
   WorkspaceBreadcrumbSeparator,
 } from "../WorkspaceBreadcrumb";
-import { SETTINGS_SECTION_LABELS } from "./settingsSearch";
+import { SETTINGS_SECTION_LABELS, type SettingsPath } from "./settingsSearch";
+import { SIMPLE_SETTINGS_LABELS } from "./simpleSettings";
 
 const SETTINGS_LABEL = msg("Settings");
 
@@ -23,7 +25,10 @@ function settingsBreadcrumbLabel(pathname: string): string | Msg | null {
 export function SettingsBreadcrumb({ pathname }: { pathname: string }) {
   const gt = useGT();
   const m = useMessages();
-  const sectionLabel = settingsBreadcrumbLabel(pathname);
+  const advancedTools = useAdvancedTools();
+  const sectionLabel =
+    (advancedTools ? undefined : SIMPLE_SETTINGS_LABELS[pathname as SettingsPath]) ??
+    settingsBreadcrumbLabel(pathname);
 
   return (
     <WorkspaceBreadcrumb ariaLabel={gt`Settings breadcrumb`}>

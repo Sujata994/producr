@@ -1,3 +1,5 @@
+import { isSimpleSettingsSearchItem } from "./simpleSettings";
+import { useAdvancedTools } from "~/state/advancedTools";
 import { useMessages } from "gt-react";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
@@ -78,7 +80,10 @@ export function useAvailableSettingsSearchItems() {
   const wslSettingsRowVisible =
     isWslSettingsRowVisible({ state: desktopWsl.data, error: desktopWsl.error }) === true;
 
-  return filterAvailableSettingsSearchItems({
+  const advancedTools = useAdvancedTools();
+  const hasOtherComputers = environments.length > 1;
+
+  const items = filterAvailableSettingsSearchItems({
     localEnvironmentDisabled,
     hasCloudPublicConfig: cloudPublicConfig,
     hasEnvironment,
@@ -94,4 +99,7 @@ export function useAvailableSettingsSearchItems() {
     hasPrimaryEnvironment: primaryEnvironmentId !== null,
     hasSecretProvidersEnvironment,
   });
+  return advancedTools
+    ? items
+    : items.filter((item) => isSimpleSettingsSearchItem(item, hasOtherComputers));
 }

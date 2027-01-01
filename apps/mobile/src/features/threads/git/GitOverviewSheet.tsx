@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../../state/advancedTools";
 import * as Dialog from "../../../components/ui/Dialog";
 import { useOpenPullRequest } from "../../../native/useOpenPullRequest";
 import {
@@ -375,6 +376,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
 
   const behindCount = gitStatus.data?.behindCount ?? 0;
 
+  const advancedTools = useAdvancedTools();
   const openReview = () => {
     const repositoryPath = repository?.key;
     if (repositoryPath) {
@@ -501,33 +503,37 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
       ) : null}
 
       <ListSection>
-        <ListRow
-          icon="text.bubble"
-          label={gt`Review changes`}
-          description={gt`Inspect changes, uncommitted edits, and turn diffs`}
-          disabled={busy || !(isRepo || trackedRepositoryCount > 0)}
-          onPress={openReview}
-        />
+        {advancedTools ? (
+          <ListRow
+            icon="text.bubble"
+            label={gt`Review changes`}
+            description={gt`Inspect changes, uncommitted edits, and turn diffs`}
+            disabled={busy || !(isRepo || trackedRepositoryCount > 0)}
+            onPress={openReview}
+          />
+        ) : null}
         {repository === undefined ? (
           <>
-            <ListRow
-              icon="point.topleft.down.curvedto.point.bottomright.up"
-              label={gt`Branches & worktrees`}
-              description={
-                canChangeThreadBranch
-                  ? gt`Switch branch, create branch, or move to a worktree`
-                  : gt`View branches and worktrees`
-              }
-              disabled={busy || !isRepo}
-              onPress={() =>
-                presentRoute(() =>
-                  navigation.navigate("GitBranches", {
-                    environmentId: String(environmentId),
-                    threadId: String(threadId),
-                  }),
-                )
-              }
-            />
+            {advancedTools ? (
+              <ListRow
+                icon="point.topleft.down.curvedto.point.bottomright.up"
+                label={gt`Branches & worktrees`}
+                description={
+                  canChangeThreadBranch
+                    ? gt`Switch branch, create branch, or move to a worktree`
+                    : gt`View branches and worktrees`
+                }
+                disabled={busy || !isRepo}
+                onPress={() =>
+                  presentRoute(() =>
+                    navigation.navigate("GitBranches", {
+                      environmentId: String(environmentId),
+                      threadId: String(threadId),
+                    }),
+                  )
+                }
+              />
+            ) : null}
             {linkedPrActions.canLink ? (
               <ListRow
                 icon="link"

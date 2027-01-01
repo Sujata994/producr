@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "~/state/advancedTools";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { useAtomValue } from "@effect/atom-react";
@@ -1713,6 +1714,7 @@ function ScheduledTaskEditorForm({
     task?.schedule.type === "once";
   const offersThreadModes =
     environment?.serverConfig?.environment.capabilities.scheduledTaskThreadModes === true;
+  const advancedTools = useAdvancedTools();
   const offersGateScripts =
     environment?.serverConfig?.environment.capabilities.scheduledTaskGateScripts === true;
   const connected =
@@ -2330,16 +2332,18 @@ function ScheduledTaskEditorForm({
                 <Toggle value="interval">
                   <T>Every interval</T>
                 </Toggle>
-                <Toggle
-                  value="webhook"
-                  disabled={webhookDenial !== undefined && draft.scheduleMode !== "webhook"}
-                >
-                  <T>On webhook</T>
-                </Toggle>
+                {advancedTools || draft.scheduleMode === "webhook" ? (
+                  <Toggle
+                    value="webhook"
+                    disabled={webhookDenial !== undefined && draft.scheduleMode !== "webhook"}
+                  >
+                    <T>On webhook</T>
+                  </Toggle>
+                ) : null}
               </ToggleGroup>
             </div>
 
-            {webhookDenial !== undefined ? (
+            {webhookDenial !== undefined && (advancedTools || draft.scheduleMode === "webhook") ? (
               <ManagedNotice>
                 {draft.scheduleMode === "webhook"
                   ? gt`${{ webhookDenial }} Switch this task to a time or an interval, or turn it off, to save it.`
@@ -2624,7 +2628,9 @@ function ScheduledTaskEditorForm({
             )}
           </div>
 
-          {offersGateScripts && draft.scheduleMode !== "webhook" ? (
+          {offersGateScripts &&
+          (advancedTools || draft.gateScript !== "") &&
+          draft.scheduleMode !== "webhook" ? (
             <div className="space-y-2">
               <Field label={gt`Gate script`} hint={gt`optional`} htmlFor="scheduled-task-gate">
                 <Input

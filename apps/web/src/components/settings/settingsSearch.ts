@@ -1,3 +1,4 @@
+import { SIMPLE_SETTINGS_PATHS } from "./simpleSettings";
 import { releases } from "@t3tools/shared/releasesAvailable";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
@@ -189,8 +190,13 @@ const NAV_GROUPS_WITHOUT_SECRETS = ALL_SETTINGS_NAV_GROUPS.map((group) => ({
   paths: group.paths.filter((path) => path !== "/settings/secrets"),
 }));
 
+const SIMPLE_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
+  { heading: msg("Preferences"), headingHidden: true, paths: SIMPLE_SETTINGS_PATHS },
+];
+
 /** Sidebar groups. Secrets shows only when some environment's server enables secret providers. */
-export function settingsNavGroups(hasSecretProvidersEnvironment: boolean) {
+export function settingsNavGroups(hasSecretProvidersEnvironment: boolean, advancedTools: boolean) {
+  if (!advancedTools) return SIMPLE_NAV_GROUPS;
   return hasSecretProvidersEnvironment ? ALL_SETTINGS_NAV_GROUPS : NAV_GROUPS_WITHOUT_SECRETS;
 }
 
@@ -261,6 +267,16 @@ const SOURCE_CONTROL_HOST_TERMS = sourceControlClients.definitions
   .join(" ");
 
 const SETTINGS_ROWS = [
+  {
+    id: "advanced-tools",
+    title: msg("Advanced tools"),
+    to: "/settings/general",
+    searchTerms: [
+      msg(
+        "developer mode terminal diff branches worktrees scripts editor remote access ssh guest links webhooks mcp diagnostics more agents hidden show everything",
+      ),
+    ],
+  },
   {
     id: "storage-worktree-keep-when",
     targetId: "storage-worktrees",

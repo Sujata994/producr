@@ -82,6 +82,28 @@ describe("buildThreadActionMenuItems", () => {
     expect(items.find((item) => item.id === "turn-into-project")?.disabled).toBe(true);
     expect(items.find((item) => item.id === "continue-elsewhere")?.disabled).toBe(true);
   });
+
+  it("offers Pin and Done, and still wakes a snoozed thread, with Advanced tools off", () => {
+    const shown = (state: Partial<ThreadActionMenuState>) =>
+      buildThreadActionMenuItems({
+        ...baseState,
+        branch: "feature",
+        canShareWithGuest: true,
+        advancedTools: false,
+        ...state,
+      }).flatMap(({ id, label, children }) => [
+        { id, label },
+        ...(children ?? []).map((child) => ({ id: child.id, label: child.label })),
+      ]);
+    const items = shown({});
+    expect(items.find(({ id }) => id === "settle")?.label).toBe("Done");
+    const ids = items.map(({ id }) => id);
+    for (const hidden of ["snooze", "auto-settle", "new-thread-on-branch", "copy-branch"]) {
+      expect(ids).not.toContain(hidden);
+    }
+    expect(ids).toContain("pin");
+    expect(shown({ isSnoozed: true }).map(({ id }) => id)).toContain("unsnooze");
+  });
 });
 
 describe("buildSidebarThreadMenuItems", () => {

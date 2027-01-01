@@ -1,3 +1,5 @@
+import { useSettleLabels } from "./useSettleLabels";
+import { useAdvancedTools } from "../../state/advancedTools";
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -58,6 +60,8 @@ export function ThreadHeader(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
+  const advancedTools = useAdvancedTools();
+  const settleLabels = useSettleLabels();
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
@@ -80,7 +84,8 @@ export function ThreadHeader(props: {
   const gateNow = useNowAfter(threadTitleDeadline(thread ?? null));
   const now = new Date(Math.max(Date.parse(listNow), gateNow)).toISOString();
   const menu = thread && threadTitleActions(thread, now);
-  const snoozeKey = thread && menu?.snooze ? `${environmentId}:${thread.id}` : null;
+  const snoozeKey =
+    advancedTools && thread && menu?.snooze ? `${environmentId}:${thread.id}` : null;
   if (customFor !== null && customFor !== snoozeKey) setCustomFor(null);
   const titleMenu: AppBarMenuItem[] = [];
   if (thread && menu && serverConfig) {
@@ -121,13 +126,13 @@ export function ThreadHeader(props: {
       });
     }
     const id = menu.primary;
-    const settle = { title: gt({ context: "verb, thread action" })`Settle`, icon: "checkmark" };
+    const settle = { title: settleLabels.settle, icon: "checkmark" };
     const action =
       id === "unsnoozeThread"
         ? { title: gt`Wake thread`, icon: "clock" }
         : id === "unsettleThread"
           ? {
-              title: gt({ context: "verb, thread action" })`Un-settle`,
+              title: settleLabels.unsettle,
               icon: "arrow.uturn.backward",
             }
           : settle;
@@ -154,7 +159,7 @@ export function ThreadHeader(props: {
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
     });
   }
-  if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
+  if (advancedTools && props.cwd && serverConfig?.availableEditors.includes("devin")) {
     actions.push({
       accessibilityLabel: gt`Open in ${{ editor: "Devin" }}`,
       icon: "desktopcomputer",

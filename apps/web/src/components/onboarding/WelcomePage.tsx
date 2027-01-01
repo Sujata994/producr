@@ -1,3 +1,5 @@
+import { isAdvancedProviderDriver } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "~/state/advancedTools";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -536,8 +538,14 @@ function AgentsSection({
   // The project scan only reads agents that are on, so turning one on can find more history.
   readonly onImportSourceEnabled: () => void;
 }) {
-  const { serverConfig, checking, readyCount, firstClass, found, available } =
-    useWelcomeAgents(environmentId);
+  const {
+    serverConfig,
+    checking,
+    readyCount,
+    firstClass,
+    found,
+    available: everyAvailable,
+  } = useWelcomeAgents(environmentId);
   const guided = [...firstClass, ...found.filter(welcomeGuidesSignIn)];
   const unguided = found.filter((provider) => !welcomeGuidesSignIn(provider));
   const gt = useGT();
@@ -563,7 +571,12 @@ function AgentsSection({
     setMoreOpen(true);
   }
   const showMore = moreOpen ?? false;
-  const acpAllowed = isManagedDriverAllowed(serverConfig?.managedPolicy, ACP_REGISTRY_DRIVER_KIND);
+  const advancedTools = useAdvancedTools();
+  const available = advancedTools
+    ? everyAvailable
+    : everyAvailable.filter((provider) => !isAdvancedProviderDriver(provider.driver));
+  const acpAllowed =
+    advancedTools && isManagedDriverAllowed(serverConfig?.managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const settings = serverConfig?.settings;
   const stateOf = (provider: ServerProvider) => welcomeAgentState(provider, settings);
   /** A ChatGPT account instance on the CLI; null for the others, and where it has to stay. */

@@ -1,3 +1,4 @@
+import { offeredRuntimeModes } from "@t3tools/client-runtime/advanced-tools";
 import {
   managedRuntimeModeDenial,
   providerRuntimeModeLimitMessage,
@@ -35,6 +36,32 @@ export const RUNTIME_MODE_CHOICES: ReadonlyArray<{
     description: msg("Allow commands and edits without prompts."),
   },
 ];
+
+/** Names for the two modes offered while Advanced tools is off. */
+const SIMPLE_RUNTIME_MODE_LABELS: Partial<Record<RuntimeMode, string>> = {
+  "approval-required": msg("Ask me first"),
+  "full-access": msg("Go ahead"),
+};
+
+/** The modes to offer, with plain names and only two of them while Advanced tools is off. */
+export function offeredRuntimeModeChoices<Choice extends RuntimeModeChoice>(
+  choices: ReadonlyArray<Choice>,
+  current: RuntimeMode | undefined,
+  advancedTools: boolean,
+): ReadonlyArray<Choice> {
+  if (advancedTools) return choices;
+  const offered = offeredRuntimeModes(
+    choices.map((choice) => choice.mode),
+    current ?? "approval-required",
+    advancedTools,
+  );
+  return choices
+    .filter((choice) => offered.includes(choice.mode))
+    .map((choice) => ({
+      ...choice,
+      label: SIMPLE_RUNTIME_MODE_LABELS[choice.mode] ?? choice.label,
+    }));
+}
 
 export function runtimeModeChoicesForSupportedModes(
   supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined,

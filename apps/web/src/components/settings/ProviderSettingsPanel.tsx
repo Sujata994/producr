@@ -1,3 +1,5 @@
+import { isAdvancedProviderDriver } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "~/state/advancedTools";
 import { backgroundActivityOverrideSettings } from "@t3tools/client-runtime/provider-advanced";
 import { isProviderUpdateActive } from "@t3tools/client-runtime/provider-update";
 import { SettingsGroup } from "./SettingsGroup";
@@ -525,7 +527,17 @@ export function EnvironmentProviderSettings({
     },
   );
 
-  const rows = deriveProviderInstanceRows(settings, serverProviders, openInstanceId);
+  const advancedTools = useAdvancedTools();
+  const rows = deriveProviderInstanceRows(settings, serverProviders, openInstanceId).filter(
+    (row) =>
+      advancedTools ||
+      !isAdvancedProviderDriver(row.driver) ||
+      row.explicitInstance !== undefined ||
+      row.instanceId === openInstanceId ||
+      serverProviders.some(
+        (provider) => provider.instanceId === row.instanceId && provider.installed,
+      ),
+  );
   // A provider that was asked for but is gone is not swapped for another account.
   const openRow = rows.find(
     (row) => openInstanceId === undefined || row.instanceId === openInstanceId,

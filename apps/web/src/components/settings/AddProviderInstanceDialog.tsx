@@ -1,3 +1,5 @@
+import { isAdvancedProviderDriver } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "~/state/advancedTools";
 import { useAtomValue } from "@effect/atom-react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { acpRegistryAgentConfig } from "@t3tools/client-runtime/acp-agents";
@@ -300,13 +302,16 @@ export function AddProviderInstanceDialog({
   const serverProviders = useAtomValue(providersIgnoringCheckedAtAtom(environmentId));
   // Drivers the administrator's policy leaves out are not offered at all.
   const managedPolicy = useManagedPolicy(environmentId);
-  const options = PROVIDER_OPTIONS.filter((option) =>
-    isManagedDriverAllowed(managedPolicy, option.driverKind),
-  );
-  const agentsAllowed = isManagedDriverAllowed(managedPolicy, ACP_DRIVER_KIND);
   const addedDrivers = new Set<string>(
     deriveProviderInstanceRows(settings, serverProviders).map((row) => row.driver),
   );
+  const advancedTools = useAdvancedTools();
+  const options = PROVIDER_OPTIONS.filter(
+    (option) =>
+      isManagedDriverAllowed(managedPolicy, option.driverKind) &&
+      (advancedTools || !isAdvancedProviderDriver(option.driverKind)),
+  );
+  const agentsAllowed = advancedTools && isManagedDriverAllowed(managedPolicy, ACP_DRIVER_KIND);
 
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<Choice>(() => ({

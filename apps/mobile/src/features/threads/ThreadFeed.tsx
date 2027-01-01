@@ -1,3 +1,4 @@
+import { advancedToolsAtom } from "../../state/advancedTools";
 import type { AppLinkContext } from "@t3tools/client-runtime/app-links";
 import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
@@ -4236,7 +4237,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             target,
             m,
             mediaLibraryKind,
-            latestTurnChangingFile(target, diffThreadRef(reply), checkpoints) !== null,
+            appAtomRegistry.get(advancedToolsAtom) &&
+              latestTurnChangingFile(target, diffThreadRef(reply), checkpoints) !== null,
           )
         : undefined;
     },

@@ -1,3 +1,5 @@
+import { isAdvancedProviderDriver } from "@t3tools/client-runtime/advanced-tools";
+import { useAdvancedTools } from "../../state/advancedTools";
 import {
   environmentFormProblem,
   settleFormSave,
@@ -125,6 +127,11 @@ export function AddProviderSheet(props: {
   ) => void;
 }) {
   const gt = useGT();
+  const advancedTools = useAdvancedTools();
+  const offered = (options: ReadonlyArray<NewProviderOption>) =>
+    advancedTools
+      ? options
+      : options.filter((option) => !isAdvancedProviderDriver(option.driverKind));
   const m = useMessages();
   const { environments } = props;
   const [form, setForm] = useState(() => newProviderForm(environments));
@@ -436,16 +443,16 @@ export function AddProviderSheet(props: {
       }
     >
       <SheetFormScrollView>
-        <ProviderChoices options={featured} disabled={saving} onChoose={choose} />
-        {more.length === 0 ? null : (
+        <ProviderChoices options={offered(featured)} disabled={saving} onChoose={choose} />
+        {offered(more).length === 0 ? null : (
           <ProviderChoices
             title={gt`More providers`}
-            options={more}
+            options={offered(more)}
             disabled={saving}
             onChoose={choose}
           />
         )}
-        {agents.length === 0 ? null : (
+        {agents.length === 0 || !advancedTools ? null : (
           <ProviderChoices
             title={gt`Other agents`}
             options={agents}

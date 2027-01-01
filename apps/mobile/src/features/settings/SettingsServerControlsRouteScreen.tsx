@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { ENVIRONMENT_MACHINE_SYMBOLS } from "../../components/EnvironmentMachineSymbol";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
@@ -29,6 +30,7 @@ import { Keyboard, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  offeredRuntimeModeChoices,
   RUNTIME_MODE_CHOICES,
   withManagedRuntimeModeLimits,
 } from "../threads/thread-settings-options";
@@ -360,8 +362,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
     const reason = managed(key);
     return reason === undefined ? subtitle : gt`${{ subtitle }} ${{ reason }}`;
   };
+  const advancedTools = useAdvancedTools();
   const runtimeModeChoices = withManagedRuntimeModeLimits(
-    RUNTIME_MODE_CHOICES,
+    offeredRuntimeModeChoices(
+      RUNTIME_MODE_CHOICES,
+      targets[0]?.settings.defaultRuntimeMode,
+      advancedTools,
+    ),
     targets.map((target) => target.environment.serverConfig.managedPolicy),
     m,
   );

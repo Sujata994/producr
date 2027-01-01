@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { msg, useMessages } from "gt-react-native";
 import { Platform } from "react-native";
@@ -115,6 +116,7 @@ export function HardwareKeyboardCommandProvider({
     getRegisteredHardwareKeyboardCommands,
     getRegisteredHardwareKeyboardCommands,
   );
+  const advancedTools = useAdvancedTools();
   const enabledCommands = useMemo(() => {
     const commands = new Set<HardwareKeyboardCommand>(registeredCommands);
     commands.add("newTask");
@@ -129,12 +131,14 @@ export function HardwareKeyboardCommandProvider({
     if (activeThreadRef !== null) {
       commands.add("files");
       commands.add("agents");
-      commands.add("terminal");
-      commands.add("review");
+      if (advancedTools) {
+        commands.add("terminal");
+        commands.add("review");
+      }
       if (pathname.split("/")[4] !== "terminal") commands.add("copyThreadReference");
     }
     return [...commands];
-  }, [activeThreadRef, pathname, registeredCommands, navigation]);
+  }, [activeThreadRef, advancedTools, pathname, registeredCommands, navigation]);
 
   const onCommand = useCallback(
     (command: HardwareKeyboardCommand) => {

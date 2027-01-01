@@ -42,6 +42,25 @@ export const runtimeModeConfig: Record<
   },
 };
 
+/** The same two modes in plain words, for people who have Advanced tools off. */
+const SIMPLE_RUNTIME_MODE_TEXT: Partial<
+  Record<RuntimeMode, { label: string | Msg; description: string }>
+> = {
+  "approval-required": {
+    label: msg("Ask me first"),
+    description: msg("The agent asks before it changes files or runs anything."),
+  },
+  "full-access": {
+    label: msg("Go ahead"),
+    description: msg("The agent works without stopping to ask."),
+  },
+};
+
+export function runtimeModePresentation(mode: RuntimeMode, advancedTools: boolean) {
+  const config = runtimeModeConfig[mode];
+  return advancedTools ? config : { ...config, ...SIMPLE_RUNTIME_MODE_TEXT[mode] };
+}
+
 export const runtimeModeOptions = Object.keys(runtimeModeConfig) as RuntimeMode[];
 
 /** The modes a provider supports (all when it reports none) and the mode a thread really runs in. */
@@ -99,6 +118,7 @@ export function draftRuntimeModeLimitsInstance<InstanceId extends string>(
 export function resolveRuntimeModeOption(
   mode: RuntimeMode,
   resolve: MessageResolver = mSource,
+  advancedTools = true,
 ): {
   mode: RuntimeMode;
   label: string;
@@ -106,7 +126,7 @@ export function resolveRuntimeModeOption(
   icon: LucideIcon;
   disabledReason?: string;
 } {
-  const config = runtimeModeConfig[mode];
+  const config = runtimeModePresentation(mode, advancedTools);
   return {
     mode,
     ...config,
@@ -139,9 +159,10 @@ export function resolveRuntimeModeOptions(
   managedPolicy: ManagedPolicySummary | undefined,
   resolve: MessageResolver = mSource,
   limits?: ReadonlyArray<ProviderRuntimeModeLimit>,
+  advancedTools = true,
 ) {
   return modes.map((mode) => {
-    const option = resolveRuntimeModeOption(mode, resolve);
+    const option = resolveRuntimeModeOption(mode, resolve, advancedTools);
     const disabledReason =
       runtimeModeDenial(managedPolicy, mode, resolve) ??
       providerRuntimeModeLimitMessage(limits, mode, resolve);

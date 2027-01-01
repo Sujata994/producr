@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { mSource, useGT, useMessages, select } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
@@ -304,6 +305,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
   const model = useThreadGitControlModel(props);
   const gt = useGT();
   const messages = useMessages();
+  const advancedTools = useAdvancedTools();
   // A plain folder that tracks repositories has no branch of its own; its turns still have diffs.
   const repositoriesOnly = !model.isRepo && props.tracksRepositories === true;
   const linkedPrPlan = selectInlineLinkedPullRequests(
@@ -400,17 +402,21 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
             },
           ]
         : []),
-      {
-        id: "git-review",
-        title: gt`Review changes`,
-        icon: "text.bubble",
-        disabled: !(model.isRepo || repositoriesOnly) || props.hasThread === false,
-        subtitle:
-          props.hasThread === false
-            ? gt`Available after the first message`
-            : gt`Turn diffs and worktree changes`,
-        onPress: model.openReview,
-      },
+      ...(advancedTools
+        ? [
+            {
+              id: "git-review",
+              title: gt`Review changes`,
+              icon: "text.bubble",
+              disabled: !(model.isRepo || repositoriesOnly) || props.hasThread === false,
+              subtitle:
+                props.hasThread === false
+                  ? gt`Available after the first message`
+                  : gt`Turn diffs and worktree changes`,
+              onPress: model.openReview,
+            },
+          ]
+        : []),
       ...(props.onMergeBack
         ? [
             {
@@ -434,7 +440,9 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
               ? gt`Repositories`
               : props.tracksRepositories === true
                 ? gt`Commit, branches, repositories`
-                : gt`Commit, files, branches`,
+                : advancedTools
+                  ? gt`Commit, files, branches`
+                  : gt`Commit and files`,
         onPress: model.openGitInspector,
       },
     ],

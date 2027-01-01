@@ -1,3 +1,5 @@
+import { useSettleLabels } from "./useSettleLabels";
+import { useAdvancedTools } from "../../state/advancedTools";
 import type { MenuAction } from "@react-native-menu/menu";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
@@ -364,12 +366,14 @@ function ThreadListSelectionBar(props: {
     }
   };
 
+  const settleLabels = useSettleLabels();
+  const advancedTools = useAdvancedTools();
   const settleLabel = isSubset(plan.settle.length)
-    ? gt`Settle (${{ count: plan.settle.length }})`
-    : gt({ context: "verb, thread action" })`Settle`;
+    ? `${settleLabels.settle} (${plan.settle.length})`
+    : settleLabels.settle;
   const unsettleLabel = isSubset(plan.unsettle.length)
-    ? gt`Un-settle (${{ count: plan.unsettle.length }})`
-    : gt({ context: "verb, thread action" })`Un-settle`;
+    ? `${settleLabels.unsettle} (${plan.unsettle.length})`
+    : settleLabels.unsettle;
   const archiveLabel = isSubset(plan.archive.length)
     ? gt`Archive (${{ count: plan.archive.length }})`
     : gt({ context: "verb, thread action" })`Archive`;
@@ -423,7 +427,7 @@ function ThreadListSelectionBar(props: {
           };
 
   const secondaryIsWake = plan.secondaryAction === "unsnooze";
-  const snoozeEnabled = !busy && plan.snooze.length > 0;
+  const snoozeEnabled = advancedTools && !busy && plan.snooze.length > 0;
   const secondaryLabel = secondaryIsWake ? wakeLabel : snoozeLabel;
 
   const moreMenuActions: MenuAction[] = [
@@ -433,7 +437,7 @@ function ThreadListSelectionBar(props: {
     ...(!secondaryIsWake && plan.unsnooze.length > 0
       ? [{ id: "unsnooze", title: wakeLabel, image: "clock" }]
       : []),
-    ...(secondaryIsWake && plan.snooze.length > 0
+    ...(advancedTools && secondaryIsWake && plan.snooze.length > 0
       ? [
           {
             id: "snooze",

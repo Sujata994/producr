@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { mSource, useMessages } from "gt-react";
 import { SettingsIcon } from "lucide-react";
 
+import { useAdvancedTools } from "../state/advancedTools";
 import { useClientSettings } from "../hooks/useSettings";
 import { shortcutContextForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
@@ -13,6 +14,7 @@ import {
   SETTINGS_NAV_LABELS,
   SETTINGS_SECTION_LABELS,
 } from "./settings/settingsSearch";
+import { SIMPLE_SETTINGS_LABELS } from "./settings/simpleSettings";
 import { useAvailableSettingsSearchItems } from "./settings/useAvailableSettingsSearchItems";
 
 const NO_SETTINGS_ITEMS: ReadonlyArray<CommandPaletteActionItem> = [];
@@ -26,6 +28,7 @@ export function useCommandPaletteSettingsItems(
   searching: boolean,
 ): ReadonlyArray<CommandPaletteActionItem> {
   const messages = useMessages();
+  const advancedTools = useAdvancedTools();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const availableSettingsSearchItems = useAvailableSettingsSearchItems();
@@ -46,7 +49,10 @@ export function useCommandPaletteSettingsItems(
     ].flatMap((term) => [messages(term), mSource(term)]),
     title: messages(item.title),
     // The group is already headed "Settings"; the row names only its section.
-    description: messages(SETTINGS_SECTION_LABELS[item.to]),
+    description: messages(
+      (advancedTools ? undefined : SIMPLE_SETTINGS_LABELS[item.to]) ??
+        SETTINGS_SECTION_LABELS[item.to],
+    ),
     ...(item.secondary ? { secondary: true } : {}),
     ...(item.keybindingCommand
       ? {

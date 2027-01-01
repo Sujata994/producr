@@ -1,3 +1,4 @@
+import { useAdvancedTools } from "../../state/advancedTools";
 import { managedRuntimeModeDenial } from "@t3tools/client-runtime/contract-labels";
 import {
   clampManagedRuntimeMode,
@@ -13,7 +14,10 @@ import {
   updateComposerDraftSettings,
   useComposerDraftSettings,
 } from "../../state/use-composer-drafts";
-import { runtimeModeChoicesForSupportedModes } from "./thread-settings-options";
+import {
+  offeredRuntimeModeChoices,
+  runtimeModeChoicesForSupportedModes,
+} from "./thread-settings-options";
 
 /**
  * Shown while a thread's mode is above its environment's managed ceiling, where the server
@@ -27,11 +31,16 @@ export function ManagedRuntimeModeNotice(props: {
 }) {
   const gt = useGT();
   const messages = useMessages();
+  const advancedTools = useAdvancedTools();
   const draftSettings = useComposerDraftSettings(props.threadKey);
   const runtimeMode = draftSettings.runtimeMode ?? props.threadRuntimeMode;
   const denial = managedRuntimeModeDenial(props.policy, runtimeMode, messages);
   if (denial === undefined) return null;
-  const choices = runtimeModeChoicesForSupportedModes(props.supportedRuntimeModes);
+  const choices = offeredRuntimeModeChoices(
+    runtimeModeChoicesForSupportedModes(props.supportedRuntimeModes),
+    runtimeMode,
+    advancedTools,
+  );
   const target = clampManagedRuntimeMode(
     props.policy,
     runtimeMode,
