@@ -5,7 +5,6 @@ import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 
 import { setBackgroundUse } from "../src/connection/backgroundUse.ts";
-import * as ClientCapabilities from "../src/platform/capabilities.ts";
 import * as Story from "../testkit/story/Story.ts";
 
 const { Auth, Connection, Onboarding, Shell } = Story;
@@ -237,31 +236,6 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
       Story.advance("5400 millis"),
       Connection.stepUntil(box, { step: "100 millis", maxSteps: 14, connected: true }),
       Connection.expectState(box, { phase: "connected" }),
-    );
-  });
-
-  // A token sent later than the address check can reach another machine.
-  it.effect("a socket carries no token while the device id still loads from storage", () => {
-    const box = Story.Host.define("env-ticket-only", {
-      label: "Ticket Only",
-      httpBaseUrl: "http://192.168.1.63:3773",
-      dpopEnabled: true,
-    });
-    return Story.make({
-      name: "header-upgrade-not-offered",
-      connection: { directWebSocketHeaders: "dpop" },
-      hosts: [box],
-    })(
-      Story.Client.pair(box),
-      Connection.stepUntil(box, { step: "50 millis", maxSteps: 20, connected: true }),
-      Connection.expectState(box, { phase: "connected" }),
-      Story.do("the only socket used a ticket", (state) => {
-        expect(state.host(box).sockets.map((socket) => socket.headers)).toEqual([undefined]);
-      }),
-    ).pipe(
-      Effect.provideService(ClientCapabilities.AnalyticsDevice, {
-        id: Effect.delay(Effect.succeedNone, "200 millis"),
-      }),
     );
   });
 

@@ -1,11 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
-  feedbackCardPreview,
-  feedbackConversationHint,
   feedbackPreviewFields,
-  feedbackRequestDisplay,
-  feedbackRequestFailureMessage,
-  type FeedbackRequestItem,
+  feedbackRequestStatusLabel,
   feedbackTraceLines,
   feedbackTraceSummary,
 } from "@t3tools/client-runtime/feedback-request";
@@ -60,7 +56,6 @@ import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
-import { Switch } from "../../ui/Switch.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert, confirmAlert, promptSecrets } from "../../ui/uikit.ts";
 import { HandoffRequestCard } from "./HandoffRequestCard.tsx";
@@ -70,7 +65,6 @@ import {
   CopyLinkMenu,
   RequestError,
   RequestField,
-  RequestNote,
   RequestOutcome,
   RequestTitle,
 } from "./RequestCards.tsx";
@@ -94,7 +88,7 @@ export function AgentRequestCard(props: {
     projectedItem.item.type === "secret_request" ? (
       <SecretRequestCard environmentId={props.environmentId} projectedItem={projectedItem} />
     ) : projectedItem.item.type === "feedback_request" ? (
-      <FeedbackRequestCard environmentId={props.environmentId} projectedItem={projectedItem} />
+      <FeedbackRequestCard projectedItem={projectedItem} />
     ) : projectedItem.item.type === "handoff_request" ? (
       <HandoffRequestCard environmentId={props.environmentId} projectedItem={projectedItem} />
     ) : projectedItem.item.type === "link_request" ? (
@@ -440,29 +434,17 @@ function PendingSecretRequest(props: {
 
 const FEEDBACK_TITLE = msg("Feedback for the T3 team");
 
-function FeedbackRequestCard(props: {
-  readonly environmentId: EnvironmentId;
-  readonly projectedItem: OrchestrationV2ProjectedTurnItem;
-}) {
+/** A report from before agent feedback was removed. It can be read, not sent. */
+function FeedbackRequestCard(props: { readonly projectedItem: OrchestrationV2ProjectedTurnItem }) {
   const m = useMessages();
-  const { item, visibility } = props.projectedItem;
+  const { item } = props.projectedItem;
   const [open, setOpen] = useState(false);
   if (item.type !== "feedback_request") return null;
-  const display = feedbackRequestDisplay(item, visibility, m);
-  if (display.kind === "pending") {
-    return <PendingFeedbackRequest environmentId={props.environmentId} item={item} />;
-  }
   return (
     <View layout={{ gap: 8 }}>
       <RequestOutcome
-        icon={
-          display.kind === "pending-elsewhere"
-            ? "lock"
-            : display.outcome === "sent"
-              ? "checkmark"
-              : "minus"
-        }
-        label={`${m(FEEDBACK_TITLE)} · ${display.label}`}
+        icon={item.feedbackStatus === "sent" ? "checkmark" : "minus"}
+        label={`${m(FEEDBACK_TITLE)} · ${feedbackRequestStatusLabel(item, m)}`}
         onPress={() => setOpen((value) => !value)}
       />
       {open ? (
@@ -471,104 +453,6 @@ function FeedbackRequestCard(props: {
         </View>
       ) : null}
     </View>
-  );
-}
-
-function PendingFeedbackRequest(props: {
-  readonly environmentId: EnvironmentId;
-  readonly item: FeedbackRequestItem;
-}) {
-  const theme = useTheme();
-  const m = useMessages();
-  const canAnswer = useAtomValue(
-    serverEnvironment.answerFeedbackRequest.permissionAtom(props.environmentId),
-  );
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [includeConversation, setIncludeConversation] = useState(false);
-  // Two taps can land before a re-render; this guard is synchronous.
-  const inFlight = useRef(false);
-  const disabled = submitting || !canAnswer;
-
-  const send = async (reply: "send" | "decline") => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setSubmitting(true);
-    setError(null);
-    const result = await runAtomCommand(
-      appAtomRegistry,
-      serverEnvironment.answerFeedbackRequest,
-      {
-        environmentId: props.environmentId,
-        input: {
-          threadId: props.item.threadId,
-          turnItemId: props.item.id,
-          answer: reply,
-          includeConversation,
-        },
-      },
-      { reportFailure: false },
-    ).finally(() => {
-      inFlight.current = false;
-      setSubmitting(false);
-    });
-    if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
-    setError(feedbackRequestFailureMessage(squashAtomCommandFailure(result), mNow));
-  };
-
-  return (
-    <Card>
-      <View layout={{ gap: 4 }}>
-        <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-          {m(msg("Send this report to the T3 team?"))}
-        </Text>
-        <RequestNote>
-          {m(
-            msg(
-              "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
-            ),
-          )}
-        </RequestNote>
-      </View>
-      {props.item.conversationTrace !== undefined ? (
-        <View layout={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <View layout={{ flex: 1, gap: 2 }}>
-            <Text fontSize={14} color={theme.foreground}>
-              {m(msg("Include the conversation"))}
-            </Text>
-            <RequestNote>{feedbackConversationHint(props.item.conversationTrace, m)}</RequestNote>
-          </View>
-          <Switch
-            value={includeConversation}
-            disabled={disabled}
-            accessibilityTitle={m(msg("Include the conversation"))}
-            onChange={setIncludeConversation}
-          />
-        </View>
-      ) : null}
-      <FeedbackPreview preview={feedbackCardPreview(props.item, includeConversation)} />
-      {error !== null ? (
-        <RequestError message={error} />
-      ) : !canAnswer ? (
-        <RequestNote>
-          {m(msg("Only someone who can run agents on this machine can send or decline it."))}
-        </RequestNote>
-      ) : null}
-      <Button
-        label={m(msg("Send"))}
-        tone="primary"
-        fullWidth
-        disabled={disabled}
-        onPress={() => void send("send")}
-      />
-      <Button
-        label={m(msg("Don't send"))}
-        tone="text"
-        fullWidth
-        disabled={disabled}
-        onPress={() => void send("decline")}
-      />
-    </Card>
   );
 }
 

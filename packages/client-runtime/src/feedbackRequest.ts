@@ -8,44 +8,11 @@ export type FeedbackRequestItem = Extract<
   { readonly type: "feedback_request" }
 >;
 
-export type FeedbackRequestDisplay =
-  | { readonly kind: "pending" }
-  /** Inherited by a fork: only the thread that asked can answer it. */
-  | { readonly kind: "pending-elsewhere"; readonly label: string }
-  | { readonly kind: "answered"; readonly outcome: "sent" | "not-sent"; readonly label: string };
-
-export function feedbackRequestDisplay(
+/** Reports are no longer sent, so one that still waited for an answer was not. */
+export const feedbackRequestStatusLabel = (
   item: Pick<FeedbackRequestItem, "feedbackStatus">,
-  visibility: "local" | "inherited" | "synthetic",
   resolve: M = mSource,
-): FeedbackRequestDisplay {
-  switch (item.feedbackStatus) {
-    case "pending":
-      return visibility === "local"
-        ? { kind: "pending" }
-        : { kind: "pending-elsewhere", label: resolve(msg("Waiting in the original thread")) };
-    case "sent":
-      return { kind: "answered", outcome: "sent", label: resolve(msg("Sent")) };
-    case "declined":
-      return { kind: "answered", outcome: "not-sent", label: resolve(msg("Not sent")) };
-    case "cancelled":
-      return {
-        kind: "answered",
-        outcome: "not-sent",
-        label: resolve(msg("Closed without sending")),
-      };
-  }
-}
-
-/** Exactly what Send sends: the outline, or with the conversation included, its text too. */
-export function feedbackCardPreview(
-  item: Pick<FeedbackRequestItem, "preview" | "conversationTrace">,
-  includeConversation: boolean,
-): AgentFeedbackPreview {
-  return includeConversation && item.conversationTrace !== undefined
-    ? { ...item.preview, trace: item.conversationTrace }
-    : item.preview;
-}
+): string => (item.feedbackStatus === "sent" ? resolve(msg("Sent")) : resolve(msg("Not sent")));
 
 const KIND_LABELS: Record<AgentFeedbackPreview["kind"], string> = {
   bug: msg("Bug"),
@@ -139,27 +106,4 @@ export function feedbackTraceSummary(trace: Trace, resolve: M = mSource): string
       },
     )}`,
   );
-}
-
-/** What the conversation switch adds: the text of the turns the agent said the problem spans. */
-export function feedbackConversationHint(trace: Trace, resolve: M = mSource): string {
-  const textTurns = textSpan(trace);
-  return resolve(
-    msg`Adds the text of your messages and the agent's replies in the last ${plural(
-      { textTurns },
-      { one: "turn", other: gtPart`${{ textTurns }} turns` },
-    )}.`,
-  );
-}
-
-/** The server's own message for a failed answer, else a generic one. */
-export function feedbackRequestFailureMessage(failure: unknown, resolve: M = mSource): string {
-  return typeof failure === "object" &&
-    failure !== null &&
-    "_tag" in failure &&
-    failure._tag === "AgentFeedbackRequestError" &&
-    "message" in failure &&
-    typeof failure.message === "string"
-    ? failure.message
-    : resolve(msg("Could not send your answer. Try again."));
 }

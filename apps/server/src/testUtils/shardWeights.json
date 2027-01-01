@@ -302,8 +302,6 @@
   "src/speech/synthesisStreams.test.ts": 1.1,
   "src/startupAccess.test.ts": 2.3,
   "src/storageCleanup.test.ts": 42,
-  "src/telemetry/AnalyticsService.test.ts": 1,
-  "src/telemetry/HealthTelemetry.test.ts": 1,
   "src/terminal/Manager.clear.test.ts": 1.1,
   "src/terminal/Manager.metadata.test.ts": 1.3,
   "src/terminal/Manager.startup.test.ts": 1,
