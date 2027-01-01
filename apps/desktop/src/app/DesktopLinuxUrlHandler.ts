@@ -117,7 +117,7 @@ export const appImageUrlHandlerPath = (
   join: (...segments: ReadonlyArray<string>) => string,
 ): string => join(applicationsDir, "..", desktopEntryName.replace(/\.desktop$/u, ""), "open-url");
 
-// The .deb installs into "/opt/Producr (Beta)", so its entry names this symlink to the executable.
+// The .deb installs into "/opt/Producr (Nightly)", so its entry names this symlink to the executable.
 // A script here would not run from a home directory mounted noexec.
 export const executableLinkPath = (
   applicationsDir: string,
