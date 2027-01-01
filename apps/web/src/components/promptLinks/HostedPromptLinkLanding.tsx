@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { parseNewThreadLink } from "@t3tools/client-runtime/prompt-links";
 import {
   type LinkedPrompt,
@@ -244,9 +245,11 @@ function HostedPromptLinkLanding({
             <T>Continue here</T>
           </Button>
         ) : null}
-        <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
-          <T>Get Producr</T>
-        </Button>
+        {releases.available ? (
+          <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
+            <T>Get Producr</T>
+          </Button>
+        ) : null}
       </div>
       <label className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
         <Checkbox

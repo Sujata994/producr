@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
@@ -32,6 +33,9 @@ import { UptimeHistory } from "./alwaysOn.ts";
 import * as ServiceLauncherClient from "./serviceLauncherClient.ts";
 import { SERVICE_LAUNCHER_PROTOCOL } from "./serviceProtocol.ts";
 import * as ServerSelfUpdate from "./selfUpdate.ts";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 interface HarnessOptions {
   readonly mode?: "web" | "desktop";

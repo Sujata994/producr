@@ -301,7 +301,7 @@ export function environmentUpdateView(
         };
 
   const suffix =
-    denial !== null
+    denial !== null && policy !== undefined
       ? resolve(msg({ context: "an organization controls this server" })`Managed`)
       : input.checking
         ? resolve(msg("Checking…"))

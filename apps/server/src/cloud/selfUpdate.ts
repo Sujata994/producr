@@ -1,3 +1,4 @@
+import { releases, RELEASES_UNAVAILABLE_MESSAGE } from "@t3tools/shared/releasesAvailable";
 import { DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE } from "@t3tools/contracts/desktopBootstrap";
 import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import {
@@ -229,6 +230,9 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
         "This server is managed by the Producr desktop app on its machine; update the desktop app to update it.",
       );
     }
+    if (!releases.available && !releaseBaseUrl?.trim()) {
+      return yield* failWith(RELEASES_UNAVAILABLE_MESSAGE);
+    }
     // The target must accept the launcher that will run it, which can be older than this server.
     const launcherProtocol = launcher.protocol;
     if (capability === null || launcherProtocol === undefined) {
@@ -335,6 +339,7 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
     launcher.protocol !== undefined &&
     serverConfig.devUrl === undefined &&
     channel !== "preview" &&
+    (releases.available || mirror !== undefined) &&
     managedUpdateRefusal(policy.document, channel) === undefined
   ) {
     let staged: string | undefined;

@@ -27,6 +27,7 @@
   "f999afca00c8768e": "Stockt",
   "aab5db3742d001ca": [["organization"], " verwaltet die Updates von Producr."],
   "6af0862f0a4fe474": [["organization"], " verwaltet die Updates von Producr. Nur stabile Versionen können installiert werden."],
+  "91784aa4bbf305a6": "Producr hat noch keine eigenen Downloads, daher sind Updates deaktiviert.",
   "78f24f0bffc911e5": [["organization"], " beschränkt Threads auf „Beaufsichtigt“."],
   "3d01047596ba4f86": [["organization"], " beschränkt Threads auf „Änderungen automatisch annehmen“."],
   "82c17aed007413e9": [["organization"], " beschränkt Threads auf „Auto“."],

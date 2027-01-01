@@ -162,6 +162,7 @@
     "./orchestrationV2ManualContinuation": "./src/orchestrationV2ManualContinuation.ts",
     "./hostClassification": "./src/hostClassification.ts",
     "./cliRelease": "./src/cliRelease.ts",
+    "./releasesAvailable": "./src/releasesAvailable.ts",
     "./diffCutLines": "./src/diffCutLines.ts",
     "./gitPatchPath": "./src/gitPatchPath.ts",
     "./providerAuthReturnUrl": "./src/providerAuthReturnUrl.ts",

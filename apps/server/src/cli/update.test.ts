@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import type { ManagedUpdatesPolicy } from "@t3tools/contracts/managedPolicy";
@@ -33,6 +34,9 @@ import {
   resolveNewestVersion,
   runUpdate,
 } from "./update.ts";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 // lsof listing one process, so prune sees a process list in which no runtime is running.
 const unrelatedLsof = ProcessRunner.ProcessRunner.of({

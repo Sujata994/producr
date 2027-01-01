@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig, ServerSelfUpdateOutcome } from "@t3tools/contracts/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -13,6 +14,9 @@ import {
   setUpdateEverythingRun,
   startDesktopUpdateLaunchNotice,
 } from "./updateEverythingRun";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 function relaunchWhileRestarting(environmentId: EnvironmentId, updateId?: string) {
   const now = 1_800_000_000_000;

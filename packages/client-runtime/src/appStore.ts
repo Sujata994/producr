@@ -1,4 +1,5 @@
 /* oxlint-disable effecttsgo/global-date, effecttsgo/global-fetch, effecttsgo/global-timers -- plain callbacks both mobile clients run outside an Effect runtime */
+import { releases } from "@t3tools/shared/releasesAvailable";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -72,6 +73,7 @@ export async function fetchAppStoreUpdate(device: {
   readonly appVersion: string;
   readonly osVersion: string;
 }): Promise<string | null> {
+  if (!releases.available) return null;
   const now = Date.now();
   // Apple caches each lookup URL for a day, so the hour is part of it.
   const response = await fetch(

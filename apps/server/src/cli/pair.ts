@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { type AuthEnvironmentScope, AuthStandardClientScopes } from "@t3tools/contracts/auth";
 import { PortSchema } from "@t3tools/contracts/baseSchemas";
 import {
@@ -639,7 +640,7 @@ export const pairCommand = Command.make("pair", {
         return yield* new IncompatibleServerProtocolError({
           serverVersion: target.descriptor.serverVersion,
           serverProtocolVersion,
-          pairCommand: `npx t3@${target.descriptor.serverVersion} pair${baseDirArgs}`,
+          pairCommand: `${releases.available ? `npx t3@${target.descriptor.serverVersion}` : "t3"} pair${baseDirArgs}`,
         });
       }
 

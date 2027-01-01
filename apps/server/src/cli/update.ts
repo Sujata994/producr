@@ -1,3 +1,4 @@
+import { releases, RELEASES_UNAVAILABLE_MESSAGE } from "@t3tools/shared/releasesAvailable";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   CLI_RELEASE_BASE_URL_ENV,
@@ -116,6 +117,9 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
   explicitGithubToken?: string | undefined,
   retryCommand?: string | undefined,
 ) {
+  if (!releases.available) {
+    return yield* new CliUpdateError({ reason: RELEASES_UNAVAILABLE_MESSAGE });
+  }
   const httpClient = yield* HttpClient.HttpClient;
   const environment = yield* HostProcess.Environment;
   const githubToken = resolveGithubToken(explicitGithubToken, environment);

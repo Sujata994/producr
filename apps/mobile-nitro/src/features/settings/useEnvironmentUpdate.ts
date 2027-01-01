@@ -1,3 +1,4 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type EnvironmentUpdateCheck,
@@ -138,11 +139,12 @@ export function useEnvironmentUpdate(input: {
           )
         : m(msg("This connection does not have permission to manage the environment."));
   const mayCheck =
-    outdated ||
-    (connected &&
-      allowed &&
-      config !== null &&
-      managedUpdatesDenial(config.managedPolicy, m) === undefined);
+    releases.available &&
+    (outdated ||
+      (connected &&
+        allowed &&
+        config !== null &&
+        managedUpdatesDenial(config.managedPolicy, m) === undefined));
   const checkOnce = useEffectEvent(() => void runCheck());
   const checked = useRef(false);
   // Looks for an update once, as soon as the open page's connection allows it.

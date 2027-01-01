@@ -1,7 +1,11 @@
+import { releases } from "@t3tools/shared/releasesAvailable";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { updateServers, updateServersResultText, type UpdatableMachine } from "./updateServers.ts";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 function machine(
   id: string,

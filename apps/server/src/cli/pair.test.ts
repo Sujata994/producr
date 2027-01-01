@@ -43,6 +43,10 @@ import { ServePortOccupiedError } from "./pair.ts";
 
 import packageJson from "../../package.json" with { type: "json" };
 import { buildPairingAppLink } from "@t3tools/shared/remote";
+import { releases } from "@t3tools/shared/releasesAvailable";
+
+// These cover updating, which is off until Producr publishes releases.
+releases.available = true;
 
 const makeFixtureDir = (prefix: string) =>
   FileSystem.FileSystem.pipe(
