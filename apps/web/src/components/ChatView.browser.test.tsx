@@ -1599,6 +1599,7 @@ it("the context meter drops Claude's limit when Codex is picked, before any mess
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
       onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+      advancedTools: true,
       threadDetailsItems: { context: true },
     }),
   );

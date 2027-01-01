@@ -15,6 +15,10 @@ import { getClientSettings, updateClientSettings } from "../../hooks/useSettings
 import { VoiceSettingsPanel } from "./VoiceSettingsPanel";
 import { SettingsScopeProvider } from "./SettingsScopeContext";
 
+vi.mock("~/state/advancedTools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/advancedTools")>()),
+  useAdvancedTools: () => true,
+}));
 vi.mock(import("../../state/session"), { spy: true });
 vi.mock("../../state/environments", async (importOriginal) => {
   const presentationById = new Map();

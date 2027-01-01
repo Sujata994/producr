@@ -1,3 +1,4 @@
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EditorId } from "@t3tools/contracts/editor";
@@ -42,6 +43,7 @@ vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
   useAtomCommand: (() => state.run) as never,
 }));
 vi.mock(import("../../connection/catalog"), async (importOriginal) => {
+  const { EnvironmentId } = await import("@t3tools/contracts/baseSchemas");
   const { Atom } = await import("effect/reactivity");
   const actual = await importOriginal();
   const catalogValueAtom = Atom.make({
@@ -78,6 +80,7 @@ vi.mock(import("../../remoteOpen"), async (importOriginal) => ({
   openRemoteEditorUrl: state.openUrl,
 }));
 
+import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { OpenInPicker } from "./OpenInPicker";
 import type { FileManagerAction } from "./OpenInPicker.logic";
 import {
@@ -98,6 +101,7 @@ async function setup() {
   state.markHintSeen.mockReset();
   state.listeners.clear();
   window.localStorage.clear();
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, advancedTools: true });
 
   await using stack = new AsyncDisposableStack();
   const _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux");

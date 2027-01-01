@@ -13,6 +13,10 @@ import { subscribePreviewAction } from "./preview/previewActionBus";
 
 const navigateHistory = vi.hoisted(() => vi.fn());
 const showContextMenu = vi.hoisted(() => vi.fn());
+vi.mock("~/state/advancedTools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/advancedTools")>()),
+  useAdvancedTools: () => true,
+}));
 vi.mock("../navigationHistory", () => ({ canNavigateHistory: () => true, navigateHistory }));
 vi.mock(import("../localApi"), async (original) => ({
   ...(await original()),

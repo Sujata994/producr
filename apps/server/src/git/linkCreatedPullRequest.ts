@@ -10,7 +10,7 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
 
-export interface CreatedPullRequestKey {
+interface CreatedPullRequestKey {
   readonly host: string;
   readonly repository: string;
   readonly number: number;

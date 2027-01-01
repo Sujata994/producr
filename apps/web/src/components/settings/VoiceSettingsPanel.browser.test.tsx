@@ -27,6 +27,10 @@ import {
 } from "./SettingsScopeContext";
 import { VoiceSettingsPanel } from "./VoiceSettingsPanel";
 
+vi.mock("~/state/advancedTools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/advancedTools")>()),
+  useAdvancedTools: () => true,
+}));
 vi.mock(import("../../speech/useEnvironmentSpeechInput"), { spy: true });
 vi.mock(import("../../state/session"), { spy: true });
 vi.mock(import("./SettingsScopeContext"), { spy: true });

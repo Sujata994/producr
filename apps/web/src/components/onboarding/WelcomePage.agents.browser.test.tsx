@@ -41,6 +41,10 @@ const state = vi.hoisted(() => ({
   openExternal: vi.fn(),
 }));
 
+vi.mock("~/state/advancedTools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/advancedTools")>()),
+  useAdvancedTools: () => true,
+}));
 vi.mock(import("@t3tools/client-runtime/state/session"), async (original) => {
   const actual = await original();
   return {

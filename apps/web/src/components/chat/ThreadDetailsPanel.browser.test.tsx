@@ -1,3 +1,4 @@
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import "~/index.css";
 
 import { RegistryContext } from "@effect/atom-react";
@@ -218,6 +219,7 @@ vi.mock(import("~/state/vcs"), async (importOriginal) => {
 });
 
 import { render } from "../../../test/render";
+import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { vcsEnvironment } from "../../state/vcs";
@@ -415,6 +417,8 @@ function Panel({
     </RegistryContext.Provider>
   );
 }
+
+__setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, advancedTools: true });
 
 it("updates the draft base branch instead of checking out a previous worktree when forceNewWorktree is set", async () => {
   const worktreePath = "/work/repo/.t3/worktrees/prev";

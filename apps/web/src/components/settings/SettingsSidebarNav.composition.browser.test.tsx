@@ -14,6 +14,10 @@ function setup(items: ReadonlyArray<SettingsSearchItem> = [THEME_ITEM]) {
   settingsSearch.items = items;
 }
 
+vi.mock("~/state/advancedTools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/advancedTools")>()),
+  useAdvancedTools: () => true,
+}));
 vi.mock("./useAvailableSettingsSearchItems", () => ({
   useAvailableSettingsSearchItems: () => settingsSearch.items,
   useHasSecretProvidersEnvironment: () => false,

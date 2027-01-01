@@ -1469,10 +1469,11 @@ it.effect("a task named only by environment inherits the parent's model, within 
         ],
       };
       // The parent runs with full access; the link allows less.
-      const { thread, a } = yield* setupDelegation({
+      const { thread, a, b } = yield* setupDelegation({
         access: "auto-accept-edits",
         parentModelSelection,
       });
+      yield* b.settings.updateSettings({ defaultRuntimeMode: "full-access" });
 
       const result = yield* a.call("delegate_task", {
         task: "Run the suite on the box.",
