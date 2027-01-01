@@ -64,6 +64,7 @@ const CHECK_COMMAND =
   /\b(?:tests?|vitest|jest|pytest|playwright|lint|eslint|oxlint|clippy|typecheck|tsc|check|git (?:diff|status|log)|rg|grep|cat|ls)\b/u;
 /** Tool names as providers write them: "Read", "mcp__github__get_issue", "Read src/index.ts". */
 const READ_TOOL = /^(?:mcp__.+__)?(?:read|view|get|list|search|find|fetch|glob|grep|open)/iu;
+const IMAGE_TOOL = /image_?gen|(?:generate|create)_?image/iu;
 
 function paxResultOf(paths: ReadonlyArray<string>): PaxResult | null {
   const extensions = paths.map((path) => /\.([a-z\d]+)$/iu.exec(path)?.[1]?.toLowerCase() ?? "");
@@ -126,8 +127,11 @@ function changedFiles(
     );
   // A folder outside git has no checkpoints, so its edits are read off the agent's own tool calls.
   for (const item of structure.turnItems) {
-    if (item.type !== "file_change" || item.runId !== runId || item.status !== "completed")
-      continue;
+    if (item.runId !== runId || item.status !== "completed") continue;
+    // A generated picture is saved outside the project and shown in the reply.
+    if (item.type === "dynamic_tool" && IMAGE_TOOL.test(item.toolName ?? ""))
+      files.push({ path: "generated.png", removed: false });
+    if (item.type !== "file_change") continue;
     const changes = item.changes ?? [{ path: item.fileName, operation: item.operation ?? "edit" }];
     for (const { path, operation } of changes)
       files.push({ path, removed: operation === "delete" });

@@ -50,6 +50,12 @@ describe("selectPaxOutcome", () => {
     expect(outcomeOf(["certs/server.key", 1, 0])).toBe("done");
   });
 
+  it("shows a generated picture, which changes no project file", () => {
+    const items = [{ type: "dynamic_tool", toolName: "imagegen" } as const];
+    expect(selectPaxOutcome(thread({ items }))).toBe("image");
+    expect(selectPaxOutcome(thread({ items, files: [["src/hero.tsx", 9, 1]] }))).toBe("done");
+  });
+
   it("does not present a deleted file as ready", () => {
     expect(outcomeOf(["old.html", 0, 40])).toBe("done");
   });
