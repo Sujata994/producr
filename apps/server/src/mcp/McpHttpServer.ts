@@ -13,7 +13,6 @@ import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Ref from "effect/Ref";
@@ -33,7 +32,6 @@ import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import { AuthSessionId, ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
-import { DeviceToolError } from "@t3tools/contracts/device";
 import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
 import { OrchestrationV2LinkedSender } from "@t3tools/contracts/orchestrationV2";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
@@ -50,7 +48,6 @@ import { parseBearerToken } from "../auth/EnvironmentAuth.ts";
 import * as SessionStore from "../auth/SessionStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import * as DeviceService from "../device/DeviceService.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 import * as MilestoneEvents from "../milestones/MilestoneEvents.ts";
@@ -86,8 +83,6 @@ import { EnvironmentToolkit } from "./toolkits/environment/tools.ts";
 import * as EnvironmentHandlers from "./toolkits/environment/handlers.ts";
 import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
-import { HomeWidgetToolkit } from "./toolkits/homeWidgets/tools.ts";
-import * as HomeWidgetHandlers from "./toolkits/homeWidgets/handlers.ts";
 import { ProjectToolkit } from "./toolkits/project/tools.ts";
 import * as ProjectHandlers from "./toolkits/project/handlers.ts";
 import { AttachmentToolkit } from "./toolkits/attachment/tools.ts";
@@ -116,12 +111,6 @@ import { ToolSearchToolkit } from "./toolkits/toolSearch/tools.ts";
 import { PullRequestsToolkit } from "./toolkits/pullRequests/tools.ts";
 import * as IssuesHandlers from "./toolkits/issues/handlers.ts";
 import { IssuesToolkit } from "./toolkits/issues/tools.ts";
-import * as DeviceHandlers from "./toolkits/device/handlers.ts";
-import {
-  DeviceScreenshotTool,
-  DeviceScreenshotToolkit,
-  DeviceStandardToolkit,
-} from "./toolkits/device/tools.ts";
 import * as HtmlHandlers from "./toolkits/html/handlers.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
@@ -1195,46 +1184,7 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
   });
 });
 
-const registerDeviceScreenshot = Effect.fn("McpHttpServer.registerDeviceScreenshot")(function* () {
-  const devices = yield* DeviceService.DeviceService;
-  const threads = yield* ThreadManagementService.ThreadManagementService;
-  const built = yield* decodeAsAdvertised(DeviceScreenshotToolkit);
-  yield* registerImageTool(
-    DeviceScreenshotTool,
-    (payload) =>
-      built
-        .handle("device_screenshot", payload)
-        .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
-    (effect) =>
-      effect.pipe(
-        Effect.provideService(DeviceService.DeviceService, devices),
-        Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
-      ),
-    "screenshot",
-    (error) => {
-      if (!isDeviceToolError(error)) {
-        return isOrchestratorMcpFailure(error)
-          ? error.message
-          : (parameterValidationMessage(error) ?? "Device screenshot failed.");
-      }
-      if (error._tag !== "DeviceOperationError" || error.operation !== "screenshot") {
-        return error.message;
-      }
-      return [
-        error.message,
-        ...(error.reason === "hub_rejected"
-          ? [
-              "Call device_list to check the device state, and device_open if it needs to be reopened.",
-            ]
-          : []),
-        "If the device is still open, try once with the agent-device command device_open returned: screenshot <path> (after open <app>), then read the file. If that fails too, report both failures and stop.",
-      ].join(" ");
-    },
-  );
-});
-
 const isOrchestratorMcpFailure = Schema.is(OrchestratorMcpFailure);
-const isDeviceToolError = Schema.is(DeviceToolError);
 
 const registerHtmlPreview = Effect.fn("McpHttpServer.registerHtmlPreview")(function* () {
   const htmlRender = yield* HtmlRender.HtmlRender;
@@ -1559,15 +1509,6 @@ const layerThemeToolkit = servedToolkitRegistration(ThemeToolkit, ThemeHandlers.
   Layer.provide(ThreadCommandExecutor.layer),
 );
 
-// Only the unreleased Nitro app can place these widgets, so agents see the tools behind a flag.
-const layerHomeWidgetToolkit = Layer.unwrap(
-  Effect.map(Effect.serviceOption(FeatureFlags.FeatureFlags), (flags) =>
-    Option.exists(flags, ({ homeWidgets }) => homeWidgets)
-      ? servedToolkitRegistration(HomeWidgetToolkit, HomeWidgetHandlers.layer)
-      : Layer.empty,
-  ),
-);
-
 export const layerProjectRegistration = servedToolkitRegistration(
   ProjectToolkit,
   ProjectHandlers.layer,
@@ -1584,21 +1525,6 @@ export const layerPullRequestsToolkit = servedToolkitRegistration(
 ).pipe(Layer.provide(PullRequestWatchService.layer));
 
 const layerIssuesToolkit = servedToolkitRegistration(IssuesToolkit, IssuesHandlers.layer);
-
-const layerDeviceStandardToolkitRegistration = servedToolkitRegistration(
-  DeviceStandardToolkit,
-  DeviceHandlers.layerStandard,
-);
-
-const layerDeviceScreenshotRegistration = imageToolRegistration(
-  registerDeviceScreenshot(),
-  DeviceHandlers.layerScreenshot,
-);
-
-export const layerDeviceToolkit = Layer.mergeAll(
-  layerDeviceStandardToolkitRegistration,
-  layerDeviceScreenshotRegistration,
-);
 
 /**
  * `McpServer` for in-process calls, which provide `McpInvocationContext`
@@ -1639,12 +1565,10 @@ export const layerTools = Layer.mergeAll(
   layerProjectRegistration,
   layerEnvironmentToolkit,
   layerThemeToolkit,
-  layerHomeWidgetToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,
   layerIssuesToolkit,
-  layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
 );

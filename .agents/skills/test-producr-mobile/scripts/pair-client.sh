@@ -46,7 +46,7 @@ NODE
 
 if ! "$agent_device_command" open com.t3tools.t3code.dev "$deep_link" "$@" \
   >/dev/null 2>&1; then
-  echo "AgentDevice could not open the pairing route. Check the Device panel and retry with a fresh credential." >&2
+  echo "AgentDevice could not open the pairing route. Check the device and retry with a fresh credential." >&2
   exit 1
 fi
 

@@ -58,8 +58,8 @@ Follow the [eval workflow](../README.md#add-an-eval). Add a JSON line to the rel
   subagents need a prompt. Use `resultFile` for a repo-relative fixture.
 - `expect.calls` matches partial arguments. Require `success: true` when a failed attempt
   should not count. Use `everyCall` to check every invocation and `sameArgs` for stable
-  retry IDs. See the [device](device-grading.ts), [file link](file-link-grading.ts)
-  and [secret](secret-grading.ts) graders for specialized checks.
+  retry IDs. See the [file link](file-link-grading.ts) and [secret](secret-grading.ts)
+  graders for specialized checks.
 
 ## Pull request diff cases
 

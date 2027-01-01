@@ -37,7 +37,7 @@ import * as Persistence from "../../src/platform/persistence.ts";
 import * as ManagedRelay from "../../src/relay/managedRelay.ts";
 import * as RpcHttp from "../../src/rpc/http.ts";
 import { fetchEnvironmentBoundedThreadSnapshot } from "../../src/state/boundedThreadSnapshotHttp.ts";
-import { resolveDeviceHubAccess } from "../../src/state/deviceHubAccess.ts";
+import { resolveStreamAccess } from "../../src/state/streamAccess.ts";
 import {
   executeAuthenticatedEnvironmentHttpRequest,
   executeConnectedEnvironmentHttpRequest,
@@ -475,7 +475,7 @@ const buildCallSpec = Effect.fn("HttpAuthStory.buildCallSpec")(function* (
       starts,
       matchPath: (p: string) => p.startsWith("/api/auth/websocket-ticket"),
       effect: runInRuntime(
-        resolveDeviceHubAccess({
+        resolveStreamAccess({
           prepared: getStaleRelayPrepared(ctx, host),
           hubBasePath: options.hubBasePath ?? "/api/preview-stream",
         }),

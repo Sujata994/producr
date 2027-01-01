@@ -46,36 +46,20 @@ async function generateMobileThirdPartyLicenses() {
 }
 
 async function prepareStreamScripts() {
-  const { generateDeviceStreamScript, generatePreviewStreamScript } = await import(
-    pathToFileURL(path.join(__dirname, "scripts", "generate-device-stream.mts")).href
+  const { generatePreviewStreamScript } = await import(
+    pathToFileURL(path.join(__dirname, "scripts", "generate-preview-stream.mts")).href
   );
-  const generateAll = () =>
-    Promise.all([generateDeviceStreamScript(), generatePreviewStreamScript()]);
-  await generateAll();
+  await generatePreviewStreamScript();
   if (process.env.NODE_ENV !== "production") {
     let rebuild = Promise.resolve();
-    for (const [directory, files, generate] of [
-      [
-        "apps/mobile/src/features/devices",
-        ["device-stream.browser.ts"],
-        generateDeviceStreamScript,
-      ],
-      [
-        "apps/mobile/src/features/browser",
-        ["preview-stream.browser.ts"],
-        generatePreviewStreamScript,
-      ],
-      ["packages/client-runtime/src/device", ["stream.ts", "hubAccess.ts"], generateAll],
-      [
-        "packages/client-runtime/src/preview",
-        ["serverBrowserStream.ts"],
-        generatePreviewStreamScript,
-      ],
+    for (const [directory, files] of [
+      ["apps/mobile/src/features/browser", ["preview-stream.browser.ts"]],
+      ["packages/client-runtime/src/preview", ["serverBrowserStream.ts", "streamAccess.ts"]],
     ]) {
       fs.watch(path.join(workspaceRoot, directory), { persistent: false }, (_event, filename) => {
         if (filename && !files.includes(String(filename))) return;
         rebuild = rebuild
-          .then(generate)
+          .then(generatePreviewStreamScript)
           .then(() => undefined)
           .catch((error) => {
             console.error("Could not rebuild a WebView stream script:", error);

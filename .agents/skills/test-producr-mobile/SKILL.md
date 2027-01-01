@@ -1,27 +1,25 @@
 ---
 name: test-producr-mobile
-description: Test Producr's native iOS and Android app through its Device panel and returned AgentDevice command. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
+description: Test Producr's native iOS and Android app with the agent-device CLI. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
 ---
 
 # Test T3 Mobile
 
 ## Open the device
 
-Call `device_list`. On a cache miss, `mobile:install` can start a Blacksmith CI
-build or spend several minutes building locally. Before leasing a device, run
-`vp run mobile:install <ios|android> --prepare` so the lease won't expire mid-build.
-Use the same app and ABI for preparation and installation. Add
-`--abi arm64-v8a` for ARM Android
-(pool emulators default to x86_64).
+Check that the `agent-device` CLI is on your PATH (`agent-device --version`) and run
+`agent-device help` for the workflow of the installed version. Run `agent-device devices`
+to pick a booted simulator or emulator. Store the executable in `agent_device_command`, and
+the flags that pin this device and a session of your own (such as `--platform ios --udid <id>
+--session <name>`) in the Bash array `agent_device_target_args`. Use both on every operation.
+Inspect the screen with its `screenshot` command.
 
-Call `device_open` with the selected host and device IDs.
-T3 boots the device and shows its live stream in the Device panel. Follow its
-returned `quickStart`. Store `agentDevice.command` in `agent_device_command` and
-all `targetArgs` in the Bash array `agent_device_target_args`. Use both on every
-operation. Use `device_screenshot` to inspect the screen.
+On a cache miss, `mobile:install` can start a Blacksmith CI build or spend several minutes
+building locally. Run `vp run mobile:install <ios|android> --prepare` first. Use the same app
+and ABI for preparation and installation. Add `--abi arm64-v8a` for ARM Android.
 
-If T3 device tools or the selected device are unavailable, report the blocker
-and stop verification. Do not install or switch to another automation system.
+If the CLI or the device is unavailable, report the blocker and stop verification. Do not
+install or switch to another automation system.
 
 ## Use an isolated backend
 
@@ -43,13 +41,12 @@ vp run mobile:install <ios|android> <device-id>
 ```
 
 Install before starting the bundler unless the user prohibits installation.
-For a local Android emulator, use the running serial from `--serial` in `targetArgs`
-(e.g. `emulator-5554`). Omit the device ID only with one booted device.
+For a local Android emulator, use the running serial (e.g. `emulator-5554`). Omit the device ID only with one booted device.
 The installer reuses a matching build. On failure, follow its recovery instructions.
 
 For a remote session, replace the device ID with `--session <s> --config <file>`
-and run from the directory where you opened the session. Use the config from
-`device_open`'s `targetArgs`. Omitting it can produce a misleading version error.
+and run from the directory where you opened the session. Omitting the config can produce a
+misleading version error.
 Pass `--metro <url>` to open an existing server for this checkout.
 
 ## Launch and pair
@@ -62,10 +59,10 @@ credentials out of captures and replies.
 ### Expo (`apps/mobile`)
 
 Run `vp run dev:client` in `apps/mobile` or reuse this checkout's Metro. Open its printed URL
-with `open com.t3tools.t3code.dev <url>` and all returned target arguments.
+with `open com.t3tools.t3code.dev <url>` and all target arguments.
 Append `&disableAutoLaunch=1&disableFab=1` if developer chrome obscures the UI.
 
-From the repo root, pass the returned executable and target arguments to the
+From the repo root, pass the executable and target arguments to the
 Expo pairing helper. It creates a fresh credential and opens Producr Dev.
 
 ```bash
@@ -77,17 +74,17 @@ Expo pairing helper. It creates a fresh credential and opens Producr Dev.
 ## Verify
 
 Confirm the intended projects appear, exercise the affected flow, and capture
-evidence. Actually inspect the screenshots (`device_screenshot`) as a user using
+evidence. Actually inspect the screenshots as a user using
 the feature—check layout, visual hierarchy, touch ergonomics, and flow—and
 iterate on anything that feels off until you are satisfied before handing back.
 Retain the app and environment while iterating. At teardown, remove
-the disposable connection, close the AgentDevice session, call `device_close`,
+the disposable connection, close the agent-device session,
 and stop only your backend and Metro processes.
 
 ## Accessibility audit
 
 For mobile UI changes, run the local `mobile:audit` CLI on the touched screens
-with the session's AgentDevice launcher:
+with the session's agent-device command:
 
 ```bash
 vp run mobile:audit capture --platform <ios|android> --screen <name> \

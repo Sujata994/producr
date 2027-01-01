@@ -10,7 +10,7 @@ it.effect("resolves T3CODE_FEATURE_FLAGS lists", () =>
       readonly [string | undefined, Partial<FeatureFlags.FeatureFlagValues>]
     > = [
       [undefined, {}],
-      [" home_widgets , typo_flag ", { homeWidgets: true }],
+      [" secret_providers=0 , typo_flag ", { secretProviders: false }],
       ["secret_providers", {}],
       [
         "secret_providers=0,github_app_client_id=Iv23=x",
@@ -22,7 +22,6 @@ it.effect("resolves T3CODE_FEATURE_FLAGS lists", () =>
     for (const [list, expected] of cases) {
       assert.deepStrictEqual(yield* FeatureFlags.resolve(list), {
         secretProviders: true,
-        homeWidgets: false,
         githubAppClientId: Option.none(),
         ...expected,
       });

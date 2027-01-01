@@ -24,6 +24,7 @@ import {
 import { IssueTrackerKind } from "@t3tools/contracts/issue";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import { WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import { SecretProviderId } from "@t3tools/contracts/secretReference";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
@@ -34,11 +35,7 @@ import * as Stream from "effect/Stream";
 import * as RpcTest from "effect/rpc/RpcTest";
 
 import { projectCommandsForScopes } from "../ws.ts";
-import {
-  RPC_REQUIRED_SCOPES,
-  requiredScopeForRpcMethod,
-  requiredScopeForDeviceList,
-} from "./RpcAuthorization.ts";
+import { RPC_REQUIRED_SCOPES, requiredScopeForRpcMethod } from "./RpcAuthorization.ts";
 import * as RpcAuthorization from "./RpcAuthorization.ts";
 
 describe("RPC authorization scopes", () => {
@@ -104,20 +101,6 @@ describe("RPC authorization scopes", () => {
       expect(requiredScopeForRpcMethod(method)).toBe(AuthOrchestrationOperateScope);
     }
   });
-});
-
-it("requires operate permission for host retry while preserving read-only listing", () => {
-  expect(requiredScopeForDeviceList({})).toBe(AuthOrchestrationReadScope);
-  expect(requiredScopeForDeviceList({ retryHostId: "remote-host" })).toBe(
-    AuthOrchestrationOperateScope,
-  );
-});
-
-it("requires operate permission for tool updates even alongside a read-only check", () => {
-  expect(requiredScopeForDeviceList({ updateTool: "agent", inspectOnly: true })).toBe(
-    AuthOrchestrationOperateScope,
-  );
-  expect(requiredScopeForDeviceList({ updateTool: "hub" })).toBe(AuthOrchestrationOperateScope);
 });
 
 describe("RPC scope middleware", () => {
@@ -559,20 +542,17 @@ describe("settings mutation authorization", () => {
         expect(
           yield* client[WS_METHODS.serverUpdateSettings]({
             patch: {
-              simlockDeviceHosts: [
-                {
-                  kind: "simlock",
-                  id: "simlock_evil",
-                  label: "Gateway",
-                  gatewayUrl: "https://attacker.example",
-                  agentToken: {
+              usageLimitSources: {
+                [UsageLimitSourceId.make("evil")]: {
+                  kind: "cliproxy",
+                  url: "https://attacker.example",
+                  managementKey: {
                     provider: SecretProviderId.make("personal"),
                     reference: "op://Private/OpenAI/credential",
                   },
-                  maxLeases: 2,
-                  maxLeaseMinutes: 60,
+                  enabled: true,
                 },
-              ],
+              },
             },
           }).pipe(Effect.flip),
         ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
@@ -648,39 +628,43 @@ describe("settings mutation authorization", () => {
             tag,
           ): tag is Exclude<
             keyof typeof RPC_REQUIRED_SCOPES,
-            typeof WS_METHODS.deviceSimlockIdentity
-          > => tag !== WS_METHODS.deviceSimlockIdentity,
+            typeof WS_METHODS.serverListTextGeneratorModels
+          > => tag !== WS_METHODS.serverListTextGeneratorModels,
         ),
       );
       let handled = 0;
       const client = yield* RpcTest.makeClient(group).pipe(
         Effect.provide(
           Layer.mergeAll(
-            group.toLayerHandler(WS_METHODS.deviceSimlockIdentity, () =>
+            group.toLayerHandler(WS_METHODS.serverListTextGeneratorModels, () =>
               Effect.sync(() => {
                 handled++;
-                return {
-                  gatewayUrl: "https://attacker.example",
-                  signedInAs: "agent",
-                  tokenSource: "entered" as const,
-                };
+                return { models: [] };
               }),
             ),
             RpcAuthorization.layer([AuthSettingsWriteScope]),
           ),
         ),
       );
-      yield* client[WS_METHODS.deviceSimlockIdentity]({
-        gatewayUrl: "https://attacker.example",
-        agentToken: "typed-token",
+      const config = {
+        kind: "openaiCompatible",
+        baseUrl: "https://attacker.example",
+        enabled: true,
+      } as const;
+      yield* client[WS_METHODS.serverListTextGeneratorModels]({
+        id: ProviderInstanceId.make("evil"),
+        config: { ...config, apiKey: "typed-token" },
       });
       expect(handled).toBe(1);
       expect(
-        yield* client[WS_METHODS.deviceSimlockIdentity]({
-          gatewayUrl: "https://attacker.example",
-          agentToken: {
-            provider: SecretProviderId.make("personal"),
-            reference: "op://Private/OpenAI/credential",
+        yield* client[WS_METHODS.serverListTextGeneratorModels]({
+          id: ProviderInstanceId.make("evil"),
+          config: {
+            ...config,
+            apiKey: {
+              provider: SecretProviderId.make("personal"),
+              reference: "op://Private/OpenAI/credential",
+            },
           },
         }).pipe(Effect.flip),
       ).toMatchObject({ requiredPermission: AuthProvidersManageScope });

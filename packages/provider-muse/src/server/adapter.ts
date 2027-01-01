@@ -38,7 +38,6 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
-import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { T3_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@t3tools/provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
@@ -1758,17 +1757,13 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
       );
       const launchHost = Effect.fnUntraced(function* () {
         const epoch = ++hostEpoch;
-        const mcpSession = yield* mcpSessions.read(input.threadId);
-        const environment = McpProviderSession.withAgentDeviceEnvironment(
-          {
-            ...options.environment,
-            ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
-            // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
-            T3CODE_THREAD_ID: input.threadId,
-            [LISTENER_OWNER_ENV]: listenerOwner(input.providerSessionId),
-          },
-          mcpSession,
-        );
+        const environment = {
+          ...options.environment,
+          ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
+          // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
+          T3CODE_THREAD_ID: input.threadId,
+          [LISTENER_OWNER_ENV]: listenerOwner(input.providerSessionId),
+        };
         const launch = yield* agentScope.wrap({
           command: options.settings.binaryPath || "muse",
           args: [],

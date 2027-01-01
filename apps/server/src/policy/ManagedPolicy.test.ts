@@ -57,15 +57,16 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
             // Removed since; locked off, they carry over as limits.
             linkedEnvironmentsEnabled: { value: false, locked: true },
             mcpGatewayEnabled: { value: false, locked: true },
-            // Removed since; locked off, it carries over as a locked empty list.
+            // Removed since, with its feature.
             simlockDeviceHostsEnabled: { value: false, locked: true },
+            enableDeviceSupport: { value: true, locked: true },
           },
         }),
       );
       assert.deepEqual(policy.summary, {
         organization: "Example Corp",
         supportUrl: "https://it.example/t3",
-        lockedSettings: ["storageCleanup.logsAfterDays", "simlockDeviceHosts"],
+        lockedSettings: ["storageCleanup.logsAfterDays"],
         limits: { linkedEnvironments: false, mcpGateway: false },
       });
     }),
@@ -99,29 +100,6 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
           cloudSpeechCredentials: { elevenlabs: "saved" },
         }),
         { _tag: "Locked", path: "cloudSpeechCredentials" },
-      );
-    }),
-  );
-
-  it.effect("loads a locked list whose items were written before a field existed", () =>
-    Effect.gen(function* () {
-      const host = { id: "mac-1", label: "Mac 1", target: "ci@mac-1" };
-      const policy = yield* loadFrom(
-        JSON.stringify({
-          schemaVersion: 1,
-          organization: "Example Corp",
-          // Device hosts had no `kind` before Expo hosts.
-          settings: { deviceHosts: { value: [host], locked: true } },
-        }),
-      );
-      const effective = policy.settings.applyLocks(DEFAULT_SERVER_SETTINGS);
-      assert.deepEqual(effective.deviceHosts, [{ kind: "ssh", ...host }]);
-      // A client that sends the locked value back is not refused.
-      assert.equal(
-        policy.settings.vetWrite(DEFAULT_SERVER_SETTINGS, effective, {
-          deviceHosts: effective.deviceHosts,
-        })._tag,
-        "Allowed",
       );
     }),
   );

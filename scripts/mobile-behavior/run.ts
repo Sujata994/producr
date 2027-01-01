@@ -42,10 +42,10 @@ const command = Command.make(
       Flag.withDefault(""),
     ),
     deviceConfig: Flag.String("device-config").pipe(
-      Flag.withDescription("The --config path device_open returned for this device."),
+      Flag.withDescription("The agent-device --config path for this device."),
     ),
     deviceSession: Flag.String("device-session").pipe(
-      Flag.withDescription("The --session name device_open returned for this device."),
+      Flag.withDescription("The agent-device --session name for this device."),
     ),
     deviceName: Flag.String("device-name").pipe(
       Flag.withDescription(

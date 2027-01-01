@@ -3,7 +3,6 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   stripT3PromptInstructions,
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
-  T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
   t3AcpPromptWithInstructions,
   t3OrchestrationPrompt,
@@ -11,66 +10,51 @@ import {
 } from "./orchestrationInstructions.ts";
 import { buildRuntimeInstructions } from "./runtimeInstructions.ts";
 
-describe("T3 device instructions", () => {
-  it.each([
-    ["device", "## Producr devices"],
-    ["browser", "## Producr browser"],
-  ] as const)(
-    "reach OpenCode and Cursor only when the session holds %s access",
-    (tool, heading) => {
-      const prompt = (input: {
-        readonly granted: boolean;
-        readonly orchestrationDelivered: boolean;
-        readonly delivered: boolean;
-      }) =>
-        t3OrchestrationPrompt({
-          prompt: "Check the login screen.",
-          hasT3Mcp: true,
-          hasDeviceTools: tool === "device" && input.granted,
-          hasBrowserTools: tool === "browser" && input.granted,
-          orchestrationDelivered: input.orchestrationDelivered,
-          deviceInstructionsDelivered: tool === "device" && input.delivered,
-          browserInstructionsDelivered: tool === "browser" && input.delivered,
-        });
-      const block =
-        tool === "device"
-          ? T3_CODE_DEVICE_TOOL_INSTRUCTIONS
-          : T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim();
-      assert.include(
-        t3OrchestrationSystemPrompt(true, tool === "device", tool === "browser"),
-        block,
-      );
-      assert.notInclude(t3OrchestrationSystemPrompt(true, false, false), heading);
-      assert.isUndefined(t3OrchestrationSystemPrompt(false, true, true));
+describe("T3 browser instructions", () => {
+  it("reach OpenCode and Cursor only when the session holds browser access", () => {
+    const prompt = (input: {
+      readonly granted: boolean;
+      readonly orchestrationDelivered: boolean;
+      readonly delivered: boolean;
+    }) =>
+      t3OrchestrationPrompt({
+        prompt: "Check the login screen.",
+        hasT3Mcp: true,
+        hasBrowserTools: input.granted,
+        orchestrationDelivered: input.orchestrationDelivered,
+        browserInstructionsDelivered: input.delivered,
+      });
+    const heading = "## Producr browser";
+    const block = T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim();
+    assert.include(t3OrchestrationSystemPrompt(true, true), block);
+    assert.notInclude(t3OrchestrationSystemPrompt(true, false), heading);
+    assert.isUndefined(t3OrchestrationSystemPrompt(false, true));
 
-      assert.include(
-        prompt({ granted: true, orchestrationDelivered: false, delivered: false }),
-        block,
-      );
-      assert.notInclude(
-        prompt({ granted: false, orchestrationDelivered: false, delivered: false }),
-        heading,
-      );
+    assert.include(
+      prompt({ granted: true, orchestrationDelivered: false, delivered: false }),
+      block,
+    );
+    assert.notInclude(
+      prompt({ granted: false, orchestrationDelivered: false, delivered: false }),
+      heading,
+    );
 
-      const late = prompt({ granted: true, orchestrationDelivered: true, delivered: false });
-      assert.include(late, block);
-      assert.notInclude(late, T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
-      assert.equal(
-        prompt({ granted: true, orchestrationDelivered: true, delivered: true }),
-        "Check the login screen.",
-      );
-    },
-  );
+    const late = prompt({ granted: true, orchestrationDelivered: true, delivered: false });
+    assert.include(late, block);
+    assert.notInclude(late, T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
+    assert.equal(
+      prompt({ granted: true, orchestrationDelivered: true, delivered: true }),
+      "Check the login screen.",
+    );
+  });
 
   it("send a provider's own guidance to a conversation that already had the rest", () => {
     const providerRun = (providerInstructionsDelivered: boolean) =>
       t3OrchestrationPrompt({
         prompt: "Check the login screen.",
         hasT3Mcp: true,
-        hasDeviceTools: false,
         hasBrowserTools: false,
         orchestrationDelivered: true,
-        deviceInstructionsDelivered: false,
         browserInstructionsDelivered: false,
         providerInstructions: "Mark awaited shells.",
         providerInstructionsDelivered,
@@ -80,18 +64,12 @@ describe("T3 device instructions", () => {
     assert.equal(providerRun(true), "Check the login screen.");
   });
 
-  it("reach ACP agents again when device access changes mid-thread", () => {
+  it("reach ACP agents again when browser access changes mid-thread", () => {
     const state = {
       interactionMode: "default",
       hasT3Mcp: true,
-      hasDeviceTools: false,
       hasBrowserTools: false,
     } as const;
-    const withDevices = t3AcpPromptWithInstructions({
-      prompt: "Check the login screen.",
-      state: { ...state, hasDeviceTools: true },
-      previousState: state,
-    });
     for (const hasBrowserTools of [false, true]) {
       const next = { ...state, hasBrowserTools };
       const text = t3AcpPromptWithInstructions({
@@ -113,12 +91,10 @@ describe("T3 device instructions", () => {
         "## Producr browser",
       );
     }
-    assert.include(withDevices, T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
     assert.equal(
       t3AcpPromptWithInstructions({ prompt: "Again.", state, previousState: state }),
       "Again.",
     );
-    assert.notInclude(t3AcpPromptWithInstructions({ prompt: "Hi.", state }), "## Producr devices");
     const withProxy = t3AcpPromptWithInstructions({
       prompt: "Render a chart.",
       state: { ...state, toolExposure: "deferred-proxy" },
@@ -134,7 +110,6 @@ describe("T3 device instructions", () => {
       state: {
         interactionMode: "default",
         hasT3Mcp: true,
-        hasDeviceTools: false,
         hasBrowserTools: false,
       },
     });
@@ -147,7 +122,6 @@ describe("T3 device instructions", () => {
       state: {
         interactionMode: "default",
         hasT3Mcp: true,
-        hasDeviceTools: false,
         hasBrowserTools: false,
       },
     });
@@ -183,10 +157,8 @@ describe("T3 device instructions", () => {
     const wrappedOrch = t3OrchestrationPrompt({
       prompt: "Run tests.",
       hasT3Mcp: true,
-      hasDeviceTools: false,
       hasBrowserTools: false,
       orchestrationDelivered: false,
-      deviceInstructionsDelivered: false,
       browserInstructionsDelivered: false,
     });
     assert.equal(stripT3PromptInstructions(wrappedOrch), "Run tests.");
@@ -198,7 +170,6 @@ describe("T3 device instructions", () => {
       state: {
         interactionMode: "plan",
         hasT3Mcp: false,
-        hasDeviceTools: false,
         hasBrowserTools: false,
       },
     });

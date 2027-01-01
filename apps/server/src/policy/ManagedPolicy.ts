@@ -77,22 +77,28 @@ export function deniedBy(
   return policy.document?.limits?.[capability] === false ? policy.document.organization : undefined;
 }
 
-/**
- * Settings since removed. A policy that locked one off still applies: links and the MCP gateway
- * become limits, and Simlock pools a locked empty list. Agent feedback
- * needs no replacement: this build sends none.
- */
+/** Settings of removed features. A policy that still names one loads, and the entry does nothing. */
+const RETIRED_SETTINGS = new Set([
+  "agentFeedback",
+  "deviceHosts",
+  "deviceOnboardingCompleted",
+  "easDeviceHosts",
+  "enableAgentDeviceAccess",
+  "enableDeviceSupport",
+  "simlockDeviceHosts",
+  "simlockDeviceHostsEnabled",
+]);
+
+/** A policy that locked linked environments or the MCP gateway off still applies, as a limit. */
 const withRetiredSettings = (document: ManagedPolicyDocument): ManagedPolicyDocument => {
   const {
     linkedEnvironmentsEnabled: links,
     mcpGatewayEnabled: gateway,
-    simlockDeviceHostsEnabled: simlock,
-    agentFeedback: feedback,
-    ...settings
+    ...saved
   } = document.settings ?? {};
-  if ([links, gateway, simlock, feedback].every((entry) => entry === undefined)) {
-    return document;
-  }
+  const settings = Object.fromEntries(
+    Object.entries(saved).filter(([key]) => !RETIRED_SETTINGS.has(key.split(".", 1)[0]!)),
+  );
   const lockedOff = (entry: typeof links) => entry?.locked === true && entry.value === false;
   const limits = {
     ...(lockedOff(links) ? { linkedEnvironments: false } : {}),
@@ -101,10 +107,7 @@ const withRetiredSettings = (document: ManagedPolicyDocument): ManagedPolicyDocu
   };
   return {
     ...document,
-    settings: {
-      ...settings,
-      ...(lockedOff(simlock) ? { simlockDeviceHosts: { value: [], locked: true } } : {}),
-    },
+    ...(document.settings === undefined ? {} : { settings }),
     ...(Object.keys(limits).length === 0 ? {} : { limits }),
   };
 };

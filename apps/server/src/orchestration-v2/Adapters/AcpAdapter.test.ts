@@ -3388,7 +3388,6 @@ describe("AcpAdapter", () => {
               state: {
                 interactionMode: "default",
                 hasT3Mcp: false,
-                hasDeviceTools: false,
                 hasBrowserTools: false,
               },
             });
@@ -3414,7 +3413,6 @@ describe("AcpAdapter", () => {
       const state = {
         interactionMode: "default",
         hasT3Mcp: false,
-        hasDeviceTools: false,
         hasBrowserTools: false,
       } as const;
       const prompt = `${"x".repeat(79_997)}END`;

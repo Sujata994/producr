@@ -1150,7 +1150,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
         const told = yield* Ref.make<{
           readonly agent: string;
           readonly orchestration: boolean;
-          readonly device: boolean;
           readonly browser: boolean;
           readonly backgroundWait: boolean;
           readonly runtime: string | undefined;
@@ -2680,7 +2679,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 yield* Ref.set(told, {
                   agent: context.run.agentId,
                   orchestration: false,
-                  device: false,
                   browser: false,
                   backgroundWait: false,
                   runtime: undefined,
@@ -3100,11 +3098,9 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
         const resolveUserMessage = Effect.fnUntraced(function* (
           turnInput: ProviderAdapter.ProviderAdapterTurnInput,
           mcpServers: Record<string, McpServerConfig> | undefined,
-          hasDeviceTools: boolean,
           hasBrowserTools: boolean,
           delivered: {
             readonly orchestration: boolean;
-            readonly device: boolean;
             readonly browser: boolean;
             readonly backgroundWait: boolean;
             readonly runtime: string | undefined;
@@ -3127,10 +3123,8 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               resolveExtractedTextPath: host.resolveExtractedTextPath,
             }),
             hasT3Mcp: mcpServers !== undefined,
-            hasDeviceTools,
             hasBrowserTools,
             orchestrationDelivered: delivered.orchestration,
-            deviceInstructionsDelivered: delivered.device,
             browserInstructionsDelivered: delivered.browser,
             providerInstructions: CURSOR_BACKGROUND_WAIT_INSTRUCTIONS,
             providerInstructionsDelivered: delivered.backgroundWait,
@@ -3233,7 +3227,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 ? known
                 : {
                     orchestration: turnInput.nativeThreadHasTurns ?? turnInput.runOrdinal > 1,
-                    device: false,
                     browser: false,
                     backgroundWait: false,
                     runtime: undefined,
@@ -3272,8 +3265,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               const mcpServers = blocked.has(T3_MCP_SERVER)
                 ? undefined
                 : cursorMcpServers(mcpSession);
-              const hasDeviceTools =
-                mcpServers !== undefined && mcpSession?.capabilities?.has("device") === true;
               const hasBrowserTools =
                 mcpServers !== undefined && mcpSession?.capabilities?.has("preview") === true;
               // A replay resends the stopped request as written, T3 instructions included.
@@ -3296,7 +3287,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                     : yield* resolveUserMessage(
                         turnInput,
                         mcpServers,
-                        hasDeviceTools,
                         hasBrowserTools,
                         delivered,
                         dropped?.text,
@@ -3343,7 +3333,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               return {
                 sdkRun,
                 mcpServers,
-                hasDeviceTools,
                 hasBrowserTools,
                 message,
                 prompt,
@@ -3357,7 +3346,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             const {
               sdkRun,
               mcpServers,
-              hasDeviceTools,
               hasBrowserTools,
               message,
               prompt,
@@ -3397,7 +3385,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               yield* Ref.set(told, {
                 agent: agent.nativeThreadId,
                 orchestration: !compacted && (delivered.orchestration || mcpServers !== undefined),
-                device: !compacted && hasDeviceTools,
                 browser: !compacted && hasBrowserTools,
                 backgroundWait:
                   !compacted && (delivered.backgroundWait || mcpServers !== undefined),
@@ -3969,7 +3956,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                   Ref.set(told, {
                     agent,
                     orchestration: false,
-                    device: false,
                     browser: false,
                     backgroundWait: false,
                     runtime: undefined,

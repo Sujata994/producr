@@ -6358,7 +6358,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       const guidance = [
         t3OrchestrationSystemPrompt(
           mcpAvailable,
-          mcpSession?.capabilities?.has("device") === true,
           mcpSession?.capabilities?.has("preview") === true,
         ),
         mcpAvailable

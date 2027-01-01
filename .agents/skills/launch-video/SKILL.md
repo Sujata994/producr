@@ -145,14 +145,14 @@ Steps:
    (`T3CODE_LINEAR_API_URL`), and scripted Claude turns, and writes `<out>/stage.json`. Run
    it in the background. `--reuse` keeps the home and port so paired devices stay paired and
    only rewrites the agent script; without it the home is rebuilt.
-3. **Devices.** Use the device tools (`device_list`, `device_open`); the local iPhone 18 Pro
+3. **Devices.** Drive them with the `agent-device` CLI; the local iPhone 18 Pro
    simulator and the `Pixel_Tablet_T3` emulator fit the 3D model and tablet frame. Install
    and pair with the `test-producr-mobile` skill: `vp run mobile:install`, Metro from
    `apps/mobile` (`APP_VARIANT=development npx expo start --dev-client --scheme t3code-dev
    --port <p> --localhost`), then its `pair-client.sh` with `--base-dir <out>/home`. Android
    also needs `adb reverse tcp:<port> tcp:<port>` for the server and Metro. Seed threads the
    beat needs by sending their prompts from the device before you record.
-4. **Record** each beat with the `agent-device` command `device_open` returns:
+4. **Record** each beat with `agent-device`:
    `record start --scope device <dir>/clipN.mp4`, the taps with `sleep`s between them, then
    `record stop <dir>/clipN.mp4`, run from `<dir>`: without the path the video goes to the
    current folder, and a `*.gesture-telemetry.json` with each tap's time always does, often

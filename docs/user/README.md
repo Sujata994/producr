@@ -31,7 +31,6 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 ### Workspace tools & media
 
 - [Browser, profiles and recordings](./browser.md)
-- [Devices](./devices.md)
 - [Visual replies and MCP apps](./html-renders.md)
 - [SnapShots](./snap-shot.md)
 - [Voice input](./voice-input.md)
@@ -66,7 +65,6 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 
 - [Remote access, guest links, mobile alerts and moving threads](./remote-access.md)
 - [T3 Connect troubleshooting](./t3-connect-troubleshooting.md)
-- [Home Screen widgets](./home-screen-widgets.md)
 - [Connect outside agents over MCP](./outside-agents.md)
 - [Secrets and headless 1Password](./secrets.md)
 

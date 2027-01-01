@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-fetch -- This browser and WebView transport runs without an Effect runtime.
 import { releases } from "@t3tools/shared/releasesAvailable";
-import { type DeviceHubAccess, withDeviceHubQuery } from "../device/hubAccess.ts";
+import { type StreamAccess, withStreamAccessQuery } from "../preview/streamAccess.ts";
 import {
   PREVIEW_STREAM_HOST_SETUP_CLOSE_CODE,
   PREVIEW_STREAM_UNAVAILABLE_CLOSE_CODE,
@@ -133,7 +133,7 @@ const previewStreamUploadUrl = (
   target: Pick<PreviewStreamTarget, "access" | "threadId" | "tabId">,
   chooser: string,
 ): string =>
-  withDeviceHubQuery(
+  withStreamAccessQuery(
     `${target.access.httpBase}/upload?${new URLSearchParams({
       threadId: target.threadId,
       tabId: target.tabId,
@@ -160,7 +160,7 @@ export const previewStreamDownloadUrl = (
   target: Pick<PreviewStreamTarget, "access" | "threadId" | "tabId">,
   id: string,
 ): string =>
-  withDeviceHubQuery(
+  withStreamAccessQuery(
     `${target.access.httpBase}/download?${new URLSearchParams({
       threadId: target.threadId,
       tabId: target.tabId,
@@ -234,7 +234,7 @@ export const previewStreamShortcutEditsInput = (event: {
       !event.shiftKey));
 
 export interface PreviewStreamTarget {
-  readonly access: DeviceHubAccess;
+  readonly access: StreamAccess;
   readonly threadId: string;
   readonly tabId: string;
   /** Viewer backing-store size in device px. The server never sends larger frames. */
@@ -298,7 +298,7 @@ export function createPreviewStreamClient(
     });
     if (target.interactive === false) query.set("interactive", "false");
     if (paused) query.set("paused", "true");
-    return withDeviceHubQuery(`${target.access.wsBase}/ws?${query.toString()}`, target.access);
+    return withStreamAccessQuery(`${target.access.wsBase}/ws?${query.toString()}`, target.access);
   };
   let stopped = false;
   let socket: WebSocket | null = null;

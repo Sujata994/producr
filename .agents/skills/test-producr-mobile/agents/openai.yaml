@@ -1,4 +1,4 @@
 interface:
   display_name: "Test T3 Mobile"
-  short_description: "Test iOS and Android in T3's Device panel"
-  default_prompt: "Use $test-producr-mobile to verify the affected native mobile flow through T3's Device panel and AgentDevice."
+  short_description: "Test iOS and Android with agent-device"
+  default_prompt: "Use $test-producr-mobile to verify the affected native mobile flow with the agent-device CLI."

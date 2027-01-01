@@ -516,7 +516,7 @@ const measureFlags = {
   ),
   deviceTarget: Flag.String("device-target").pipe(
     Flag.withDescription(
-      "JSON with command and targetArgs from device_open for a simulator or emulator. Install the dev client first; both A/B checkouts must share its native fingerprint. Set --device to its model.",
+      "JSON with the agent-device command and targetArgs for a simulator or emulator. Install the dev client first; both A/B checkouts must share its native fingerprint. Set --device to its model.",
     ),
     Flag.optional,
   ),
