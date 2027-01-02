@@ -114,7 +114,6 @@ const OVERFLOW_DETAIL_ROW_ID: Readonly<
   WorkflowRun: "overflow-pullRequests",
   Issue: "overflow-issues",
   UsageAccount: "overflow-usage",
-  Wrapped: "overflow-usage",
 };
 
 export function selectedSettingsRowId(detail: SelectedSplitDetail | null): string | null {
