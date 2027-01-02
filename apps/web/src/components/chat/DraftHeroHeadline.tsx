@@ -59,7 +59,6 @@ import { InlineButton } from "../ui/button";
 import { PaxGreeting } from "../Pax";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
-import { MakeStarters } from "./MakeStarters";
 import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
@@ -75,14 +74,12 @@ interface DraftHeroHeadlineProps {
   readonly draftId: DraftId | null;
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectTitle: string | null;
-  readonly onStarterPicked: () => void;
 }
 
 export function DraftHeroHeadline({
   draftId,
   activeProjectRef,
   activeProjectTitle,
-  onStarterPicked,
 }: DraftHeroHeadlineProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -286,7 +283,6 @@ export function DraftHeroHeadline({
           <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
-      {draftId === null ? null : <MakeStarters draftId={draftId} onPicked={onStarterPicked} />}
     </div>
   );
 }

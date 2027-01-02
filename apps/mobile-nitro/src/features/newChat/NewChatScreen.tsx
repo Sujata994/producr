@@ -66,7 +66,6 @@ import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
 import { Composer } from "../thread/Composer.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
-import { MakeStarters } from "./MakeStarters.tsx";
 import { ProjectCloneBanner } from "./ProjectCloneBanner.tsx";
 import { useDraftGitMenu } from "./useDraftGitMenu.ts";
 import { useBottomInset } from "../../ui/bottomInsets.ts";
@@ -551,7 +550,6 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
         </View>
       </>
     );
-  const starters = threadRef === null ? null : <MakeStarters threadRef={threadRef} />;
   const headingText = { fontSize: 24, fontWeight: "medium", color: theme.foreground } as const;
   return (
     <KeyboardInset
@@ -653,7 +651,6 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
               {environmentControl}
             </View>
             {groupNote}
-            {starters}
           </View>
         ) : (
           <View layout={{ alignItems: "center", gap: 24 }}>
@@ -672,7 +669,6 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
               {groupNote}
             </View>
             {environmentControl}
-            {starters}
           </View>
         )}
         <View layout={{ flexGrow: 2 }} />
