@@ -1,7 +1,6 @@
 import { createWorktreeWhileTyping } from "@t3tools/client-runtime/state/vcs";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { MakeStarters } from "./MakeStarters";
 import { DraftEnvironmentControl } from "./DraftEnvironmentControl";
 import { NativeScrollEdgeEffectsContext } from "../../native/NativeScrollViewMarker";
 import { DraftThreadHeader } from "./DraftThreadHeader";
@@ -877,13 +876,6 @@ export function NewTaskDraftScreen(props: {
     />
   );
   const paxGreeting = <PaxGreeting state={flow.prompt.trim() === "" ? "ready" : "listening"} />;
-  const makeStarters = (
-    <MakeStarters
-      prompt={flow.prompt}
-      disabled={isComposerInteractionLocked}
-      onPick={flow.setPrompt}
-    />
-  );
   const hero = flow.isScratchDraft ? (
     <View className="items-center gap-2 px-6" testID="new-task-hero">
       {paxGreeting}
@@ -903,7 +895,6 @@ export function NewTaskDraftScreen(props: {
         {environmentControl}
       </View>
       {groupNote}
-      {makeStarters}
       {shareUnavailableNotice}
     </View>
   ) : (
@@ -940,7 +931,6 @@ export function NewTaskDraftScreen(props: {
 
       {environmentControl}
       {groupNote}
-      {makeStarters}
       {shareUnavailableNotice}
     </View>
   );

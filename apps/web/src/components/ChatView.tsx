@@ -4523,7 +4523,6 @@ export default function ChatView(props: ChatViewProps) {
                           draftId={draftId}
                           activeProjectRef={activeProjectRef}
                           activeProjectTitle={activeProject?.title ?? null}
-                          onStarterPicked={scheduleComposerFocusStable}
                         />
                       </div>
                     </div>
